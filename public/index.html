@@ -934,7 +934,7 @@ $("of").addEventListener("submit",async e=>{e.preventDefault();
  [["payment_code",pay],["bnpl",bn],["name",name],["phone",phone],["district",$("fDist").value],["address",addr],["color",$("fColor").value],["qty",q],["total",total],["payment",payTxt],["note",$("fNote").value.trim()]].forEach(([k,v])=>fd.append(k,v));
  const ph=$("fPhoto").files;if(ph.length)fd.append("photo",ph[0]);
  const btn=e.target.querySelector("button[type=submit],.btn");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Илгээж байна…"}
- let ok=false,id=String(Date.now()).slice(-5),errMsg="";const live=/tsever-hub\.com$|pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!live){ok=true}else{try{const r=await fetch("/api/order",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));ok=r.ok&&j.ok;if(ok&&j.order_no)id=j.order_no.replace(/^CS/,"");else errMsg=j.error||""}catch(err){ok=false}}
+ let ok=false,id=String(Date.now()).slice(-5),errMsg="";const live=/tsever-hub\.com$|workers\.dev$|pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!live){ok=true}else{try{const r=await fetch("/api/order",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));ok=r.ok&&j.ok;if(ok&&j.order_no)id=j.order_no.replace(/^CS/,"");else errMsg=j.error||""}catch(err){ok=false}}
  if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}
  if(!ok){$("fErr").innerHTML=(errMsg?esc(errMsg)+". ":"")+"Захиалга илгээгдсэнгүй. Дахин оролдох эсвэл <a href=\"tel:+97691145678\">9114 5678</a> дугаарт залгана уу.";return}
  const a=$("sAfter");a.classList.remove("hide");$("sHint").classList.add("hide");

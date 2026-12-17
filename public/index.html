@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanSink — Хоол хүнсний нойтон хаягдал бутлагч</title>
+
+<meta name="description" content="Хоолны нойтон хаягдлаа угаалтуур дээрээ шийд. CleanSink хүнсний хаягдал бутлагч, суурилуулалт үнэд багтсан. ArdPay-ээр хувааж төлж болно.">
+<meta property="og:title" content="CleanSink — Нойтон хаягдлаа угаалтуур дээрээ шийд">
+<meta property="og:description" content="Хүнсний хаягдал бутлагч. Улаанбаатарт суурилуулалт үнэд багтсан. Утас: 9114 5678">
+<meta property="og:image" content="https://www.tsever-hub.com/img/after.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3z%22 fill=%22%2328466d%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  тайван, цэвэр бүтээгдэхүүний сайт + ажлын самбар
+   IDEA   угаалтуурын доорх ган төхөөрөмж ба урсах ус: гангийн бараан, усны цэнхэр
+   PICTURE угаалтуурын огтлол: ус, бутлагч, хоолой; самбарт захиалгын жагсаалт өөрөө зураг
+   COLOUR  гангийн бараан #0f2a33, ус #2fc4bd, сэрэмжлүүлэг #ff6a4d, цагаан
+   TYPE    Onest 800 гарчиг + Onest текст
+   LAYOUT  дээр прототипийн шилжүүлэгч; сайт: нүүр зурагтай, дараа нь хэсгүүд; самбар: тоо, жагсаалт, тайлан */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#131415);--ink:light-dark(#112a46,#eceef1);--char:#112a46;--mut:light-dark(#5b6675,#b5b8bb);--line:light-dark(#dfe3e8,#33363a);--panel:light-dark(#f8f9fb,#1c1e20);--soft:light-dark(#f3f4f6,#181a1c);--brand:light-dark(#28466d,#e4e8ed);--brand2:light-dark(#8b949f,#c9d3df);--deep:#28466d;--deep2:#1e2022;--aqua:#4a5a6e;--aquaInk:light-dark(#28466d,#c9d3df);--warn:#d9603f;--ok:light-dark(#2f7a46,#7fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--aqua);color:#fff;font-weight:700;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.proto{position:sticky;top:0;z-index:30;background:#eef0f3;color:#5b6675;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px max(5vw,16px);font-size:14px}
+.proto nav{display:flex;gap:4px;background:#e4e8ed;border-radius:10px;padding:3px}
+.proto a{color:#5b6675;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600}
+.proto a[aria-current=true]{background:#fff;color:#28466d;box-shadow:0 1px 3px #0001}
+</style>
+<div class="proto" hidden style="display:none"><span>Прототип · бүх захиалга, тоо жишээ өгөгдөл</span>
+<nav><a href="#site" id="tabSite">Хэрэглэгчийн сайт</a><a href="#admin" id="tabAdmin">Эзний самбар</a></nav></div>
+
+<!-- ================= SITE ================= -->
+<main id="site">
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:#f8f9fb;color:#112a46;border-bottom:1px solid #dfe3e8}
+.logo{font-family:Montserrat,sans-serif;font-weight:900;font-size:22px;letter-spacing:.01em}
+.top nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.top nav a{color:#112a46;text-decoration:none;font-weight:600}
+.top nav .go{background:#28466d;color:#fff;padding:8px 16px;border-radius:99px}
+@media(max-width:640px){.top nav a:not(.go){display:none}}
+.hero{position:relative;min-height:min(86svh,760px);display:grid;align-items:center;justify-items:end;padding-top:clamp(24px,4vw,56px);padding-bottom:clamp(24px,4vw,56px);background:#f8f9fb url(img/family.jpg) 30% 50%/cover no-repeat;color:var(--char)}
+.glass{width:min(560px,100%);background:rgba(248,249,251,.72);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:clamp(22px,3vw,36px);box-shadow:0 20px 50px rgba(17,42,70,.18)}
+.hero h1{font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(42px,6vw,72px);letter-spacing:-.01em;line-height:1;color:#112a46}
+.hero h1+b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(18px,2.2vw,24px);text-transform:uppercase;margin-top:10px;color:#112a46}
+.hero p{color:#55595d;font-size:17px;margin:10px 0 16px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:15px;color:#112a46}
+.checks span::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;border:2px solid currentColor;border-radius:50%;margin-right:6px;font-size:12px}
+.heroPrice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.tag{background:#28466d;color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(24px,3vw,32px);padding:4px 16px;border-radius:12px;white-space:nowrap}
+.heroPrice div:last-child{font-weight:700;color:#112a46;font-size:15px}
+.heroAct{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.heroAct a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;text-decoration:none}
+.lbl{display:inline-block;background:#eef1f4;color:#112a46;font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:5px 14px;border-radius:99px;margin-bottom:12px}
+@media(max-width:820px){.hero{min-height:0;padding-top:min(58vw,360px);background-size:auto min(62vw,390px);background-position:28% 0;background-color:#f8f9fb;justify-items:stretch}.glass{background:rgba(248,249,251,.96)}}
+</style>
+<header class="top"><div class="logo"><svg class="mark" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C12 1 2 13 2 19.5A10 10 0 0 0 22 19.5C22 13 12 1 12 1Z" fill="currentColor"/><path d="M7.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>CLEANSINK</div>
+<nav id="secNav" aria-label="Хэсгүүд"><a href="#intro">Хэрхэн</a><a href="#compare">Өмнө ба дараа</a><a href="#history">Түүх</a><a href="#why">Давуу тал</a><a href="#video">Бичлэг</a><a href="#tech">Технологи</a><a href="#price">Үнэ, үйлчилгээ</a><a href="#pro">Байгууллагад</a><a href="#faq">Асуулт</a><a href="#order" class="go">Захиалах</a></nav></header>
+
+<style>
+.scrolly{position:relative;height:430vh;background:#0f2440;color:#eef1f4}
+.stage{position:sticky;top:calc(var(--protoH,0px) + var(--topH,0px));height:calc(100svh - var(--protoH,0px) - var(--topH,0px));overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sTitle,.sStep{position:absolute;left:max(6vw,20px);max-width:min(440px,46vw);transition:opacity .35s,transform .35s}
+.sTitle{top:50%;transform:translateY(-50%)}
+.sTitle b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:.01em}
+.sTitle p{margin:14px 0 0;font-size:clamp(17px,1.6vw,20px);color:#c9d3df;line-height:1.5}
+.sTitle .hint{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:14px;color:#c9d3df;letter-spacing:.04em}
+.sTitle .hint i{width:22px;height:34px;border:2px solid #c9d3df;border-radius:12px;position:relative}
+.sTitle .hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:#c9d3df;transform:translateX(-50%);animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{50%{transform:translate(-50%,9px);opacity:.3}}
+.sStep{top:50%;transform:translateY(-40%);opacity:0}
+.sStep i{font-style:normal;font-family:Montserrat,sans-serif;font-weight:800;font-size:15px;color:#c9d3df;letter-spacing:.1em}
+.sStep h2{font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(38px,5vw,64px);margin:6px 0 10px;color:#fff;line-height:1}
+.sStep p{margin:0;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#dfe3e8}
+.sBar{position:absolute;left:max(6vw,20px);bottom:24px;width:min(220px,40vw);height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.sBar span{display:block;height:100%;width:0;background:#c9d3df}
+.sLoad{position:absolute;right:16px;bottom:16px;font-size:12px;color:#8f8a7e}
+@media(max-width:760px){
+ .sTitle,.sStep{left:20px;right:20px;max-width:none;top:auto;bottom:56px;transform:none}
+ .sStep{transform:translateY(12px)}
+ .sTitle,.sStep,.sBar{z-index:1}
+ .sBar{bottom:28px}
+}
+</style>
+
+
+<section class="band hero" id="intro" aria-label="Нүүр"><div class="glass">
+<h1>CLEANSINK</h1><b>Хоол хүнсний нойтон хаягдал бутлагч</b><div class="slogan">Нойтон хаягдлаа угаалтуур дээрээ шийд</div>
+<p>Хоолны үлдэгдлийг нарийн бутлаад устай хамт бохир усны шугамаар зайлуулна. Хогийн сав үнэртэхгүй, ялаа шавьж хуралдахгүй. Айл өрх болон нэг дор 200 хүртэлх хүнд үйлчилдэг гал тогоонд тохирно.</p>
+<div class="checks"><span>Цэвэр</span><span>Тав тухтай</span><span>Хялбар</span></div>
+<div class="heroPrice"><div class="tag">2,800,000₮</div><div>ArdPay-ээр хувааж төлж болно</div></div>
+<div class="heroAct"><a href="#order" style="background:#28466d;color:#fff">Захиалах</a><a href="#compare" style="border:2px solid #112a46;color:#112a46">Өмнө ба дараа</a></div>
+<figure class="grind"><video id="grindV" src="vid/story.mp4" poster="vid/story.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Хоолны үлдэгдэл угаалтуураас бутлагч руу орж, буталж, устай хамт урсаж буй бичлэг"></video><figcaption><span></span>Бодит туршилт: угаалтуурт хийнэ → бутална → шүүгээд үзэхэд элс шиг нарийн</figcaption></figure>
+</div></section>
+
+<style>
+.cmp{background:var(--soft)}
+.cmpHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,4vw,48px);align-items:end}
+.cmpHead .cmpList{margin-top:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:24px}
+.ph{margin:0;border-radius:18px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.ph img{display:block;width:100%;height:auto;aspect-ratio:1400/788;object-fit:cover}
+.ph figcaption{padding:12px 16px;font-size:15px}
+.ph figcaption b{display:inline-block;margin-right:8px;padding:3px 12px;border-radius:99px;font-family:Montserrat,sans-serif;font-size:13px;text-transform:uppercase}
+.bad figcaption b{background:#f3e7e2;color:#7a3d2c}.good figcaption b{background:#eef1f4;color:#112a46}
+@media(max-width:860px){.cmpHead,.pair{grid-template-columns:1fr}}
+.cmpList{display:grid;gap:12px;margin-top:16px}
+.cmpList div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:15px}
+.cmpList span{padding:10px 12px;border-radius:12px}
+.cmpList span:first-child{background:#f3e7e2;color:#7a3d2c}.cmpList span:last-child{background:#eef1f4;color:#112a46}
+@media(max-width:860px){.cmpGrid{grid-template-columns:1fr}}
+</style>
+<section class="band sec sunlit cmp" id="compare"><div class="wrap">
+<div class="cmpHead"><div><span class="lbl">Өмнө ба дараа</span><h2>Нэг гал тогоо. Хоёр өөр дадал.</h2><p class="tagl">Өдөр тутмын жижиг өөрчлөлт. Гал тогооны том тав тух.</p></div>
+<div class="cmpList">
+<div><span>Хогийн саванд нойтон хаягдал ялзарна</span><span>Угаалтуур дээр шууд буталж урсгана</span></div>
+<div><span>Эвгүй үнэр, шүүрэл, шавж</span><span>Цэвэр, үнэргүй гал тогоо</span></div>
+<div><span>Өдөр бүр хог гаргах</span><span>Хогийн уут, давтамж багасна</span></div>
+</div></div>
+<div class="pair">
+<figure class="ph bad"><img src="img/before.jpg" alt="CleanSink-гүй: хогийн саван дүүрч, үнэр гарсан гал тогоо" width="1400" height="788"><figcaption><b>Өмнө</b> Хогийн саванд ялзарсан хаягдал, үнэр, шүүрэл</figcaption></figure>
+<figure class="ph good"><img src="img/after.jpg" alt="CleanSink-тэй: хоолны үлдэгдлийг угаалтуур руу хийж байна" width="1400" height="788"><figcaption><b>CleanSink-тэй</b> Үлдэгдлийг угаалтуур руу хийгээд л болоо</figcaption></figure>
+</div></div></section>
+
+<style>
+.hist{background:var(--bg)}
+.hHead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:end}
+.hHead p{margin:0}
+.tl{list-style:none;padding:0;margin:clamp(28px,4vw,44px) 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:clamp(43px,calc(3vw + 25px),55px);height:2px;background:linear-gradient(90deg,#dfe3e8,#28466d 70%,#28466d)}
+.tl li{position:relative;padding:0 14px 0 0}
+.tl .y{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1;color:#112a46;white-space:nowrap}
+.tl .dot{display:block;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid #28466d;margin:12px 0 14px;position:relative;z-index:1}
+.tl li:last-child .dot{background:#28466d;border-color:#112a46;box-shadow:0 0 0 6px rgba(17,42,70,.15)}
+.tl b{display:block;font-size:16px;margin-bottom:4px;color:var(--ink)}
+.tl p{margin:0;font-size:15px;color:var(--mut);line-height:1.55}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(28px,4vw,44px)}
+.trust div{background:var(--soft);border-radius:22px;padding:18px 20px}
+.trust b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(26px,3vw,34px);color:#112a46;line-height:1.1}
+.trust span{color:var(--mut);font-size:15px}
+.hNote{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:900px){.hHead{grid-template-columns:1fr}.tl{grid-template-columns:1fr;gap:18px;padding-left:28px}.tl::before{left:6px;right:auto;top:6px;bottom:6px;width:2px;height:auto;background:linear-gradient(180deg,#dfe3e8,#28466d 70%,#28466d)}.tl li{padding:0}.tl .dot{position:absolute;left:-28px;top:8px;margin:0}.tl .y{margin-bottom:6px}.trust{grid-template-columns:1fr 1fr;gap:10px}.trust div{padding:14px 14px}}
+</style>
+<section class="hook"><div class="wrap"><p class="q1">Та өчигдөр хоолны хаягдлаа хаашаа хаясан бэ?</p><p class="q2">Харин тэр хаягдал одоо хаана байгаа бол?</p></div></section>
+<section class="band sec hist" id="history"><div class="wrap">
+<div class="h2Grid">
+<div class="h2Txt"><span class="lbl">Түүх</span>
+<h2>Дэлхий 100 жил итгэсэн шийдэл</h2>
+<p class="h2Lead">Гар утас, угаалгын машин шиг хоолны хаягдал бутлагч ч үеэс үед шинэчлэгдсээр өнөөдөр орчин үеийн гал тогооны энгийн хэрэгсэл болжээ. Нэг санаанаас Монгол дахь CleanSink хүртэлх замыг 4 алхмаар:</p>
+</div>
+<figure class="h2Pic"><img src="img/era-1938.jpg" alt="Бутлагч угсарч буй ажилчид, ретро зураглал" width="1400" height="788" loading="lazy"></figure>
+</div>
+<div class="hChap">
+<div class="ch"><span class="chN">01</span><div class="chB">
+<h3>Эхлэл <em>1927–1938</em></h3>
+<p>Нэг энгийн санаанаас эхэлсэн: хоолны үлдэгдлийг угаалтуур дээр нь буталж, устай хамт урсгах.</p>
+<ul class="chL">
+<li><b>1927</b>АНУ-д архитектор Жон Хэммс анхны загварыг бүтээв.</li>
+<li><b>1938</b>Худалдаанд гарч, эхний жилдээ 52 ширхэг үйлдвэрлэв.</li>
+</ul></div></div>
+<div class="ch"><span class="chN">02</span><div class="chB">
+<h3>Хотууд итгэж нэвтрүүлэв <em>1950–2016</em></h3>
+<p>Хог багасгаж, эрүүл ахуйг сайжруулах шийдэл гэдгийг хотууд нэг нэгээрээ баталсан.</p>
+<ul class="chL">
+<li><b>1950</b>АНУ-ын Жаспер хот: 1200 айлын 800 нь суурилуулав.</li>
+<li><b>1997</b>Нью-Йорк: 21 сарын судалгаагаар бохир усны шугамд сөрөг нөлөөгүй нь батлагдав.</li>
+<li><b>2000-аад</b>Шведийн Сурахаммар: айлуудын тал нь 10 жилд суурилуулав.</li>
+<li><b>2016</b>Филадельфи: шинэ орон сууц бүрт заавал суурилуулахаар хуульчлав.</li>
+</ul></div></div>
+<div class="ch"><span class="chN">03</span><div class="chB">
+<h3>Өнөөдөр дэлхийд</h3>
+<p>Дэлхийн 80 орчим оронд хүрсэн. Айл өрхийн хэдэн хувь нь хэрэглэдэг вэ:</p>
+<div class="chNow">
+<ul class="h3Bars">
+<li><span>АНУ · шинэ байшин</span><i style="--w:80%"></i><b>~80%</b></li>
+<li><span>АНУ · нийт айл</span><i style="--w:50%"></i><b>~50%</b></li>
+<li><span>Шинэ Зеланд</span><i style="--w:34%"></i><b>34%</b></li>
+<li><span>Австрали</span><i style="--w:20%"></i><b>20%</b></li>
+<li><span>Канад</span><i style="--w:10%"></i><b>10%</b></li>
+<li><span>Их Британи</span><i style="--w:6%"></i><b>6%</b></li>
+</ul>
+<div class="h3World"><b>Мөн хэрэглэгддэг орнууд</b>
+<div class="h3Chips"><span>Швед</span><span>Итали</span><span>Мексик</span><span>Бразил</span><span>Япон</span><span>Хятад</span><span>Өмнөд Солонгос</span><span>Сингапур</span><span>Энэтхэг</span><span>Европын бусад орнууд</span></div>
+<p>Калифорнийн Анахайм, Санта Ана хотуудад айлын 94% нь хэрэглэдэг.</p></div>
+</div></div></div>
+<div class="ch now"><span class="chN">04</span><div class="chB">
+<h3>Монголд: CleanSink 11 дэх үе <em>2026</em></h3>
+<p>100 жил сайжирсан технологийн хамгийн сүүлийн үе: ¾ HP DC мотор, 55 dB нам гүм ажиллагаа, 3 үе шатны бутлалт.</p>
+<a class="chBtn" href="#order">Захиалах</a>
+</div></div>
+</div>
+</div></section>
+
+
+
+<style>
+.sec h2{font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(26px,3.4vw,38px);color:var(--brand)}
+.sec .lead{font-size:18px;color:var(--mut);max-width:44em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.split img{width:100%;height:auto;border-radius:16px;display:block}
+.ticks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.ticks li{padding-left:30px;position:relative}.ticks li::before{content:"✓";position:absolute;left:0;top:1px;width:20px;height:20px;border:2px solid var(--brand);border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--brand);font-weight:800}
+.pill{display:inline-block;background:#28466d;color:#fff;font-family:Montserrat,sans-serif;font-weight:900;text-transform:uppercase;padding:6px 18px;border-radius:0 99px 99px 0;margin-left:calc(-1*max(5vw,16px));padding-left:max(5vw,16px);font-size:clamp(18px,2.4vw,24px)}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+</style>
+<section class="band sec" id="why"><div class="wrap split">
+<div><h2>Нойтон хог хаягдал гал тогооноос эхэлдэг асуудал</h2>
+<p class="lead">Хүнсний нойтон хаягдлыг удаан хадгалахад ялзарч, эвгүй үнэр, шүүрэл үүсэж, бичил биетэн үржих, шавж цуглах нөхцөл бүрддэг.</p>
+<p>CleanSink нь зөвшөөрөгдсөн хүнсний нойтон хаягдлыг угаалтуур дээр нь жижиглэн буталж, устай хамт бохир усны шугамд зайлуулах зориулалттай төхөөрөмж юм.</p>
+<ul class="ticks"><li>Хоолны дараах цэвэрлэгээг хялбарчилна.</li><li>Хогийн саванд үүсэх эвгүй үнэр, шүүрлийг бууруулахад тусална.</li><li>Хүнсний нойтон хаягдалтай харьцах, зөөвөрлөх ажиллагааг багасгана.</li><li>Өдөр тутмын ажилд зарцуулах цагийг хэмнэх боломжтой.</li></ul></div>
+<img src="img/sink.jpg" alt="Хоолны үлдэгдлийг CleanSink-тэй угаалтуур руу хийж байна" width="1200" height="800" loading="lazy">
+</div></section>
+
+<style>
+.vids{background:#28466d;color:#fff}
+.vids h2{color:#fff}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:18px;margin-top:18px;align-items:start}
+.vgrid video{width:100%;display:block;border-radius:14px;background:#000}
+.vside{display:grid;gap:18px}
+.vgrid figure{margin:0}.vgrid figcaption{color:#cfdccc;font-size:15px;margin-top:8px}
+.vmain video{aspect-ratio:9/16;max-height:80vh;object-fit:contain}
+@media(max-width:760px){.vgrid{grid-template-columns:1fr}.vmain{max-width:420px;margin:0 auto;width:100%}}
+</style>
+<section class="band sec vids" id="video"><div class="wrap">
+<h2>Бичлэгээр үзэх</h2>
+<p style="color:var(--mut);margin:6px 0 0">Хүнсний үлдэгдэл хэрхэн бутлагдаж, устай хамт урсдагийг өөрийн нүдээр.</p>
+<div class="vgrid">
+<div class="vside">
+<figure><video src="vid/demo.mp4" poster="vid/demo.jpg" controls playsinline preload="none"></video><figcaption>1. Угаалтуур дээр үлдэгдэл бутлах туршилт</figcaption></figure>
+<figure><video src="vid/inside.mp4" poster="vid/inside.jpg" controls playsinline preload="none"></video><figcaption>2. Дотоод бүтэц, бутлах механизм</figcaption></figure>
+</div>
+</div></div></section>
+
+<style>
+.aud{background:var(--soft)}
+.audGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:10px}
+@media(max-width:760px){.audGrid{grid-template-columns:1fr}}
+</style>
+<section class="band sec aud"><div class="wrap audGrid">
+<div><div class="pill">Айл өрхөд</div><ul class="ticks"><li>Зөвшөөрөгдсөн хүнсний үлдэгдлийг угаалтуур дээр нь буталж зайлуулна.</li><li>Хогийн саванд хуримтлагдах нойтон хаягдлыг багасгана.</li><li>Хогийн уутны хэрэглээ, хог гаргах давтамжийг бууруулах боломжтой.</li><li>Гал тогооны эмх цэгц, тав тухыг сайжруулна.</li></ul></div>
+<div><div class="pill">Орон сууц, хотхонд</div><ul class="ticks"><li>Нийтийн хогийн цэгт хүргэгдэх хүнсний нойтон хаягдлыг багасгах боломжтой.</li><li>Хогийн өрөө, саванд үүсэх үнэр, шүүрлийг бууруулахад дэмжлэг үзүүлнэ.</li><li>Нийтийн орчны цэвэр байдал, хаягдлын менежментийг сайжруулахад хувь нэмэр оруулна.</li></ul></div>
+</div></section>
+
+<style>
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px;align-items:start}
+.steps3 figure{margin:0;text-align:center}.steps3 img{max-width:100%;height:auto;max-height:200px;object-fit:contain}
+.steps3 figcaption{color:var(--brand2);font-weight:700;margin-top:8px}
+.stages{width:100%;height:auto;margin-top:10px}
+.spec{width:100%;border-collapse:collapse;margin-top:22px;border:1px solid var(--brand2)}
+.spec th{background:var(--brand2);color:#fff;font-weight:600;padding:10px;text-align:center}
+.spec td{padding:9px 12px;border:1px solid color-mix(in srgb,var(--brand2) 45%,transparent);text-align:center}.spec td:first-child{color:var(--mut)}
+@media(max-width:700px){.steps3{grid-template-columns:1fr}}
+</style>
+<section class="band sec" id="tech"><div class="wrap">
+<h2>Технологи ба үзүүлэлт</h2>
+<div class="how3"><div><i>1</i><b>Хийнэ</b><span>Хоолны үлдэгдлийг угаалтуурт хийнэ.</span></div><div><i>2</i><b>Бутална</b><span>Төхөөрөмж үлдэгдлийг жижиглэнэ.</span></div><div><i>3</i><b>Урсгана</b><span>Жижиглэсэн үлдэгдэл устай хамт зайлуулагдана.</span></div></div>
+<div class="steps3">
+<figure><img src="img/top.jpg" alt="Угаалтуурын амсар" width="250" height="190" loading="lazy"><figcaption>Зөвшөөрөгдсөн хүнсний нойтон үлдэгдлийг угаалтуурын амсраар хийнэ.</figcaption></figure>
+<figure><img class="stages" src="img/stages.jpg" alt="3 үе шаттай бутлах механизм" width="760" height="125" loading="lazy"><figcaption>3 үе шаттай бутлах механизм үлдэгдлийг жижиг хэсгүүд болгон бутална.</figcaption></figure>
+<figure><img src="img/cutaway.jpg" alt="Бутлагчийн огтлол" width="305" height="245" loading="lazy"><figcaption>Бутлагдсан үлдэгдэл устай хамт бохир усны шугамаар.</figcaption></figure>
+</div>
+<div class="scroll"><table class="spec"><thead><tr><th colspan="2">Техникийн үзүүлэлт</th></tr></thead><tbody>
+<tr><td>Моторын хүчин чадал</td><td>¾ HP</td></tr><tr><td>Моторын төрөл</td><td>DC</td></tr><tr><td>Дуу чимээ</td><td>55 dB</td></tr><tr><td>Бутлах технологи</td><td>3 үе шат</td></tr><tr><td>Эд анги</td><td>Зэвэрдэггүй ган</td></tr><tr><td>Хамгаалалт</td><td>Хэт ачааллын хамгаалалт</td></tr><tr><td>Удирдлага</td><td>Агаарын товчлуур</td></tr><tr><td>Суурилуулалт</td><td>Угаалтуурын доор</td></tr><tr><td>Өнгөний сонголт</td><td>Цагаан, саарал, хар</td></tr></tbody></table></div>
+<p style="text-align:center;font-weight:800;color:var(--brand);font-family:Montserrat,sans-serif;margin-top:16px">Авсаархан · Хэрэглэхэд хялбар · Мэргэжлийн суурилуулалттай</p>
+</div></section>
+
+<style>
+.incl{background:var(--soft)}
+.icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px;text-align:center}
+.icons div{background:var(--bg);border-radius:14px;padding:18px 12px;color:var(--brand2);font-weight:600}
+.icons svg{width:44px;height:44px;display:block;margin:0 auto 8px;color:var(--brand)}
+.flow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.flow4 b{display:grid;place-items:center;min-height:62px;background:var(--brand);color:#fff;border-radius:14px;text-align:center;text-transform:uppercase;font-family:Montserrat,sans-serif;font-weight:800;font-size:14px;padding:6px}
+.flow4 p{text-align:center;color:var(--mut);font-size:15px;margin:8px 0 0}
+@media(max-width:760px){.icons,.flow4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band sec sunlit incl" id="price"><div class="wrap">
+<h2 style="text-align:center">Үнэд багтсан үйлчилгээ</h2>
+<div class="icons">
+<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 14h24v18H4zM28 20h8l6 7v5H28z"/><circle cx="12" cy="35" r="4"/><circle cx="34" cy="35" r="4"/></svg>Улаанбаатар хот доторх стандарт хүргэлт</div>
+<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="24" cy="24" r="9"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2"/></svg>Стандартын шаардлага хангасан мэргэжлийн суурилуулалт</div>
+<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="10" y="6" width="28" height="36" rx="3"/><path d="M17 16h14M17 23h14M17 32l4 4 8-8"/></svg>Суурилуулалтын дараах ажиллагааны шалгалт</div>
+<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="24" cy="24" r="17"/><path d="M24 21v12M24 14v2"/></svg>Хэрэглээ, арчилгааны зааварчилгаа</div>
+</div>
+<h2 style="text-align:center;margin-top:34px">Захиалгаас хэрэглээ хүртэл</h2>
+<div class="flow4">
+<div><b>Захиалга өгөх</b><p>CleanSink төхөөрөмжөө сонгож, захиалгаа баталгаажуулна.</p></div>
+<div><b>Мэргэжлийн зөвлөгөө авах</b><p>Мэргэжилтэн холбогдож, угаалтуур, сантехник, цахилгааны нөхцөлийг урьдчилан тодруулна.</p></div>
+<div><b>Хүргэлт, суурилуулалт</b><p>Тохирсон өдөр, цагт төхөөрөмжийг хүргэн суурилуулна.</p></div>
+<div><b>Ашиглалтад хүлээлгэн өгөх</b><p>Ажиллагааг шалгаж, зөв хэрэглээ, арчилгааны зааварчилгаа өгнө.</p></div>
+</div>
+<p style="text-align:center;color:var(--mut);margin-top:20px">Стандарт бус сантехник, цахилгааны нэмэлт ажил болон орон нутгийн хүргэлт, суурилуулалтын нөхцөлийг урьдчилан тохиролцоно. Хуваан төлөх нөхцөлийг тухайн апп тогтооно.</p>
+</div></section>
+
+<style>
+.proBand{background:#28466d;color:#fff;padding:0}
+.proBand>img{width:100%;height:auto;display:block}
+.proIn h2{color:#fff}.proIn p{color:#eef0f3}
+.adv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.adv div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px}
+.adv h3{font-family:Montserrat,sans-serif;font-size:16px;text-transform:uppercase;margin-bottom:6px}
+.iso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-top:26px;background:#8b949f;border-radius:16px;padding:20px}
+.iso b.big{font-family:Montserrat,sans-serif;font-weight:900;font-size:40px}
+.iso ul{margin:0;padding-left:18px}
+@media(max-width:760px){.adv{grid-template-columns:1fr}.iso{grid-template-columns:1fr}}
+</style>
+<section class="sec proBand" id="pro"><img src="img/pro.jpg" alt="Үйлчилгээний гал тогоо" width="1080" height="235" loading="lazy">
+<div class="band proIn"><div class="wrap">
+<div class="pHead"><div><span class="lbl">Байгууллагад</span><h2>Үйлчилгээний гал тогооны шийдэл</h2></div>
+<div class="pFor"><span>Ресторан</span><span>Кафе</span><span>Сургууль</span><span>Цэцэрлэг</span><span>Зочид буудал</span><em>Нэг удаад 200 хүртэл хүнд</em></div></div>
+<div class="pCards">
+<article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l12 5v9c0 8-5.5 13-12 16-6.5-3-12-8-12-16v-9z"/><path d="M14 20l4 4 8-8"/></svg><h3>Эрүүл ахуй</h3><p>Нойтон хаягдал ажлын талбайд хуримтлагдахгүй. Үнэр, шүүрэл, шавж багасна.</p></article>
+<article><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="13"/><path d="M20 13v8l5 4M16 4h8"/></svg><h3>Цаг хэмнэнэ</h3><p>Хог цуглуулах, уутлах, зөөх ажил хөнгөрч ажилтнуудын цаг чөлөөлөгдөнө.</p></article>
+<article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 12h28M10 12v4a10 10 0 0 0 20 0v-4M20 26v6h8"/><path d="M14 6c0 2 2 2 2 4M22 6c0 2 2 2 2 4"/></svg><h3>Угаалтуурын доор цэвэр</h3><p>Тос хадгалах савны орчин гал тогооны хамгийн эвгүй үнэртэй цэг. Хэмнэсэн цагаа савыг тогтмол цэвэрлэхэд зарцуулна.</p>
+<details><summary>Дэлгэрэнгүй</summary><p>Угаалтуурын доорх бохирын хоолой тос хадгалах битүү саваар дамжин үргэлжилдэг бөгөөд энэ хэсэг заримдаа нийтийн бие засах газраас ч илүү эвгүй үнэртэй байдаг. CleanSink-ийн ачаар хог асгах ажил хөнгөрч, гал тогоо тав тухтай, эрүүл мэндэд хоргүй, цэвэр орчинтой болно.</p></details></article>
+</div>
+<div class="isoRow"><b>ISO стандартуудтай уялдана</b>
+<div class="isoChips"><span><i>22000</i>Хүнсний аюулгүй байдал</span><span><i>22002</i>Урьдчилсан нөхцөл</span><span><i>14001</i>Байгаль орчин</span><span><i>45001</i>Хөдөлмөрийн аюулгүй байдал</span><span><i>9001</i>Чанар</span></div>
+<small>Төхөөрөмж стандартын үйл ажиллагааг дэмжинэ. Дангаараа ISO баталгаажуулалт олгохгүй.</small></div>
+</div></div></section>
+
+<style>.eco img{width:100%;height:auto;display:block;border-radius:16px}</style>
+<section class="band sec sunlit eco"><div class="wrap split">
+<div><h2>Байгаль орчин, нийгмийн ач холбогдол</h2>
+<p class="lead">Хүнсний органик хаягдал хогийн цэгийн хүчилтөрөгч багатай орчинд задрахад метан хий ялгарч, хогийн шүүрэл зохисгүй удирдагдвал хөрс, ус бохирдох эрсдэлтэй.</p>
+<ul class="ticks"><li>Хатуу хогтой хамт цуглуулагдах хүнсний нойтон үлдэгдлийг бууруулах боломжтой.</li><li>Хог хадгалах, цуглуулах үеийн үнэр, шүүрлийн асуудлыг багасгахад тусална.</li><li>Гал тогооны хаягдлын менежментийн шинэ дадлыг дэмжинэ.</li></ul>
+<p style="font-weight:700;color:var(--brand);margin:18px 0 6px">Гал тогоо бүрт стандарт болгон хэвшүүлснээр:</p>
+<ul class="ticks"><li>Гал тогоонд чийг, хөгц, эвгүй үнэр үүсэх эрсдэл буурна.</li><li>Хог ачих цэгүүдийн ачаалал багасч, хотын өнгө үзэмж сайжирна.</li><li>Хогийн цэгээс ялгарах метан хий, шүүрэл, нянгийн бохирдол багасна.</li><li>Гудамж талбайн хог хаягдал багасч, хот илүү цэвэр болно.</li></ul>
+</div>
+<img src="img/kitchen.jpg" alt="Гал тогоонд CleanSink" width="1080" height="1070" loading="lazy">
+</div></section>
+
+<style>
+.ord{background:var(--soft)}
+.ogrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+form.of{display:grid;gap:14px}
+.of label{display:grid;gap:5px;font-weight:600;font-size:15px}
+.of input,.of select,.of textarea{min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:400}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.swatch{display:flex;gap:10px;flex-wrap:wrap}.swatch button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.swatch button i{width:30px;height:30px;border-radius:50%;border:1px solid #0003}
+.swatch button[aria-pressed=true]{border-color:var(--brand)}
+.pay{display:grid;gap:8px}.pay label{display:flex;gap:10px;align-items:center;font-weight:500;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--bg)}
+.pay input{min-height:auto;width:20px;height:20px}
+.sum{background:#28466d;color:#fff;border-radius:16px;padding:22px;position:sticky;top:70px}
+.sum .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #5c735d}
+.prodPic{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#f4f7f2,#eef1f4);margin-bottom:12px;aspect-ratio:1/1;max-height:420px;width:100%}
+.prodPic img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain;filter:drop-shadow(0 12px 16px rgba(17,42,70,.28));transition:opacity .25s}
+.qrBox{background:#fff;border-radius:12px;padding:14px;display:grid;gap:8px;justify-items:center;color:#0f1a1d;margin-top:14px}
+.qrBox svg{width:180px;height:180px}
+.err{color:var(--warn);font-size:14px;font-weight:600}
+@media(max-width:820px){.ogrid{grid-template-columns:1fr}.sum{position:static}}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band sec sunlit ord" id="order"><div class="wrap">
+<h2 style="margin-bottom:18px">Захиалга өгөх</h2>
+<div class="ogrid">
+<form class="of" id="of" novalidate>
+<div><div class="mPic" aria-hidden="true"><img id="mPic" src="img/unit-grey.webp" alt="" width="370" height="590"></div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Өнгө: <span id="colName">Саарал</span></div><div class="swatch" id="swatch"></div><select id="fColor" class="hide" aria-hidden="true" tabindex="-1"></select></div>
+<div class="two"><label>Нэр<input id="fName" autocomplete="name" required></label>
+<label>Утас<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="8 оронтой" required></label></div>
+<div class="two"><label>Дүүрэг<select id="fDist"><option>Хан-Уул</option><option>Сүхбаатар</option><option>Баянзүрх</option><option>Баянгол</option><option>Чингэлтэй</option><option>Сонгинохайрхан</option><option>Налайх</option><option>Орон нутаг</option></select></label>
+<label>Тоо ширхэг<input id="fQty" type="number" min="1" max="10" value="1"></label></div>
+<label>Хаяг<input id="fAddr" placeholder="Хороо, байр, тоот" required></label>
+<label>Угаалтуур, хоолой, залгуурын зураг (заавал биш)<input id="fPhoto" type="file" accept="image/*" multiple></label>
+<fieldset class="pay" style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">Төлбөрийн хэлбэр</legend>
+<label><input type="radio" name="pay" value="QR" checked> Дансаар шилжүүлэх (бүх банкны апп)</label>
+<label><input type="radio" name="pay" value="Зээл"> Хувааж төлөх (ArdPay)</label>
+<div class="bnpl" id="bnpl" hidden><span>Хуваан төлөх үйлчилгээ сонгох:</span><div class="bnplRow">
+<label><input type="radio" name="bnpl" value="ArdPay" checked><b>ArdPay</b><small>Хуваан төлөх апп</small></label>
+<label class="soon"><input type="radio" name="bnpl" value="Storepay" disabled><b>Storepay</b><small>Удахгүй</small></label>
+<label class="soon"><input type="radio" name="bnpl" value="Pocket" disabled><b>Pocket</b><small>Удахгүй</small></label>
+<label class="soon"><input type="radio" name="bnpl" value="Dempay" disabled><b>Dempay</b><small>Удахгүй</small></label>
+<label class="soon"><input type="radio" name="bnpl" value="PayOn" disabled><b>PayOn</b><small>Удахгүй</small></label>
+</div><small class="bnplNote">Эрхийн хэмжээ, хуваах хугацааг тухайн апп тогтооно.</small></div>
+<label><input type="radio" name="pay" value="Бэлэн"> Суурилуулсны дараа төлөх</label></fieldset>
+<label>Нэмэлт тайлбар<textarea id="fNote" rows="2"></textarea></label>
+<div class="err" id="fErr" aria-live="polite"></div>
+<button class="btn" type="submit" style="min-height:52px">Захиалга илгээх</button>
+</form>
+<aside class="sum" id="sum">
+<div class="prodPic"><img id="prodImg" src="img/unit-grey.webp" alt="CleanSink саарал" width="370" height="590"></div>
+<div class="row"><span>CleanSink Home · <span id="sCol">Саарал</span></span><b id="sQty">× 1</b></div>
+<div class="row"><span>Хүргэлт, суурилуулалт</span><b>Багтсан</b></div>
+<div class="row" style="border:0;font-size:20px"><span>Нийт</span><b id="sTot" style="white-space:nowrap">2,800,000₮</b></div>
+<div class="bnplBadge">ArdPay-ээр хувааж төлж болно<span>Удахгүй: Storepay, Pocket, Dempay, PayOn</span></div>
+<div id="sAfter" class="hide"></div>
+<p style="color:var(--mut);font-size:14px;margin:12px 0 0" id="sHint">Захиалга илгээсний дараа дансны мэдээлэл энд гарна. Мэргэжилтэн тантай утсаар холбогдож суурилуулах цагаа тохирно.</p>
+</aside>
+</div><div id="guide" class="guide" hidden>
+<div class="gHead"><span class="gOk">✓</span><div><h3 id="gTitle">Захиалга баталгаажлаа</h3><p>Таны CleanSink-ийн гарын авлага. Суурилуулах үед мэргэжилтэн биечлэн дахин тайлбарлаж өгнө.</p></div></div>
+<div class="bigWarn" role="note"><span aria-hidden="true">!</span><div><b>Ажиллаж байх үед амсар руу гараа ХЭЗЭЭ Ч хийж болохгүй</b><p>Халбага, сэрээ ч хийхгүй. Гацсан зүйл гаргах бол эхлээд цахилгаанаас салгана.</p></div></div><div class="gTabs" role="tablist">
+<button type="button" role="tab" aria-selected="true" data-g="0">Ашиглах</button>
+<button type="button" role="tab" aria-selected="false" data-g="1">Болох / Болохгүй</button>
+<button type="button" role="tab" aria-selected="false" data-g="2">Цэвэрлэх</button>
+<button type="button" role="tab" aria-selected="false" data-g="3">Сануулга</button>
+</div>
+<div class="gPane" data-p="0"><ol class="gSteps">
+<li><b>Хүйтэн ус нээнэ</b>Дунд зэргийн урсгалтай хүйтэн усыг нээнэ. Халуун ус хэрэглэхгүй.</li>
+<li><b>Асаана</b>Угаалтуурын дэргэдэх агаарын товчлуурыг дарж асаана.</li>
+<li><b>Бага багаар хийнэ</b>Хаягдлаа амсраар бага багаар хийнэ. Нэг дор их хэмжээгээр чихэхгүй.</li>
+<li><b>Зайлуулна</b>Бутлах чимээ намсмагц ус урсгасаар 10–15 секунд хүлээгээд унтраана, дараа нь усаа хаана.</li>
+</ol></div>
+<div class="gPane" data-p="1" hidden><div class="waste">
+<div class="wNo"><b>✕ Хийж болохгүй</b><ul>
+<li><strong>Тос, өөх</strong>: шингэн тос, хөлдсөн өөх. Хоолойд хөлдөж бөглөрүүлнэ</li>
+<li><strong>Том, хатуу яс</strong>: үхэр, хонины яс</li>
+<li><strong>Хатуу хальс, үр</strong>: дун, хясааны хальс, тоор, чангаанзны үр</li>
+<li><strong>Утаслаг хаягдал их хэмжээгээр</strong>: эрдэнэ шишийн хальс, сонгины гадна хальс, селдерей</li>
+<li><strong>Нэг дор их хэмжээний</strong> будаа, гоймон, гурилан бүтээгдэхүүн</li>
+<li><strong>Утас</strong>: гахайн мах, ороомог мах зэргийг боож ороосон бүдүүн утас. Ир, тэнхлэгт ороогдож гацаана</li>
+<li><strong>Хүнсний бус зүйл</strong>: хуванцар, шил, металл, цаас, салфетка, даавуу, үс, тамхины иш</li>
+<li><strong>Химийн бодис</strong>: хоолой цэвэрлэгч, хүчил, шүлт</li>
+</ul></div>
+<div class="wOk"><b>✓ Хийж болно</b><ul>
+<li><strong>Хоолны үлдэгдэл</strong>: тавган дээр үлдсэн хоол, хуурга, бууз, шөлний өтгөн хэсэг, махны жижиг тасархай</li>
+<li><strong>Ногооны хальс, хаягдал</strong>: төмс, лууван, манжин, байцаа, өргөст хэмхний хальс, иш</li>
+<li><strong>Жимс</strong>: алим, лийр, гадил, жүржийн хальс, муудсан, дарсан жимс</li>
+<li><strong>Жижиг яс</strong>: тахиа, загасны жижиг яс, мөгөөрс</li>
+<li><strong>Гурилан бүтээгдэхүүн</strong>: талх, боов, жигнэмэг, бага хэмжээний будаа, гоймон</li>
+<li><strong>Хуучирсан хүнс</strong>: хөргөгчнөөс гарсан хүнс. Савлагаа, гялгар уутыг нь заавал авна</li>
+<li><strong>Нимбэг, жүржийн хальс, мөс</strong>: үнэр арилгаж, бутлах хэсгийг цэвэрлэнэ</li>
+</ul></div>
+</div></div>
+<div class="gPane" data-p="2" hidden><ul class="gList">
+<li><b>7 хоногт 1 удаа</b>Хэдэн ширхэг мөс хүйтэн устай хамт хийж ажиллуулна. Бутлах хэсгийг цэвэрлэнэ.</li>
+<li><b>Үнэр гарвал</b>Нимбэг, жүржийн хальсыг жижиглэн бутлуулна. Эсвэл хүнсний сод, цуу хийж 10 минут байлгаад хүйтэн усаар зайлна.</li>
+<li><b>Резинэн амсар</b>Амсрын резинийг сойз, савантай усаар угааж цэвэрлэнэ.</li>
+<li><b>Химийн бодис хэрэглэхгүй</b>Хоолой цэвэрлэгч, хүчил, шүлт нь төхөөрөмжийг гэмтээнэ.</li>
+</ul></div>
+<div class="gPane" data-p="3" hidden><ul class="gList gWarn">
+<li><b>Гар хийхгүй</b>Ажиллаж байх үед амсар руу гар, халбага, сэрээ хийхгүй.</li>
+<li><b>Хүүхдээс хол</b>Хүүхдээр ганцааранг нь ажиллуулахгүй.</li>
+<li><b>Халуун тос асгахгүй</b>Халуун ус, буцалсан тос асгавал хоолойд хөлдөж бөглөрнө.</li>
+<li><b>Гацвал</b>Эхлээд заавал цахилгаанаас салгана. Хэзээ ч гараараа гаргах гэж оролдохгүй.</li>
+<li><b>Тусламж</b>Асуудал гарвал <a href="tel:+97691145678">+976 9114 5678</a> руу залгана уу.</li>
+</ul></div>
+</div></div></section>
+
+<style>
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{font-weight:700;cursor:pointer;font-size:17px}.faq p{color:var(--mut);margin:8px 0 0}
+.foot{background:linear-gradient(90deg,#28466d,#8b949f);color:#f3f4f6;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:22px}
+.foot a{color:#fff}.social{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.social a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;color:#fff}
+</style>
+<section class="band sec faq" id="faq"><div class="wrap">
+<h2 style="margin-bottom:8px">Түгээмэл асуулт</h2>
+<details><summary>Үнэд юу багтсан бэ?</summary><p>Улаанбаатар хот доторх стандарт хүргэлт, мэргэжлийн суурилуулалт, суурилуулалтын дараах ажиллагааны шалгалт, хэрэглээ, арчилгааны зааварчилгаа.</p></details>
+<details><summary>Хуваан төлж болох уу?</summary><p>Тийм. ArdPay хуваан төлөх апп-аар хувааж төлөх боломжтой. Хуваах хугацаа, эрхийн хэмжээг тухайн апп тогтооно.</p></details>
+<details><summary>Миний угаалтуурт тохирох уу?</summary><p>Захиалгын маягтад угаалтуур, хоолой, цахилгааны залгуурын зургаа хавсаргавал мэргэжилтэн урьдчилан шалгаж хэлнэ.</p></details>
+<details><summary>Байгууллагын гал тогоонд тохирох уу?</summary><p>Нэг дор 200 хүртэлх хүнд үйлчилдэг ресторан, кафе, сургууль, цэцэрлэг, зочид буудлын гал тогоонд зориулсан шийдэл бий. Утсаар холбогдоно уу.</p></details>
+<details open><summary>Ямар хаягдал хийж болохгүй вэ?</summary>
+<div class="waste">
+<div class="wNo"><b>✕ Хийж болохгүй</b><ul>
+<li><strong>Тос, өөх</strong>: шингэн тос, хөлдсөн өөх. Хоолойд хөлдөж бөглөрүүлнэ</li>
+<li><strong>Том, хатуу яс</strong>: үхэр, хонины яс</li>
+<li><strong>Хатуу хальс, үр</strong>: дун, хясааны хальс, тоор, чангаанзны үр</li>
+<li><strong>Утаслаг хаягдал их хэмжээгээр</strong>: эрдэнэ шишийн хальс, сонгины гадна хальс, селдерей</li>
+<li><strong>Нэг дор их хэмжээний</strong> будаа, гоймон, гурилан бүтээгдэхүүн</li>
+<li><strong>Утас</strong>: гахайн мах, ороомог мах зэргийг боож ороосон бүдүүн утас. Ир, тэнхлэгт ороогдож гацаана</li>
+<li><strong>Хүнсний бус зүйл</strong>: хуванцар, шил, металл, цаас, салфетка, даавуу, үс, тамхины иш</li>
+<li><strong>Химийн бодис</strong>: хоолой цэвэрлэгч, хүчил, шүлт</li>
+</ul></div>
+<div class="wOk"><b>✓ Хийж болно</b><ul>
+<li><strong>Хоолны үлдэгдэл</strong>: тавган дээр үлдсэн хоол, хуурга, бууз, шөлний өтгөн хэсэг, махны жижиг тасархай</li>
+<li><strong>Ногооны хальс, хаягдал</strong>: төмс, лууван, манжин, байцаа, өргөст хэмхний хальс, иш</li>
+<li><strong>Жимс</strong>: алим, лийр, гадил, жүржийн хальс, муудсан, дарсан жимс</li>
+<li><strong>Жижиг яс</strong>: тахиа, загасны жижиг яс, мөгөөрс</li>
+<li><strong>Гурилан бүтээгдэхүүн</strong>: талх, боов, жигнэмэг, бага хэмжээний будаа, гоймон</li>
+<li><strong>Хуучирсан хүнс</strong>: хөргөгчнөөс гарсан хүнс. Савлагаа, гялгар уутыг нь заавал авна</li>
+<li><strong>Нимбэг, жүржийн хальс, мөс</strong>: үнэр арилгаж, бутлах хэсгийг цэвэрлэнэ</li>
+</ul></div>
+<p class="wTip">Ажиллуулахдаа хүйтэн ус урсгаж байгаад хаягдлаа бага багаар хийнэ.</p><div class="bigWarn" role="note"><span aria-hidden="true">!</span><div><b>Ажиллаж байх үед амсар руу гараа ХЭЗЭЭ Ч хийж болохгүй</b><p>Халбага, сэрээ ч хийхгүй. Гацсан зүйл гаргах бол эхлээд цахилгаанаас салгана.</p></div></div>
+</div></details>
+</div></section>
+<footer class="band foot">
+<div><div class="logo"><svg class="mark" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C12 1 2 13 2 19.5A10 10 0 0 0 22 19.5C22 13 12 1 12 1Z" fill="currentColor"/><path d="M7.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>CLEANSINK</div><p>Орчин үеийн гал тогооны эрүүл ахуйн шинэ стандарт</p><p style="font-size:15px">Хоол хүнсний нойтон хаягдал бутлагч · ААББАА ХХК, 2011 оноос</p></div>
+<div><b>Захиалга, мэдээлэл</b><p style="font-size:22px;font-weight:800;margin:4px 0;font-family:Montserrat,sans-serif">+976 9114 5678</p></div>
+<div><b>Чатаар асуух</b><div class="social"><a href="https://m.me/" style="background:#0866ff">Messenger</a><a href="https://instagram.com/" style="background:#c13584">Instagram</a></div><p style="font-size:13px">Холбоосыг таны хуудсаар солино.</p></div>
+</footer>
+<style>
+/* Тайван, цэвэр уур амьсгал: гэрэлтэй гадаргуу, агаартай зай, зөөлөн хүрээ, нимгэн үсэг */
+#site{background:var(--bg)}
+#site .band{padding-top:clamp(56px,8vw,120px);padding-bottom:clamp(56px,8vw,120px)}
+#site .sec h2{font-weight:700;letter-spacing:-.015em;color:var(--brand);line-height:1.15}
+#site .lead,#site .sec p{line-height:1.7}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.04em}
+.logo .mark{width:20px;height:25px;color:#8b949f}
+.top{background:color-mix(in srgb,var(--soft) 88%,transparent)!important;border-bottom:1px solid var(--line)!important;color:var(--ink)!important}
+.top nav a{color:var(--brand)!important;font-weight:500!important}
+.top nav .go{background:var(--brand)!important;color:var(--bg)!important;font-weight:600!important}
+.hero{position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.glass{position:relative;z-index:1;border-radius:28px;box-shadow:0 30px 80px rgba(17,42,70,.14)}
+.hero h1{font-weight:800!important;letter-spacing:.01em!important}
+.hero h1+b{font-weight:600!important;letter-spacing:.06em}
+.tag{font-weight:800!important;border-radius:14px}
+.lbl{background:color-mix(in srgb,var(--brand2) 22%,var(--bg));color:var(--brand);font-weight:700;letter-spacing:.06em}
+.cmp,.aud,.incl,.ord{background:var(--soft)!important}
+.ph{border-radius:24px;box-shadow:0 14px 40px rgba(17,42,70,.08);border:0}
+.split img,.eco img{border-radius:28px;box-shadow:0 20px 50px rgba(17,42,70,.10)}
+.ticks li::before{border-color:#8b949f;color:#4a5a6e}
+.vids{background:var(--bg)!important;color:var(--ink)!important}
+.vids h2{color:var(--brand)!important}
+.vgrid video{border-radius:22px;box-shadow:0 16px 44px rgba(17,42,70,.12)}
+.vgrid figcaption{color:var(--mut)!important}
+.pill{background:transparent!important;color:var(--brand)!important;border-bottom:2px solid #a9bea6;border-radius:0!important;margin-left:0!important;padding:0 0 6px!important;font-weight:700!important;text-transform:none!important}
+.icons div{border-radius:22px;box-shadow:0 10px 30px rgba(17,42,70,.06);color:var(--ink)!important;font-weight:500!important}
+.icons svg{color:#8b949f!important;stroke-width:1.6}
+.flow4 b{background:var(--bg)!important;color:var(--brand)!important;border:1.5px solid #dfe3e8;font-weight:700!important;text-transform:none!important;font-size:15px!important;border-radius:18px!important}
+.spec{border-color:var(--line)!important;border-radius:18px;overflow:hidden;border-collapse:separate;border-spacing:0}
+.spec th{background:var(--panel)!important;color:var(--brand)!important;font-weight:600!important}
+.spec td{border:0!important;border-top:1px solid var(--line)!important}
+.proBand{background:var(--bg)!important;color:var(--ink)!important}
+.proBand>img{border-radius:0 0 28px 28px;filter:grayscale(1) sepia(.22) hue-rotate(48deg) saturate(.9) brightness(1.1) contrast(.92)}
+.proIn h2{color:var(--brand)!important}.proIn p{color:var(--mut)!important}
+.adv div{background:var(--soft)!important;border:0!important;border-radius:22px}
+.adv h3{color:var(--brand);text-transform:none!important;font-size:18px!important}
+.iso{background:var(--soft)!important;color:var(--ink)!important;border-radius:24px}
+.iso b.big{color:#8b949f}
+.sum{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:24px!important;box-shadow:0 20px 60px rgba(17,42,70,.10)}
+.sum .row{border-bottom-color:var(--line)!important}
+#sTot{color:var(--brand)}
+.prodPic{border-radius:20px!important;background:radial-gradient(70% 70% at 50% 42%,#ffffff,#e3ebe0)!important}
+.of input,.of select,.of textarea,.pay label{border-radius:14px!important;border-color:var(--line)!important;background:var(--bg)!important}
+.btn{background:var(--brand)!important;color:var(--bg)!important;font-weight:600!important}
+.faq details{padding:18px 0}
+.foot{background:var(--soft)!important;color:var(--ink)!important;border-top:1px solid var(--line)}
+.foot a{color:var(--brand)!important}
+.foot .social a{color:#fff!important}
+@media (prefers-reduced-motion:no-preference){.glass{animation:rise .9s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+</style>
+<style>
+/* Өглөөний нарны гэрэл: дулаан цагаан гадаргуу, зөгийн балан туяа, ногоон ургамлын өнгө туслах */
+#site{--bg:light-dark(#fafbfc,#0d1520);--soft:light-dark(#f3f4f6,#101a27);--panel:light-dark(#e8edf3,#13202f);--line:light-dark(#e8edf3,#1e2f45);--sun:#c9d3df;--sunSoft:light-dark(#e8edf3,#112a46);--mut:light-dark(#5b6675,#b4bfcc);background:var(--bg)}
+#site .sec h2{color:light-dark(#112a46,#cfe0c9)}
+.top{background:color-mix(in srgb,#f3f5f8 86%,transparent)!important}
+.hero{background-color:#e8edf3!important;filter:none}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(60% 70% at 85% 0%,rgba(190,204,224,.6),transparent 60%),
+ repeating-linear-gradient(115deg,rgba(200,214,232,0) 0 60px,rgba(200,214,232,.32) 60px 130px,rgba(200,214,232,0) 130px 230px),
+ linear-gradient(rgba(180,196,218,.16),rgba(180,196,218,.16));
+ mix-blend-mode:soft-light}
+.hero::after{background:linear-gradient(transparent,var(--bg))!important}
+@media(max-width:820px){#site .hero{padding-top:min(58vw,360px)}}
+.glass{background:rgba(248,249,251,.74)!important;border-color:rgba(236,241,247,.9)!important;box-shadow:0 30px 80px rgba(17,42,70,.16)!important}
+.hero h1+b{color:#112a46!important}
+.checks{color:#112a46}
+.tag{background:linear-gradient(135deg,#86a2ac,#28466d)!important;box-shadow:0 8px 20px rgba(17,42,70,.2)}
+.heroPrice div:last-child{color:#112a46!important}
+.lbl{background:var(--sunSoft)!important;color:#112a46!important}
+#site .band.sec:not(.hero){position:relative}
+.cmp,.aud,.incl,.ord{background:linear-gradient(180deg,var(--soft),var(--bg))!important}
+.sunlit{position:relative;overflow:hidden}
+.sunlit::before{content:"";position:absolute;right:-10%;top:-30%;width:60%;height:120%;background:radial-gradient(closest-side,rgba(190,204,224,.28),transparent);pointer-events:none}
+.sunlit>.wrap{position:relative}
+.ph,.split img,.eco img,.vgrid video,.sum,.icons div,.adv div,.iso{box-shadow:0 18px 50px rgba(17,42,70,.10)!important}
+.icons div,.sum,.ph{background:#fafbfc}
+.icons svg{color:#4a6a92!important}
+.ticks li::before{border-color:#8fa8c8!important;color:#28466d!important}
+.flow4 b{border-color:#c9d3df!important;background:#fafbfc!important}
+.adv div,.iso{background:var(--soft)!important}
+.iso b.big{color:#28466d!important}
+.spec th{background:var(--sunSoft)!important;color:#112a46!important}
+.prodPic{background:radial-gradient(70% 70% at 50% 40%,#fafbfc,#e8edf3)!important}
+.swatch button[aria-pressed=true]{border-color:#4a6a92!important;box-shadow:0 0 0 3px rgba(190,204,224,.25)}
+.btn{background:#28466d!important}
+.proBand>img{filter:grayscale(1) sepia(.55) saturate(1.1) brightness(1.12) contrast(.9)!important}
+.split img,.eco img,.ph img{filter:saturate(1.05) sepia(.08) brightness(1.02)}
+.foot{background:linear-gradient(180deg,var(--soft),#e8edf3)!important}
+.logo .mark{color:#28466d!important}
+@media (prefers-reduced-motion:no-preference){.hero::before{animation:beam 14s ease-in-out infinite alternate}@keyframes beam{to{background-position:0 0,140px 0}}}
+@media (max-width:0px){.icons div,.sum,.ph,.flow4 b{background:var(--panel)!important}}
+:root[data-theme=dark] #site .icons div,:root[data-theme=dark] #site .sum,:root[data-theme=dark] #site .ph,:root[data-theme=dark] #site .flow4 b{background:var(--panel)!important}
+</style>
+<style>
+.mPic{display:none}
+@media(max-width:820px){.mPic{display:block;position:relative;height:min(78vw,360px);margin:0 0 14px;border-radius:22px;background:radial-gradient(70% 70% at 50% 40%,#fafbfc,#e8edf3);box-shadow:0 14px 40px rgba(17,42,70,.12)}
+.mPic img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;filter:drop-shadow(0 12px 16px rgba(17,42,70,.28))}
+#sum .prodPic{display:none}}
+</style>
+<style>
+#site .top{position:sticky;top:var(--protoH,0px);z-index:25;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#site section[id]{scroll-margin-top:calc(var(--protoH,0px) + var(--topH,70px) + 8px)}
+.top nav a{white-space:nowrap;padding:6px 2px;border-bottom:2px solid transparent}
+.top nav a.on:not(.go){border-bottom-color:#28466d}
+@media(max-width:1100px){.top nav{gap:14px}.top nav a{font-size:15px}}
+@media(max-width:980px){
+ .top{padding-top:10px!important;padding-bottom:8px!important}
+ .top nav{order:3;width:100%;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+ .top nav::-webkit-scrollbar{display:none}
+ .top nav a{display:inline-flex!important;align-items:center;flex:none;min-height:40px;padding:0 14px!important;border-radius:99px;border:1px solid var(--line)!important;background:var(--bg);font-size:15px!important;scroll-snap-align:start}
+ .top nav a.on:not(.go){background:#28466d;color:#fff!important;border-color:#112a46!important}
+ .top nav .go{order:-1}
+}
+</style>
+<style>
+.slogan{margin-top:8px;font-weight:600;font-size:14px;letter-spacing:.04em;color:#4a5a6e}
+.hook{background:linear-gradient(180deg,var(--bg),var(--soft));padding:clamp(40px,7vw,96px) max(5vw,16px);text-align:center}
+.hook p{margin:0;font-family:Montserrat,sans-serif;line-height:1.2;text-wrap:balance}
+.hook .q1{font-weight:700;font-size:clamp(24px,3.6vw,40px);color:var(--brand)}
+.hook .q2{font-weight:600;font-size:clamp(20px,3vw,32px);color:#28466d;margin-top:12px}
+.tagl{font-weight:600;color:#28466d;margin:10px 0 0}
+.how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 8px}
+.how3 div{background:var(--soft);border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.how3 i{grid-row:span 2;font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#28466d;color:#fff;font-weight:800;font-family:Montserrat,sans-serif}
+.how3 b{font-family:Montserrat,sans-serif;font-size:18px;color:var(--brand)}
+.how3 span{color:var(--mut);font-size:15px}
+.trial{margin-top:26px}
+.trialG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.trialG div{background:var(--soft);border-radius:22px;padding:18px 20px}
+.trialG b{display:block;font-family:Montserrat,sans-serif;font-size:clamp(20px,2.4vw,26px);color:var(--brand)}
+.trialG span{color:var(--mut)}
+@media(max-width:760px){.how3,.trialG{grid-template-columns:1fr}}
+</style>
+<style>
+.hHead{align-items:center!important}
+.story{font-size:17px;line-height:1.75;color:var(--ink);margin:14px 0 0;max-width:36em}
+.story em{font-style:normal;color:#28466d;font-weight:600}
+.story b{color:var(--brand)}
+.eraPic,.era{margin:0;position:relative}
+.eraPic img,.era img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 20px 50px rgba(17,42,70,.18)}
+.eraPic figcaption,.era figcaption{font-size:13px;color:var(--mut);margin-top:8px}
+.era{margin-top:clamp(28px,4vw,44px)}
+@media(min-width:901px){.era .trust{position:absolute;right:3%;top:50%;transform:translateY(-58%);width:36%;grid-template-columns:1fr!important;margin:0}
+.era .trust div{background:rgba(248,249,251,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}}
+</style>
+<style>.stages,.steps3 img{mix-blend-mode:multiply}
+@media (max-width:0px){.stages,.steps3 img{mix-blend-mode:normal!important;background:#fff;border-radius:14px;padding:6px;filter:none!important;opacity:1!important}}
+.waste{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 4px}
+.waste>div{border-radius:16px;padding:14px 16px}
+.wNo{background:rgba(190,70,50,.09);border:1px solid rgba(190,70,50,.28)}
+.wOk{background:rgba(17,42,70,.09);border:1px solid rgba(17,42,70,.3);align-self:start}
+.waste b{display:block;font-size:16px;margin-bottom:8px}.wNo b{color:#b0412e}.wOk b{color:#3f7a4a}
+.waste ul{margin:0;padding-left:18px}.waste li{margin:6px 0;line-height:1.45}
+.wTip{grid-column:1/-1;margin:0!important;font-size:14px;opacity:.85}
+@media (max-width:0px){.wNo b{color:#f08a74}.wOk b{color:#9fcf9f}}
+@media(max-width:700px){.waste{grid-template-columns:1fr}}
+@media (max-width:0px){.top>.logo{color:#112a46!important}}
+</style>
+<style>
+.pHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
+.pFor{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pFor span{padding:6px 14px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:15px}
+.pFor em{flex-basis:100%;text-align:right;font-style:normal;color:#28466d;font-weight:600;font-size:15px}
+.pCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.pCards article{background:var(--soft);border-radius:24px;padding:24px}
+.pCards svg{width:40px;height:40px;fill:none;stroke:#4a6a92;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.pCards h3{font-family:Montserrat,sans-serif;font-size:19px;color:var(--brand);margin:0 0 6px}
+.pCards p{margin:0;color:var(--mut);font-size:16px;line-height:1.6}
+.pCards details{margin-top:10px}.pCards summary{cursor:pointer;color:#28466d;font-weight:600;font-size:15px}
+.pCards details p{margin-top:8px;font-size:15px}
+.isoRow{margin-top:28px;display:grid;gap:10px}
+.isoRow b{color:var(--brand);font-family:Montserrat,sans-serif}
+.isoChips{display:flex;flex-wrap:wrap;gap:8px}
+.isoChips span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.isoChips i{font-style:normal;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--sunSoft);color:#112a46}
+.isoRow small{color:var(--mut);font-size:13px}
+@media(max-width:860px){.pHead{grid-template-columns:1fr}.pFor{justify-content:flex-start}.pFor em{text-align:left}.pCards{grid-template-columns:1fr}}
+</style>
+<style>
+.sTitle,.sStep{background:rgba(15,36,64,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:20px;padding:18px 22px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+@media(max-width:760px){.sTitle,.sStep{padding:14px 16px;bottom:52px}.sStep h2{font-size:30px;margin:4px 0 6px}.sStep p,.sTitle p{font-size:15px}.sTitle b{font-size:40px}}
+</style>
+<style>
+.grind{margin:20px 0 0;position:relative}
+.grind video{border-radius:18px;box-shadow:0 14px 34px rgba(17,42,70,.16);background:#e4e8ed}
+.grind video{display:block;width:100%;aspect-ratio:9/16;max-height:82vh;object-fit:contain;background:#0f2440}
+.grind figcaption{display:flex;align-items:flex-start;gap:8px;margin-top:10px;color:#112a46;font-size:14px;font-weight:600;line-height:1.45}
+.grind figcaption span{flex:none;margin-top:6px}
+.grind figcaption span{width:8px;height:8px;border-radius:50%;background:#d9603f;animation:rec 1.2s ease-in-out infinite}
+@keyframes rec{50%{opacity:.25}}
+
+</style>
+<style>
+@media(max-width:760px){
+ .scrolly{--txt:210px}
+ .stage canvas{top:0;bottom:auto;height:calc(100% - var(--txt))}
+ .sTitle,.sStep{left:0!important;right:0!important;bottom:0!important;top:auto!important;height:var(--txt);border-radius:0!important;background:#0f2440!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:18px 20px 40px!important;transform:none!important;text-shadow:none!important;transition:opacity .3s}
+ .sTitle .hint{margin-top:12px}
+ .sBar{bottom:20px!important;left:20px!important}
+}
+</style>
+<style>@media(min-width:761px){.sTitle,.sStep{max-width:min(440px,33vw)}}</style>
+<style>
+.bnpl{margin:4px 0 8px 26px;padding:12px;border-radius:14px;background:color-mix(in srgb,#28466d 12%,transparent);border:1px solid color-mix(in srgb,#28466d 45%,transparent)}
+.bnpl>span{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.bnplRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bnplRow label{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--bg,#fff);cursor:pointer;margin:0!important}
+.bnplRow label:has(input:checked){border-color:#28466d;box-shadow:0 0 0 2px #d8a64f55}
+.bnplRow input{position:absolute;opacity:0;pointer-events:none}
+.bnplRow b{font-size:15px}.bnplRow small{font-size:12px;opacity:.75;line-height:1.3}
+.bnplRow label.soon{opacity:.5;cursor:not-allowed;border-style:dashed}.bnplRow label.soon small{font-weight:700;color:#28466d;opacity:1}
+.bnplNote{display:block;margin-top:8px;font-size:12px;opacity:.75}
+.bnplBadge{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#28466d 10%,transparent);font-weight:600;font-size:14px;text-align:center}
+.bnplBadge span{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+@media(max-width:420px){.bnpl{margin-left:0}.bnplRow{grid-template-columns:1fr 1fr;gap:6px}.bnplRow label{padding:8px}}
+</style>
+<style>
+.guide{margin-top:28px;border-radius:24px;padding:clamp(18px,3vw,30px);background:var(--soft,#f3f4f6);border:1px solid color-mix(in srgb,#28466d 40%,transparent);box-shadow:0 18px 40px -24px #0004}
+.gHead{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.gOk{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#28466d;color:#fff;font-weight:800;font-size:20px}
+.gHead h3{margin:0 0 4px;font-size:clamp(20px,2.4vw,26px)}.gHead p{margin:0;opacity:.8;font-size:15px}
+.gTabs{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 16px;padding:4px;scrollbar-width:none}
+.gTabs button{flex:none;border:1.5px solid color-mix(in srgb,#112a46 35%,transparent);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font:600 15px Onest,sans-serif;cursor:pointer}
+.gTabs button[aria-selected=true]{background:#28466d;border-color:#112a46;color:#fff}
+.gSteps{list-style:none;counter-reset:g;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gSteps li{counter-increment:g;position:relative;padding:14px 14px 14px 56px;border-radius:16px;background:var(--bg,#fff);line-height:1.45}
+.gSteps li::before{content:counter(g);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:#28466d;color:#fff;font-weight:800;display:grid;place-items:center}
+.gSteps b,.gList b{display:block;margin-bottom:2px}
+.gList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gList li{padding:14px 16px;border-radius:16px;background:var(--bg,#fff);line-height:1.45;border-left:4px solid #112a46}
+.gWarn li{border-left-color:#c0563e}.gWarn a{color:#28466d;font-weight:700}
+@media(max-width:700px){.gSteps,.gList{grid-template-columns:1fr}}
+</style>
+<style>
+.hist .h2Grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,48px);align-items:center}
+.hist .h2Txt h2{margin:8px 0 14px;font-weight:800!important;font-size:clamp(30px,4.2vw,46px)!important;letter-spacing:-.02em;line-height:1.08!important}
+.h2Lead{font-size:clamp(16px,1.6vw,18px);line-height:1.6;margin:0 0 20px;max-width:56ch}
+.h2Stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.h2Stats div{background:var(--soft,#f3f4f6);border-radius:16px;padding:14px 14px}
+.h2Stats b{display:block;font:800 clamp(24px,2.6vw,30px)/1.1 Montserrat,sans-serif;color:#112a46}
+.h2Stats span{display:block;font-size:13.5px;line-height:1.35;opacity:.8;margin-top:4px}
+.h2Pic{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/3}
+.h2Pic img{width:100%;height:100%;object-fit:cover;display:block}
+.h2Tl{list-style:none;margin:clamp(24px,4vw,40px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.h2Tl li{border-top:3px solid #28466d;padding:14px 4px 0}
+.h2Tl li.now{border-top-color:#112a46}
+.h2Tl span{display:block;font:800 15px Montserrat,sans-serif;color:#28466d;margin-bottom:4px}
+.h2Tl li.now span{color:#112a46}
+.h2Tl b{display:block;font-size:16px;margin-bottom:4px}
+.h2Tl p{margin:0;font-size:14px;line-height:1.45;opacity:.8}
+@media (max-width:0px){.h2Stats b{color:#c9d3df}.h2Tl li.now span{color:#c9d3df}}
+@media(max-width:820px){.hist .h2Grid{grid-template-columns:1fr}.h2Pic{order:-1;aspect-ratio:16/10}.h2Tl{grid-template-columns:1fr 1fr;gap:18px 14px}.h2Stats span{font-size:12.5px}}
+</style>
+<style>
+#site .sec h2,.hist h2,.vids h2{color:#112a46!important;font-weight:800!important;letter-spacing:-.02em}
+.lbl{color:#28466d!important}
+.ticks li::before{border-color:#28466d!important;color:#28466d!important}
+.top nav a{color:#5b6675!important}
+.top nav a[aria-current],.top nav a.on{color:#28466d!important}.top nav a.go[aria-current],.top nav a.go.on{color:#fff!important}
+</style>
+<style>
+#video .vgrid{display:block!important}
+#video .vside{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){#video .vside{grid-template-columns:1fr}}
+</style>
+<style>
+.wOk{background:#f1f6ee!important;border:1px solid #cddfc6!important}
+.wOk b{color:#3f7a4a!important}
+.h2Tl li.now{border-top-color:#28466d!important}.h2Tl li.now span{color:#112a46!important}
+.waste li strong{font-weight:700}
+@media(max-width:820px){
+.h2Tl{grid-template-columns:1fr!important;gap:0!important;border-left:2px solid #c9d3df;margin-left:6px!important;padding-left:0!important}
+.h2Tl li{border-top:0!important;padding:0 0 18px 20px!important;position:relative}
+.h2Tl li:last-child{padding-bottom:0!important}
+.h2Tl li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #28466d}
+.h2Tl li.now::before{background:#28466d;border-color:#28466d}
+.h2Tl span{display:inline-block!important;margin-right:8px}
+.h2Tl b{display:inline!important}
+.h2Tl p{margin-top:4px!important}
+}
+</style>
+<style>
+.h3Grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,56px);margin-top:clamp(28px,4vw,44px);align-items:start}
+.h3T{font:800 clamp(18px,2vw,22px)/1.25 Montserrat,sans-serif;color:#112a46;margin:0 0 16px;letter-spacing:-.01em}
+.h3Tl{list-style:none;margin:0;padding:0 0 0 2px;border-left:2px solid #dfe3e8}
+.h3Tl li{display:grid;grid-template-columns:84px 1fr;gap:10px;position:relative;padding:0 0 16px 18px}
+.h3Tl li:last-child{padding-bottom:0}
+.h3Tl li::before{content:"";position:absolute;left:-8px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #28466d}
+.h3Tl li.now::before{background:#28466d;border-color:#28466d}
+.h3Tl span{font:800 15px Montserrat,sans-serif;color:#28466d;padding-top:1px}
+.h3Tl li.now span{color:#112a46}
+.h3Tl b{display:block;font-size:16px;color:#112a46}
+.h3Tl p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:#5b6675}
+.h3Bars{list-style:none;margin:0;padding:18px;background:#f3f4f6;border-radius:20px;display:grid;gap:12px}
+.h3Bars li{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:10px;font-size:14px}
+.h3Bars span{color:#112a46;font-weight:600;line-height:1.25}
+.h3Bars i{display:block;height:12px;border-radius:99px;background:#dfe3e8;position:relative;overflow:hidden}
+.h3Bars i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#8b949f,#28466d)}
+.h3Bars li:first-child i::after{background:linear-gradient(90deg,#c9d3df,#28466d)}
+.h3Bars b{font:800 15px Montserrat,sans-serif;color:#112a46;text-align:right}
+.h3Note{margin:12px 4px 0;font-size:13.5px;color:#5b6675}
+@media(max-width:820px){.h3Grid{grid-template-columns:1fr}.h3Tl li{grid-template-columns:70px 1fr}.h3Bars li{grid-template-columns:104px 1fr 44px}}
+</style>
+<style>
+.h3World{margin-top:16px;padding:16px 18px;border:1px solid #dfe3e8;border-radius:18px;background:#fff}
+.h3World b{display:block;font:800 16px Montserrat,sans-serif;color:#112a46}
+.h3World p{margin:6px 0 10px;font-size:13.5px;color:#5b6675;line-height:1.5}
+.h3Chips{display:flex;flex-wrap:wrap;gap:6px}
+.h3Chips span{font-size:13px;padding:5px 11px;border-radius:99px;background:#f1f5f6;color:#4d6873;border:1px solid #dde8ec}
+</style>
+<style>
+.hChap{margin-top:clamp(28px,4vw,48px);display:grid;gap:clamp(14px,2vw,20px)}
+.ch{display:grid;grid-template-columns:64px 1fr;gap:clamp(12px,2vw,24px);padding:clamp(18px,2.6vw,28px);border-radius:24px;background:#fff;border:1px solid #eef1f4}
+.ch.now{background:linear-gradient(135deg,#f1f5f6,#f3f4f6);border-color:#dde8ec}
+.chN{font:800 clamp(30px,3.4vw,40px)/1 Montserrat,sans-serif;color:#c9d3df;letter-spacing:-.03em}
+.ch.now .chN{color:#8b949f}
+.chB h3{margin:2px 0 6px;font:800 clamp(19px,2.2vw,24px)/1.2 Montserrat,sans-serif;color:#112a46;letter-spacing:-.01em}
+.chB h3 em{font-style:normal;font-weight:700;font-size:.62em;color:#28466d;margin-left:8px;white-space:nowrap}
+.ch.now h3 em{color:#112a46}
+.chB>p{margin:0 0 12px;color:#5b6675;line-height:1.55;max-width:62ch}
+.chL{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chL li{display:grid;grid-template-columns:86px 1fr;gap:10px;line-height:1.5;color:#112a46;font-size:15px;padding:10px 12px;background:#fafbfc;border-radius:12px}
+.chL b{font:800 14.5px Montserrat,sans-serif;color:#28466d}
+.chNow{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}
+.chNow .h3World{margin-top:0}
+.chNow .h3World p{margin:10px 0 0}
+.chBtn{display:inline-block;margin-top:4px;padding:12px 22px;border-radius:99px;background:#28466d;color:#fff!important;font-weight:700;text-decoration:none}
+@media(max-width:820px){.ch{grid-template-columns:1fr;gap:6px}.chN{font-size:28px}.chNow{grid-template-columns:1fr}.chL li{grid-template-columns:74px 1fr;font-size:14.5px}}
+</style>
+<style>
+.bigWarn{grid-column:1/-1;display:flex;gap:14px;align-items:flex-start;margin:10px 0 14px;padding:16px 18px;border-radius:18px;background:#fdecea;border:2px solid #d9603f}
+.bigWarn>span{flex:none;width:40px;height:40px;border-radius:50%;background:#d9603f;color:#fff;display:grid;place-items:center;font:900 24px Montserrat,sans-serif}
+.bigWarn b{display:block;font:800 clamp(17px,2vw,20px)/1.3 Montserrat,sans-serif;color:#a8331c}
+.bigWarn p{margin:4px 0 0!important;font-size:14.5px;color:#7a3d2c;line-height:1.5}
+</style>
+</main>
+
+
+<!-- ================= ADMIN ================= -->
+<main id="admin" class="hide" hidden></main>
+
+<!-- modal + toast -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,24,42,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{background:var(--bg);color:var(--ink);border-radius:14px;max-width:560px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.mail{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;white-space:pre-wrap;background:var(--panel)}
+.toast{cursor:pointer;position:fixed;right:16px;top:64px;z-index:60;width:min(360px,calc(100vw - 32px));background:#1c1c1e;color:#fff;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-160%);visibility:hidden;pointer-events:none;transition:transform .35s ease,visibility .35s}
+.toast.on{transform:none;visibility:visible;pointer-events:auto}
+.toast i{width:40px;height:40px;border-radius:10px;background:#229ed9;display:grid;place-items:center;font-style:normal;font-weight:800}
+.toast small{color:#a7a7ad}
+</style>
+<div class="modal hide" id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+<h2 id="mTitle" style="font-size:22px;margin-bottom:10px">Угсралтын компани руу илгээх и-мэйл</h2>
+<div class="mail" id="mBody"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" id="mClose">Болих</button><button class="btn sm" id="mSend">Илгээх</button></div>
+<p style="font-size:13px;color:var(--mut);margin:10px 0 0">Прототипт и-мэйл жинхэнээр явахгүй, зөвхөн төлөв өөрчлөгдөнө.</p>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i>✓</i><div><small>CleanSink</small><div id="tMsg"></div></div></div>
+
+<script>
+{
+const PRICE=2800000,COST=1650000,INST=150000;
+const COLORS=[["Цагаан","#f1f3f4"],["Саарал","#6b7378"],["Хар","#1f2325"]];
+const ST=["Төлбөр хүлээгдэж буй","Төлбөр орсон","Угсралтад илгээсэн","Суурилуулж дууссан"];
+const KEY="cleansink-proto-v4";
+const fmt=n=>n.toLocaleString("en-US")+"₮";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+function dAgo(d,h){const x=new Date(now);x.setDate(x.getDate()-d);x.setHours(h||10,15,0,0);return x.getTime()}
+function sample(){
+ const names=[["Батболд","9911 2345","Хан-Уул","15-р хороо, Ривер гарден 204-12"],["Сарангэрэл","8805 6612","Сүхбаатар","1-р хороо, Central Tower 9-3"],["Энхтуяа","9504 7781","Баянзүрх","26-р хороо, Хүннү 2222, 118-5"],["Ганзориг","9911 0098","Хан-Уул","11-р хороо, Наран таун 41-7"],["Оюунчимэг","8890 3341","Баянгол","3-р хороо, 52-24"],["Тэмүүлэн","9665 1210","Сонгинохайрхан","20-р хороо, 7-56"],["Мөнхзул","9919 5523","Сүхбаатар","8-р хороо, Seoul business 3-2"],["Хулан","8008 1144","Чингэлтэй","4-р хороо, 23-41"]];
+ const plan=[[1,0,0,9],[3,0,0,14],[6,1,1,11],[9,2,0,16],[14,3,0,10],[38,3,1,12],[44,3,2,15],[70,3,0,13]];
+ return plan.map((p,i)=>({id:1025-i,ts:dAgo(p[0],p[3]),name:names[i][0],phone:names[i][1],dist:names[i][2],addr:names[i][3],color:COLORS[[1,0,2][p[2]]][0],qty:i===5?2:1,pay:["QR","Бэлэн","Зээл"][i%3],st:p[1],note:""}));
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.orders))S={orders:sample(),feed:[]};
+if(!S.feed.length)S.feed=S.orders.slice(0,3).map(o=>({ts:o.ts,txt:"Шинэ захиалга #"+o.id+" · "+o.name+", "+o.phone+" · "+o.dist+" · "+fmt(o.qty*PRICE)}));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const when=ts=>{const d=new Date(ts);return d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
+
+/* views */
+function route(){const a=false;$("site").classList.toggle("hide",a);$("admin").classList.toggle("hide",!a);$("tabSite").setAttribute("aria-current",String(!a));$("tabAdmin").setAttribute("aria-current",String(a));if(a)renderAdmin()}
+addEventListener("hashchange",()=>{if(location.hash==="#admin"||location.hash==="#site"||location.hash==="")route()});
+
+/* site */
+let col=1;
+const PICS=["img/unit-white.webp","img/unit-grey.webp","img/unit-black.webp"];
+addEventListener("load",()=>setTimeout(()=>PICS.forEach(p=>{const i=new Image();i.src=p}),2500));
+function renderSw(){$("swatch").innerHTML=COLORS.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===col}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join("");$("colName").textContent=COLORS[col][0];$("sCol").textContent=COLORS[col][0];$("fColor").value=COLORS[col][0];const im=$("prodImg");im.src=PICS[col];im.alt="CleanSink "+COLORS[col][0].toLowerCase();$("mPic").src=PICS[col]}
+
+$("fColor").innerHTML=COLORS.map(c=>`<option>${c[0]}</option>`).join("");
+$("swatch").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;col=+b.dataset.i;renderSw()});
+$("fColor").addEventListener("change",e=>{col=COLORS.findIndex(c=>c[0]===e.target.value);renderSw()});
+const qty=()=>Math.max(1,Math.min(10,parseInt($("fQty").value)||1));
+$("fQty").addEventListener("input",()=>{$("sQty").textContent="× "+qty();$("sTot").textContent=fmt(qty()*PRICE)});
+function qrSvg(seed){let s=seed*7919%2147483647||7,c="";const N=25,u=180/N;const fin=(x,y)=>`<rect x="${x*u}" y="${y*u}" width="${7*u}" height="${7*u}" fill="#000"/><rect x="${(x+1)*u}" y="${(y+1)*u}" width="${5*u}" height="${5*u}" fill="#fff"/><rect x="${(x+2)*u}" y="${(y+2)*u}" width="${3*u}" height="${3*u}" fill="#000"/>`;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;s=s*16807%2147483647;if(s%2)c+=`<rect x="${x*u}" y="${y*u}" width="${u+.3}" height="${u+.3}"/>`}
+ return `<svg viewBox="0 0 180 180" role="img" aria-label="Жишээ QR код"><rect width="180" height="180" fill="#fff"/>${c}${fin(0,0)}${fin(18,0)}${fin(0,18)}</svg>`}
+$("of").addEventListener("submit",async e=>{e.preventDefault();
+ const name=$("fName").value.trim(),phone=$("fPhone").value.trim(),addr=$("fAddr").value.trim();
+ if(!name||phone.replace(/\D/g,"").length<8||!addr){$("fErr").textContent="Нэр, 8 оронтой утас, хаягаа бөглөнө үү.";return}
+ $("fErr").textContent="";
+ const pay=document.querySelector("input[name=pay]:checked").value,bn=pay==="Зээл"?document.querySelector("input[name=bnpl]:checked").value:"";
+ const q=qty(),total=fmt(q*PRICE),payTxt=pay==="QR"?"Дансаар шилжүүлэх":pay==="Зээл"?"Хувааж төлөх ("+bn+")":"Суурилуулсны дараа төлөх";
+ const fd=new FormData();
+ [["payment_code",pay],["bnpl",bn],["name",name],["phone",phone],["district",$("fDist").value],["address",addr],["color",$("fColor").value],["qty",q],["total",total],["payment",payTxt],["note",$("fNote").value.trim()]].forEach(([k,v])=>fd.append(k,v));
+ const ph=$("fPhoto").files;if(ph.length)fd.append("photo",ph[0]);
+ const btn=e.target.querySelector("button[type=submit],.btn");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Илгээж байна…"}
+ let ok=false,id=String(Date.now()).slice(-5),errMsg="";const live=/tsever-hub\.com$|pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!live){ok=true}else{try{const r=await fetch("/api/order",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));ok=r.ok&&j.ok;if(ok&&j.order_no)id=j.order_no.replace(/^CS/,"");else errMsg=j.error||""}catch(err){ok=false}}
+ if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}
+ if(!ok){$("fErr").innerHTML=(errMsg?esc(errMsg)+". ":"")+"Захиалга илгээгдсэнгүй. Дахин оролдох эсвэл <a href=\"tel:+97691145678\">9114 5678</a> дугаарт залгана уу.";return}
+ const a=$("sAfter");a.classList.remove("hide");$("sHint").classList.add("hide");
+ const cp=(v,l,d)=>`<div class="bkRow"><span>${l}</span><b>${d||v}</b><button type="button" class="cpy" data-v="${v}">Хуулах</button></div>`;
+ a.innerHTML=pay==="QR"
+  ?`<div class="bank"><b style="font-size:16px">Хаан банк</b>${cp("870005005003363782","Данс (IBAN-тай)","8700 0500 5003 3637 82")}<div class="bkRow"><span>Дансны дугаар</span><b>5003363782</b></div><div class="bkRow"><span>Хүлээн авагч</span><b>А. Ариунжаргал</b></div>${cp(String(q*PRICE),"Дүн ("+esc(total)+")")}${cp("CS"+id+" "+esc(phone),"Гүйлгээний утга")}</div><p style="color:var(--mut);font-size:14px">Захиалга №CS${id} хүлээн авлаа. Гүйлгээний утгад захиалгын дугаар, утсаа заавал бичнэ үү. Төлбөр орсны дараа мэргэжилтэн холбогдоно.</p><button type="button" id="paidBtn" class="btn">Төлбөрөө төлсөн</button>`
+  :`<p style="color:var(--mut);margin-top:14px">Захиалга №CS${id} хүлээн авлаа. ${pay==="Зээл"?bn+"-ээр хуваан төлөх хүсэлтийн талаар мэргэжилтэн тантай холбогдоно.":"Мэргэжилтэн тантай утсаар холбогдож, суурилуулах цагаа тохирно."}</p>`;
+ e.target.reset();$("fQty").value=1;$("sQty").textContent="× 1";$("sTot").textContent=fmt(PRICE);renderSw();
+ if(pay==="QR"){$("sum").scrollIntoView({behavior:"smooth",block:"start"})}else{window.showGuide&&showGuide("Захиалга №CS"+id+" хүлээн авлаа")}
+ toast("Захиалга №CS"+id+" амжилттай илгээгдлээ");
+});
+$("sAfter").addEventListener("click",ev=>{const b=ev.target.closest(".cpy");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.v);b.textContent="Хуулсан ✓";setTimeout(()=>b.textContent="Хуулах",1500)});
+$("toast").addEventListener("click",()=>$("toast").classList.remove("on"));
+let tT;function toast(t){$("tMsg").textContent=t;$("toast").classList.add("on");clearTimeout(tT);tT=setTimeout(()=>$("toast").classList.remove("on"),5200)}
+
+/* admin */
+let flt=-1;
+function inMonth(ts,off){const d=new Date(ts),m=new Date(now.getFullYear(),now.getMonth()-off,1);return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth()}
+function renderAdmin(){
+ $("aSub").textContent="Өнөөдөр "+now.getFullYear()+"."+pad(now.getMonth()+1)+"."+pad(now.getDate())+" · нийт "+S.orders.length+" захиалга";
+ const mo=S.orders.filter(o=>inMonth(o.ts,0));
+ const paidM=mo.filter(o=>o.st>0).reduce((a,o)=>a+o.qty*PRICE,0);
+ const wait=S.orders.filter(o=>o.st===0);
+ const inst=S.orders.filter(o=>o.st===2).length;
+ $("kpi").innerHTML=[["Энэ сарын захиалга",mo.length+""],["Энэ сарын орсон төлбөр",fmt(paidM)],["Төлбөр хүлээгдэж буй",fmt(wait.reduce((a,o)=>a+o.qty*PRICE,0)),wait.length+" захиалга"],["Угсралтад байгаа",inst+""]].map(k=>`<div><small>${k[0]}</small><b>${esc(k[1])}</b>${k[2]?`<small>${esc(k[2])}</small>`:""}</div>`).join("");
+ $("flt").innerHTML=[[-1,"Бүгд"],...ST.map((s,i)=>[i,s])].map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} (${f[0]<0?S.orders.length:S.orders.filter(o=>o.st===f[0]).length})</button>`).join("");
+ const list=S.orders.filter(o=>flt<0||o.st===flt);
+ $("empty").classList.toggle("hide",list.length>0);
+ $("otb").innerHTML=list.map(o=>{
+  const act=o.st===0?`<button class="btn sm" data-a="paid" data-id="${o.id}">Төлбөр орсон</button>`:o.st===1?`<button class="btn sm" data-a="inst" data-id="${o.id}">Угсралт руу илгээх</button>`:o.st===2?`<button class="btn sm" data-a="done" data-id="${o.id}">Дууссан</button>`:"";
+  return `<tr><td>#${o.id}<br><small style="color:var(--mut)">${when(o.ts)}</small></td><td><b>${esc(o.name)}</b><br>${esc(o.phone)}</td><td>${esc(o.dist)}, ${esc(o.addr)}<br><small style="color:var(--mut)">${esc(o.color)} ×${o.qty} · ${o.pay==="QR"?"QR":o.pay==="Зээл"?(o.bnpl||"Хуваан төлөх"):"Суурилуулсны дараа"}${o.photos?" · "+o.photos+" зураг":""}</small></td><td class="num">${fmt(o.qty*PRICE)}</td><td><span class="st st${o.st}">${ST[o.st]}</span><div class="acts">${act}</div></td></tr>`}).join("");
+ $("feed").innerHTML=S.feed.slice(0,6).map(f=>`<div class="note"><i>T</i><div>${esc(f.txt)}<br><small>${when(f.ts)}</small></div></div>`).join("");
+ /* finance: last 4 months, recognised when paid (st>0) */
+ const months=[3,2,1,0].map(off=>{const os=S.orders.filter(o=>o.st>0&&inMonth(o.ts,off));const u=os.reduce((a,o)=>a+o.qty,0);const m=new Date(now.getFullYear(),now.getMonth()-off,1);return{lbl:m.getFullYear()%100+"."+pad(m.getMonth()+1),u,rev:u*PRICE,cost:u*COST,inst:u*INST}});
+ const mx=Math.max(PRICE,...months.map(m=>m.rev));
+ $("bars").innerHTML=months.map(m=>{const p=x=>(x/mx*100).toFixed(1)+"%";const net=m.rev-m.cost-m.inst;return `<div class="bar"><span>${m.lbl}</span><div class="t" title="${fmt(m.rev)}"><span style="width:${p(m.cost)};background:#8b949f"></span><span style="width:${p(m.inst)};background:#7a6cff"></span><span style="width:${p(net)};background:var(--aqua)"></span></div><b style="text-align:right;white-space:nowrap">${fmt(m.rev)}</b></div>`}).join("");
+ const t=months.reduce((a,m)=>({u:a.u+m.u,rev:a.rev+m.rev,cost:a.cost+m.cost,inst:a.inst+m.inst}),{u:0,rev:0,cost:0,inst:0});
+ $("fin").innerHTML=`<tbody><tr><td>Сүүлийн 4 сарын борлуулалт (${t.u} ширхэг)</td><td><b>${fmt(t.rev)}</b></td></tr><tr><td>Бараа өртөг</td><td>−${fmt(t.cost)}</td></tr><tr><td>Угсралтын компанид төлөх</td><td>−${fmt(t.inst)}</td></tr><tr><td><b>Цэвэр ашиг</b></td><td><b style="color:var(--aquaInk)">${fmt(t.rev-t.cost-t.inst)}</b></td></tr></tbody>`;
+}
+$("flt")?.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;flt=+b.dataset.f;renderAdmin()});
+let pend=null;
+$("otb")?.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const o=S.orders.find(x=>x.id===+b.dataset.id);if(!o)return;
+ if(b.dataset.a==="paid"){o.st=1;S.feed.unshift({ts:Date.now(),txt:"Төлбөр баталгаажлаа #"+o.id+" · "+fmt(o.qty*PRICE)});}
+ else if(b.dataset.a==="done"){o.st=3;S.feed.unshift({ts:Date.now(),txt:"Суурилуулалт дууслаа #"+o.id+" · "+o.name});}
+ else{pend=o;$("mBody").textContent="Хэнд: угсралтын компани (и-мэйл хаягийг тохиргоонд оруулна)\nГарчиг: CleanSink суурилуулалт #"+o.id+"\n\nСайн байна уу,\n\nДараах захиалгыг суурилуулж өгнө үү.\n\nХэрэглэгч: "+o.name+"\nУтас: "+o.phone+"\nХаяг: "+o.dist+", "+o.addr+"\nБүтээгдэхүүн: CleanSink Home, "+o.color+" ×"+o.qty+(o.note?"\nТайлбар: "+o.note:"")+"\n\nХэрэглэгчтэй холбогдож цагаа тохирно уу. Дууссаны дараа энэ и-мэйлд хариу бичнэ үү.\n\nААББАА ХХК · CleanSink";$("modal").classList.remove("hide");$("mSend").focus();return}
+ save();renderAdmin()});
+$("mClose").addEventListener("click",()=>$("modal").classList.add("hide"));
+$("mSend").addEventListener("click",()=>{if(pend){pend.st=2;S.feed.unshift({ts:Date.now(),txt:"Угсралтын компанид илгээлээ #"+pend.id+" · "+pend.dist});save();renderAdmin();toast("Угсралтын компанид илгээлээ #"+pend.id)}$("modal").classList.add("hide")});
+$("bCsv")?.addEventListener("click",async()=>{const rows=[["№","Огноо","Нэр","Утас","Дүүрэг","Хаяг","Өнгө","Тоо","Дүн","Төлбөр","Төлөв"],...S.orders.map(o=>[o.id,when(o.ts),o.name,o.phone,o.dist,o.addr,o.color,o.qty,o.qty*PRICE,o.pay,ST[o.st]])];
+ const tsv=rows.map(r=>r.join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("bCsv").textContent="Хуулсан. Excel-д Paste хийнэ үү"}catch(e){$("bCsv").textContent="Хуулж чадсангүй"}setTimeout(()=>$("bCsv").textContent="Жагсаалтыг Excel-д хуулах",2600)});
+$("bReset")?.addEventListener("click",()=>{S={orders:sample(),feed:[]};S.feed=S.orders.slice(0,3).map(o=>({ts:o.ts,txt:"Шинэ захиалга #"+o.id+" · "+o.name+", "+o.phone+" · "+o.dist+" · "+fmt(o.qty*PRICE)}));save();renderAdmin()});
+
+
+{const pr=document.querySelector(".proto"),tp=document.querySelector("#site .top"),root=document.documentElement;
+ const setH=()=>{root.style.setProperty("--protoH",(pr?pr.offsetHeight:0)+"px");if(tp)root.style.setProperty("--topH",tp.offsetHeight+"px")};
+ setH();const ro2=new ResizeObserver(setH);if(pr)ro2.observe(pr);if(tp)ro2.observe(tp);
+ const nav=$("secNav"),links=[...nav.querySelectorAll("a")];
+ let lock=0;
+ const mark=id=>links.forEach(a=>{const on=a.getAttribute("href")==="#"+id;a.classList.toggle("on",on);if(on&&!a.classList.contains("go")){const r=a.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(r.left<nr.left||r.right>nr.right)nav.scrollLeft=a.offsetLeft-16}});
+ const io=new IntersectionObserver(es=>{if(Date.now()<lock)return;es.forEach(en=>{if(en.isIntersecting)mark(en.target.id)})},{rootMargin:"-45% 0px -50% 0px"});
+ links.forEach(a=>{const t=document.querySelector(a.getAttribute("href"));if(t)io.observe(t)});
+ const go=t=>{const off=(pr?pr.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;const y=t.getBoundingClientRect().top+window.scrollY-off;lock=Date.now()+1400;mark(t.id);try{window.scrollTo({top:y,behavior:"smooth"})}catch(_){window.scrollTo(0,y)}setTimeout(()=>{const d=t.getBoundingClientRect().top-off;if(Math.abs(d)>40)window.scrollTo(0,window.scrollY+d)},1300)};
+ nav.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)go(t)});
+ document.querySelectorAll('#site .heroAct a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const t=document.querySelector(a.getAttribute("href"));if(t){e.preventDefault();go(t)}}));
+}
+
+{const gv=document.getElementById("grindV");if(gv&&"IntersectionObserver"in window){new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){gv.preload="auto";gv.play().catch(()=>{})}else gv.pause()}),{rootMargin:"200px"}).observe(gv)}else if(gv){gv.autoplay=true;gv.play().catch(()=>{})}}
+renderSw();route();
+}
+</script>
+<script>(()=>{const b=document.getElementById("bnpl");const f=()=>{b.hidden=!document.querySelector("input[name=pay][value=Зээл]").checked};document.querySelectorAll("input[name=pay]").forEach(r=>r.addEventListener("change",f));document.getElementById("of").addEventListener("reset",()=>setTimeout(f,0));f()})();</script>
+<script>(()=>{const g=document.getElementById("guide");if(!g)return;
+const tabs=[...g.querySelectorAll(".gTabs button")],panes=[...g.querySelectorAll(".gPane")];
+tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-selected",x===t));panes.forEach(p=>p.hidden=p.dataset.p!==t.dataset.g)});
+window.showGuide=(title)=>{document.getElementById("gTitle").textContent=title;g.hidden=false;tabs[0].click();setTimeout(()=>{const y=g.getBoundingClientRect().top+scrollY-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topH"))||0)+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--protoH"))||0)+12);scrollTo({top:y,behavior:"smooth"})},350)};
+document.getElementById("sAfter").addEventListener("click",e=>{if(e.target.closest("#paidBtn")){e.target.closest("#paidBtn").remove();showGuide("Төлбөр төлөгдлөө. Баярлалаа!")}});
+})();</script>
+<style>.bank{background:#fff;border:1px solid #dfe3e8;border-radius:14px;padding:14px 16px;display:grid;gap:8px;margin-top:12px}.bkRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:14px;border-top:1px solid #eef1f4;padding-top:8px}.bkRow span{color:#5b6675;grid-column:1/-1;font-size:12px}.bkRow b{color:#112a46;font-size:15px;min-width:0}.cpy{border:1px solid #c9d3df;background:#f3f4f6;color:#28466d;border-radius:999px;padding:4px 10px;font:600 12px inherit;cursor:pointer}</style>
+</body>
+</html>

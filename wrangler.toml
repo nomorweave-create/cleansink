@@ -1,0 +1,23 @@
+name = "cleansink"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+# Захиалга, харилцагч, төлбөрийн өгөгдлийн сан.
+# database_id-г Cloudflare дээр "cleansink-db" үүсгэсний дараа энд солино.
+[[d1_databases]]
+binding = "DB"
+database_name = "cleansink-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+SITE_NAME = "CleanSink"
+UNIT_PRICE = "2800000"
+BANK_NAME = "Хаан банк"
+BANK_IBAN = "870005005003363782"
+BANK_ACCOUNT = "5003363782"
+BANK_HOLDER = "А. Ариунжаргал"
+
+# Нууц утгууд (wrangler.toml-д БИЧИХГҮЙ, Cloudflare → Settings → Variables and Secrets дээр эзэн өөрөө оруулна):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   — шинэ захиалгын мэдэгдэл
+#   ADMIN_TOKEN                            — эзний апп-ын түр нэвтрэлт (Cloudflare Access тохируулах хүртэл)
+#   ARDPAY_*, QPAY_*                       — төлбөрийн системийн холболт

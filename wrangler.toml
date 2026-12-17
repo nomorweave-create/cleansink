@@ -11,7 +11,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "cleansink-db"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "5daf106c-619b-4263-959c-6068382bdfeb"
 
 [observability]
 enabled = true

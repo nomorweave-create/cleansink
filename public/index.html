@@ -103,23 +103,25 @@ button,input,select,textarea{font:inherit;font-size:16px}
 
 
 <style>
-.hero .eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:#28466d;text-transform:uppercase;margin-bottom:10px}
-.hero h1.hh{font-size:clamp(30px,6.4vw,54px);line-height:1.08;letter-spacing:-.01em;margin:0 0 14px;color:#112a46;text-transform:none}
-.hero h1.hh em{font-style:normal;color:#c0392b;display:block}
-.hero p.lead{font-size:clamp(17px,2.2vw,20px);line-height:1.5;color:#112a46;margin:0 0 14px}
-.hero ul.proof{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
-.hero ul.proof li{position:relative;padding-left:30px;font-weight:600;color:#112a46}
-.hero ul.proof li:before{content:"✓";position:absolute;left:0;top:-1px;width:22px;height:22px;border-radius:50%;background:#112a46;color:#fff;font-size:13px;display:grid;place-items:center}
-.hero .heroAct .cta{background:#c0392b;color:#fff;font-weight:800;font-size:18px;padding:16px 26px;box-shadow:0 8px 22px rgba(192,57,43,.28)}
-.hero .heroAct .call{border:2px solid #112a46;color:#112a46;font-weight:700}
+.hero .eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;color:#5b6675;margin-bottom:10px}
+.hero h1.hh{font-size:clamp(28px,4.6vw,44px);line-height:1.15;font-weight:700!important;letter-spacing:-.005em!important;margin:0 0 12px;color:#112a46;text-transform:none}
+.hero p.lead{font-size:clamp(16px,1.9vw,18px);line-height:1.6;color:#3d4a5c;margin:0 0 16px;max-width:34em}
+.hero .proof{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 22px}
+.hero .proof span{font-size:13px;font-weight:600;color:#28466d;background:#e8edf3;border-radius:999px;padding:5px 11px}
+.hero .buy{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #dfe3e8;padding-top:18px}
+.hero .buy .pr b{display:block;font-size:26px;font-weight:700;color:#112a46;letter-spacing:-.01em}
+.hero .buy .pr small{display:block;font-size:13px;color:#5b6675;margin-top:2px}
+.hero .buy .cta{background:#112a46;color:#fff;font-weight:700;font-size:16px;padding:14px 30px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(17,42,70,.18)}
+.hero .call{display:inline-block;margin-top:12px;font-size:14px;color:#5b6675;text-decoration:none;border-bottom:1px solid #c9d3df}
+.hero .heroPrice,.hero .heroAct,.hero .checks,.hero .slogan{display:none}
 </style>
 <section class="band hero" id="intro" aria-label="Нүүр"><div class="glass">
-<div class="eyebrow">CLEANSINK · Хоол хүнсний нойтон хаягдал бутлагч</div>
-<h1 class="hh">Хогийн савны үнэр, ялаа <em>өнөөдрөөс дуусна</em></h1>
-<p class="lead">Хоолны үлдэгдлээ угаалтуурт хийгээд товч дар. CleanSink <b>10 секундэд</b> элс шиг нарийн бутлаад устай хамт урсгана. Ялзрах хог, үнэр, шүүрэл гэж байхгүй.</p>
-<ul class="proof"><li>Суурилуулалт үнэд багтсан</li><li>3 үе шаттай бутлах механизм</li><li>Чимээ бага · 55 дБ</li><li>Айл өрхөөс 200 хүний гал тогоо хүртэл</li></ul>
-<div class="heroPrice"><div class="tag">2,800,000₮</div><div>ArdPay-ээр хувааж төлж болно</div></div>
-<div class="heroAct"><a href="#order" class="cta">Одоо захиалах →</a><a href="tel:+97691145678" class="call">📞 9114 5678</a></div>
+<div class="eyebrow">Хоол хүнсний нойтон хаягдал бутлагч</div>
+<h1 class="hh">Нойтон хаягдлаа угаалтуур дээрээ шийд</h1>
+<p class="lead">Үнэргүй, ялаагүй, хогийн уутгүй гал тогоо. Хоолны үлдэгдэл 10 секундэд элс шиг нарийн бутлагдаж, устай хамт урсна.</p>
+<div class="proof"><span>Суурилуулалт үнэд багтсан</span><span>55 дБ чимээ</span><span>3 шаттай бутлалт</span></div>
+<div class="buy"><div class="pr"><b>2,800,000₮</b><small>ArdPay-ээр хувааж төлж болно</small></div><a href="#order" class="cta">Захиалах</a></div>
+<a href="tel:+97691145678" class="call">Асуух зүйл байвал: 9114 5678</a>
 <figure class="grind"><video id="grindV" src="vid/story.mp4" poster="vid/story.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Хоолны үлдэгдэл угаалтуураас бутлагч руу орж, буталж, устай хамт урсаж буй бичлэг"></video><figcaption><span></span>Бодит туршилт: угаалтуурт хийнэ → бутална → шүүгээд үзэхэд элс шиг нарийн</figcaption></figure>
 </div></section>
 

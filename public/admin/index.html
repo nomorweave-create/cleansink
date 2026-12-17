@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#112a46">
+<title>CleanSink — Эзний апп</title>
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/admin/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/admin/icon-192.png">
+<style>
+:root{--navy:#112a46;--blue:#28466d;--bg:#f3f4f6;--card:#fff;--line:#e3e7ec;--mut:#5b6675;--ok:#1f7a4d;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf1dc;--bad:#b42318;--badb:#fdecea;--info:#28466d;--infob:#e8edf3}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;flex:1;font-weight:700;letter-spacing:.01em}
+.top .ic{background:none;border:0;color:#fff;padding:6px;border-radius:8px;cursor:pointer;font-size:18px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:12.5px}
+.kpi b{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi.wide{grid-column:1/-1}
+h2{font-size:15px;margin:20px 2px 8px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.row{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}
+.row:first-child{border-top:0}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .amt{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st-new{background:var(--infob);color:var(--info)}.st-awaiting_payment{background:var(--warnb);color:var(--warn)}
+.st-paid{background:var(--okb);color:var(--ok)}.st-scheduled{background:#ede9fe;color:#5b3fb0}
+.st-installed{background:#e2e8f0;color:#334155}.st-cancelled{background:var(--badb);color:var(--bad)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.empty{padding:28px 14px;text-align:center;color:var(--mut)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:19px;line-height:1}
+.tabs button[aria-current=page]{color:var(--navy);font-weight:700}
+.det dl{margin:0;padding:4px 14px 10px}.det dt{color:var(--mut);font-size:12.5px;margin-top:10px}.det dd{margin:2px 0 0;font-weight:500;word-break:break-word}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:12px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;text-align:center;text-decoration:none;display:block}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:#fff;color:var(--bad);border:1px solid #f3c7c2}
+.btn:disabled{opacity:.5}
+.btn.full{grid-column:1/-1}
+.login{max-width:360px;margin:12vh auto 0;padding:0 18px}
+.login h1{font-size:22px;margin:0 0 6px}.login p{color:var(--mut);margin:0 0 18px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.err{color:var(--bad);font-size:13.5px;min-height:20px;margin-top:8px}
+.sheet{position:fixed;inset:0;background:rgba(17,42,70,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .in{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.ev{font-size:13px;color:var(--mut);padding:8px 14px;border-top:1px solid var(--line)}
+table.rep{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.rep th,table.rep td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;font-size:14px}
+table.rep th:first-child,table.rep td:first-child{text-align:left;white-space:nowrap}
+table.rep thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5px}
+.note{font-size:12.5px;color:var(--mut);margin:8px 2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const STATUS={new:"Шинэ",awaiting_payment:"Төлбөр хүлээж буй",paid:"Төлбөр орсон",scheduled:"Суурилуулах товлосон",installed:"Суурилуулсан",cancelled:"Цуцалсан"};
+const PAY={bank:"Дансаар",ardpay:"Хувааж төлөх",qpay:"QPay",cash:"Суурилуулсны дараа"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US")+"₮";
+const dt=s=>{if(!s)return"";const d=new Date(s.replace(" ","T")+"Z");return d.toLocaleString("mn-MN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})};
+const pill=s=>`<span class="pill st-${esc(s)}">${esc(STATUS[s]||s)}</span>`;
+let TOKEN="";try{TOKEN=localStorage.getItem("cs_admin")||""}catch(e){}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+async function api(path,opt={}){
+  const r=await fetch("/api/admin/"+path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+TOKEN,...(opt.body?{"content-type":"application/json"}:{})}});
+  if(r.status===401){logout();throw new Error("auth")}
+  const j=await r.json().catch(()=>({ok:false}));if(!j.ok)throw new Error(j.error||"Алдаа");return j;
+}
+function logout(){TOKEN="";try{localStorage.removeItem("cs_admin")}catch(e){}renderLogin()}
+
+function renderLogin(){
+  $("#app").innerHTML=`<div class="login"><h1>CleanSink</h1><p>Эзний апп. Cloudflare-д тохируулсан ADMIN_TOKEN-оо оруулна уу.</p>
+  <form id="lf"><label for="tk">Нууц түлхүүр</label><input id="tk" type="password" autocomplete="current-password" required>
+  <button class="btn full" style="width:100%;margin-top:14px">Нэвтрэх</button><div class="err" id="le"></div></form></div>`;
+  $("#lf").onsubmit=async e=>{e.preventDefault();TOKEN=$("#tk").value.trim();$("#le").textContent="";
+    try{await api("me");try{localStorage.setItem("cs_admin",TOKEN)}catch(e){}route()}catch(err){$("#le").textContent="Нууц түлхүүр буруу байна."}};
+}
+
+function shell(title,body,tab,back){
+  $("#app").innerHTML=`<header class="top">${back?`<button class="ic" aria-label="Буцах" onclick="history.back()">←</button>`:""}<h1>${esc(title)}</h1><button class="ic" aria-label="Шинэчлэх" onclick="route()">⟳</button></header>
+  <main>${body}</main>
+  <nav class="tabs"><button ${tab==="home"?'aria-current="page"':""} onclick="go('#/')"><span>⌂</span>Нүүр</button>
+  <button ${tab==="orders"?'aria-current="page"':""} onclick="go('#/orders')"><span>☰</span>Захиалга</button>
+  <button ${tab==="report"?'aria-current="page"':""} onclick="go('#/report')"><span>▤</span>Тайлан</button>
+  <button onclick="if(confirm('Гарах уу?'))logout()"><span>⎋</span>Гарах</button></nav>`;
+}
+function go(h){location.hash=h}
+const loading=t=>shell(t,`<div class="empty">Ачаалж байна…</div>`,"");
+
+function orderRows(list){
+  if(!list.length)return`<div class="empty">Захиалга алга</div>`;
+  return list.map(o=>`<a class="row" href="#/o/${encodeURIComponent(o.order_no)}"><div class="main"><div class="t">${esc(o.name)} · ${esc(o.order_no)}</div>
+  <div class="s">${dt(o.created_at)} · ${esc(o.color||"")} · ${esc(PAY[o.pay_method]||o.pay_method)}</div></div>
+  <div><div class="amt">${money(o.total)}</div><div style="text-align:right;margin-top:3px">${pill(o.status)}</div></div></a>`).join("");
+}
+
+async function home(){
+  loading("Нүүр");
+  const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,"0");
+  const [s,l]=await Promise.all([api(`summary?from=${y}-${m}-01&to=${y}-${m}-31`),api("orders?limit=8")]);
+  const c=s.counts||{};
+  shell("Нүүр",`<div class="kpis">
+   <div class="kpi wide"><small>Энэ сарын орлого (төлбөр орсон)</small><b>${money(s.paid_total)}</b></div>
+   <div class="kpi"><small>Төлбөр хүлээж буй</small><b>${money(s.awaiting_total)}</b></div>
+   <div class="kpi"><small>Энэ сарын захиалга</small><b>${s.orders||0}</b></div>
+   <div class="kpi"><small>Шинэ (баталгаажаагүй)</small><b>${c.new_count||0}</b></div>
+   <div class="kpi"><small>Суурилуулах ёстой</small><b>${c.to_install||0}</b></div></div>
+   <h2>Сүүлийн захиалгууд</h2><div class="card">${orderRows(l.orders)}</div>`,"home");
+}
+
+let FILTER="";
+async function orders(){
+  loading("Захиалга");
+  const l=await api("orders?limit=300"+(FILTER?"&status="+FILTER:""));
+  const chips=[["","Бүгд"],["new","Шинэ"],["awaiting_payment","Төлбөр хүлээж буй"],["paid","Төлбөр орсон"],["scheduled","Товлосон"],["installed","Суурилуулсан"],["cancelled","Цуцалсан"]]
+   .map(([k,t])=>`<button aria-pressed="${FILTER===k}" onclick="FILTER='${k}';orders()">${t}</button>`).join("");
+  shell("Захиалга",`<div class="chips">${chips}</div><div class="card">${orderRows(l.orders)}</div>`,"orders");
+}
+
+async function detail(no){
+  loading(no);
+  const {order:o,events,payments,history}=await api("orders/"+encodeURIComponent(no));
+  const tel=String(o.phone).replace(/\D/g,"");
+  const acts=[];
+  const isPaid=payments.some(p=>p.status==="paid");
+  if(!isPaid&&o.status!=="cancelled")acts.push(`<button class="btn ok" onclick="act('paid')">Төлбөр орсон</button>`);
+  if(["new","awaiting_payment","paid","scheduled"].includes(o.status))acts.push(`<button class="btn" onclick="schedule()">${o.status==="scheduled"?"Цаг өөрчлөх":"Суурилуулах цаг"}</button>`);
+  if(["paid","scheduled","new","awaiting_payment"].includes(o.status))acts.push(`<button class="btn sec" onclick="act('status','installed')">Суурилуулсан</button>`);
+  if(o.status!=="cancelled")acts.push(`<button class="btn bad" onclick="if(confirm('Энэ захиалгыг цуцлах уу?'))act('status','cancelled')">Цуцлах</button>`);
+  window._o=o;
+  shell(o.order_no,`<div class="card det"><div class="row" style="cursor:default"><div class="main"><div class="t">${esc(o.name)}</div><div class="s">${dt(o.created_at)}</div></div>${pill(o.status)}</div>
+  <dl><dt>Утас</dt><dd><a href="tel:+976${tel}">${esc(o.phone)}</a></dd>
+  <dt>Хаяг</dt><dd>${esc(o.district?o.district+", ":"")}${esc(o.address)}</dd>
+  <dt>Бүтээгдэхүүн</dt><dd>CleanSink · ${esc(o.color||"—")} · ${o.qty} ш × ${money(o.unit_price)}</dd>
+  <dt>Нийт дүн</dt><dd><b>${money(o.total)}</b> (НӨАТ ${money(Math.round(o.total/11))} багтсан)</dd>
+  <dt>Төлбөр</dt><dd>${esc(PAY[o.pay_method]||o.pay_method)}${o.pay_provider?" · "+esc(o.pay_provider):""} · ${payments.map(p=>esc(p.status==="paid"?"орсон "+dt(p.paid_at):"хүлээгдэж буй")).join(", ")}</dd>
+  ${o.install_at||o.installer?`<dt>Суурилуулалт</dt><dd>${esc(o.install_at||"")} ${o.installer?"· "+esc(o.installer):""}</dd>`:""}
+  ${o.note?`<dt>Тэмдэглэл</dt><dd>${esc(o.note)}</dd>`:""}
+  <dt>Гүйлгээний утга</dt><dd>${esc(o.order_no)} ${esc(o.phone)}</dd></dl></div>
+  <div class="acts">${acts.join("")}<a class="btn sec full" href="tel:+976${tel}">📞 Залгах</a></div>
+  ${history.length?`<h2>Энэ үйлчлүүлэгчийн бусад захиалга</h2><div class="card">${history.map(h=>`<a class="row" href="#/o/${encodeURIComponent(h.order_no)}"><div class="main"><div class="t">${esc(h.order_no)}</div><div class="s">${dt(h.created_at)}</div></div><div class="amt">${money(h.total)}</div></a>`).join("")}</div>`:""}
+  <h2>Түүх</h2><div class="card">${events.map(e=>`<div class="ev">${dt(e.created_at)} · ${esc({order_created:"Захиалга үүссэн",payment_paid:"Төлбөр орсон",status_changed:"Төлөв өөрчлөгдсөн",notify_failed:"Мэдэгдэл илгээгдээгүй"}[e.kind]||e.kind)}</div>`).join("")||'<div class="ev">—</div>'}</div>`,"orders",true);
+}
+async function act(kind,status,extra={}){
+  const o=window._o;
+  try{
+    if(kind==="paid")await api(`orders/${encodeURIComponent(o.order_no)}/paid`,{method:"POST"});
+    else await api(`orders/${encodeURIComponent(o.order_no)}/status`,{method:"POST",body:JSON.stringify({status,...extra})});
+    toast("Хадгаллаа");detail(o.order_no);
+  }catch(e){if(e.message!=="auth")toast("Алдаа: "+e.message)}
+}
+function schedule(){
+  const o=window._o,d=document.createElement("div");d.className="sheet";
+  d.innerHTML=`<div class="in"><h3>Суурилуулах цаг</h3><label for="sa">Огноо, цаг</label><input id="sa" type="datetime-local" value="${esc((o.install_at||"").replace(" ","T"))}">
+  <label for="si">Угсрагч / компани</label><input id="si" value="${esc(o.installer||"")}" placeholder="Нэр эсвэл компани">
+  <div class="acts"><button class="btn sec" id="sc">Болих</button><button class="btn" id="ss">Хадгалах</button></div></div>`;
+  document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};$("#sc").onclick=()=>d.remove();
+  $("#ss").onclick=()=>{const a=$("#sa").value,who=$("#si").value.trim();if(!a){$("#sa").focus();return}d.remove();act("status","scheduled",{install_at:a.replace("T"," "),installer:who})};
+}
+
+async function report(){
+  loading("Тайлан");
+  const s=await api("summary");
+  const rows=(s.months||[]).map(m=>{const v=Math.round((m.paid_total||0)/11);return`<tr><td>${esc(m.month)}</td><td>${m.orders}</td><td>${money(m.paid_total)}</td><td>${money(v)}</td><td>${money((m.paid_total||0)-v)}</td><td>${money(m.awaiting_total)}</td></tr>`}).join("");
+  shell("Тайлан",`<div class="kpis"><div class="kpi wide"><small>Нийт орлого (төлбөр орсон)</small><b>${money(s.paid_total)}</b></div>
+   <div class="kpi"><small>НӨАТ (10%)</small><b>${money(s.vat_included)}</b></div><div class="kpi"><small>НӨАТ-гүй дүн</small><b>${money(s.net_of_vat)}</b></div></div>
+   <h2>Сар бүрээр</h2><div class="card" style="overflow-x:auto"><table class="rep"><thead><tr><th>Сар</th><th>Захиалга</th><th>Орлого</th><th>НӨАТ</th><th>НӨАТ-гүй</th><th>Хүлээгдэж буй</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Мэдээлэл алга</td></tr>'}</tbody></table></div>
+   <p class="note">Үнийг НӨАТ (10%) багтсан гэж тооцов: НӨАТ = дүн ÷ 11. Цуцалсан захиалгыг оруулаагүй. Өртөг, угсралтын зардал, ашгийн тайланг дараагийн хувилбарт нэмнэ.</p>`,"report");
+}
+
+async function route(){
+  if(!TOKEN)return renderLogin();
+  const h=location.hash||"#/";
+  try{
+    if(h.startsWith("#/o/"))await detail(decodeURIComponent(h.slice(4)));
+    else if(h==="#/orders")await orders();
+    else if(h==="#/report")await report();
+    else await home();
+  }catch(e){if(e.message!=="auth")shell("Алдаа",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`,"")}
+}
+addEventListener("hashchange",route);route();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/admin/sw.js").catch(()=>{});
+</script>
+</body>
+</html>

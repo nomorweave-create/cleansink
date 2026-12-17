@@ -27,6 +27,22 @@ export async function onRequest({ request, env, params }) {
     return json({ ok: true, orders: results });
   }
 
+  if (request.method === "GET" && path[0] === "orders" && path.length === 2) {
+    const o = await db.prepare(
+      `SELECT o.*, c.name, c.phone, c.district, c.address, c.source
+       FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.order_no = ?`
+    ).bind(clean(path[1], 20)).first();
+    if (!o) return json({ ok: false, error: "not found" }, 404);
+    const { results: events } = await db.prepare("SELECT kind, detail, created_at FROM events WHERE order_id = ? ORDER BY id DESC LIMIT 50").bind(o.id).all();
+    const { results: payments } = await db.prepare("SELECT provider, provider_ref, amount, status, paid_at FROM payments WHERE order_id = ?").bind(o.id).all();
+    const { results: history } = await db.prepare(
+      "SELECT order_no, status, total, created_at FROM orders WHERE customer_id = ? AND id != ? ORDER BY id DESC LIMIT 20"
+    ).bind(o.customer_id, o.id).all();
+    return json({ ok: true, order: o, events, payments, history });
+  }
+
+  if (request.method === "GET" && path[0] === "me") return json({ ok: true });
+
   if (request.method === "POST" && path[0] === "orders" && path.length === 3) {
     const o = await db.prepare("SELECT id, total, pay_method FROM orders WHERE order_no = ?").bind(clean(path[1], 20)).first();
     if (!o) return json({ ok: false, error: "not found" }, 404);
@@ -55,9 +71,22 @@ export async function onRequest({ request, env, params }) {
               SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
        FROM orders WHERE date(created_at) BETWEEN ? AND ?`
     ).bind(from, to).first();
+    const { results: months } = await db.prepare(
+      `SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS orders,
+              SUM(CASE WHEN status IN ('paid','scheduled','installed') THEN total ELSE 0 END) AS paid_total,
+              SUM(CASE WHEN status = 'awaiting_payment' THEN total ELSE 0 END) AS awaiting_total,
+              SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_count
+       FROM orders WHERE status != 'cancelled' GROUP BY month ORDER BY month DESC LIMIT 24`
+    ).all();
+    const counts = await db.prepare(
+      `SELECT SUM(CASE WHEN status='new' THEN 1 ELSE 0 END) AS new_count,
+              SUM(CASE WHEN status='awaiting_payment' THEN 1 ELSE 0 END) AS awaiting_count,
+              SUM(CASE WHEN status IN ('paid','scheduled') THEN 1 ELSE 0 END) AS to_install
+       FROM orders`
+    ).first();
     const paid = row.paid_total || 0;
     const vat = Math.round(paid / 11); // үнэ НӨАТ (10%) орсон гэж тооцов
-    return json({ ok: true, from, to, ...row, paid_total: paid, vat_included: vat, net_of_vat: paid - vat });
+    return json({ ok: true, from, to, ...row, paid_total: paid, vat_included: vat, net_of_vat: paid - vat, counts, months });
   }
 
   return json({ ok: false, error: "not found" }, 404);

@@ -3,8 +3,8 @@
 //   POST /api/admin/orders/:no/paid               — дансаар орсон төлбөрийг гараар баталгаажуулах
 //   POST /api/admin/orders/:no/status  {status, installer?, install_at?}
 //   GET  /api/admin/summary?from=YYYY-MM-DD&to=   — борлуулалт, НӨАТ, хүлээгдэж буй төлбөр
-import { json, isAdmin, clean, logEvent } from "../../_lib.js";
-import { markPaid } from "../../_payments.js";
+import { json, isAdmin, clean, logEvent } from "../lib.js";
+import { markPaid } from "../payments.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 

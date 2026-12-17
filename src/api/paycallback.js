@@ -1,6 +1,6 @@
 // POST /api/pay/:provider/callback — төлбөрийн системээс ирэх мэдэгдэл
-import { json, logEvent, notifyOwner, fmt } from "../../../_lib.js";
-import { providers, markPaid } from "../../../_payments.js";
+import { json, logEvent, notifyOwner, fmt } from "../lib.js";
+import { providers, markPaid } from "../payments.js";
 
 export async function onRequestPost({ request, env, params }) {
   const p = providers[params.provider];

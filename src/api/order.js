@@ -1,5 +1,5 @@
 // POST /api/order — вэбсайтын захиалгын маягт
-import { json, clean, digits, fmt, esc, logEvent, notifyOwner } from "../_lib.js";
+import { json, clean, digits, fmt, esc, logEvent, notifyOwner } from "../lib.js";
 
 const PAY = { QR: "bank", "Зээл": "ardpay", "Бэлэн": "cash" };
 const PAY_LABEL = { bank: "Дансаар шилжүүлэх", ardpay: "Хувааж төлөх", qpay: "QPay", cash: "Суурилуулсны дараа" };

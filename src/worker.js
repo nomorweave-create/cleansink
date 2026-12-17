@@ -1,0 +1,48 @@
+// CleanSink Worker: /api/* → API, бусад нь public/ дахь вэбсайт
+import * as order from "./api/order.js";
+import * as admin from "./api/admin.js";
+import * as paycb from "./api/paycallback.js";
+import { json } from "./lib.js";
+
+// Хүснэгтүүдийг анх удаа автоматаар үүсгэнэ (CREATE IF NOT EXISTS)
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS customers ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, district TEXT, address TEXT, source TEXT DEFAULT 'website', created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS orders ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_no TEXT NOT NULL UNIQUE, customer_id INTEGER NOT NULL REFERENCES customers(id), color TEXT, qty INTEGER NOT NULL DEFAULT 1, unit_price INTEGER NOT NULL, total INTEGER NOT NULL, pay_method TEXT NOT NULL, pay_provider TEXT, status TEXT NOT NULL DEFAULT 'new', note TEXT, photo_key TEXT, installer TEXT, install_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,
+  `CREATE TABLE IF NOT EXISTS payments ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), provider TEXT NOT NULL, provider_ref TEXT, amount INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', raw TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), paid_at TEXT )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_ref ON payments(provider, provider_ref)`,
+  `CREATE TABLE IF NOT EXISTS events ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER REFERENCES orders(id), kind TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`
+];
+let schemaReady = false;
+async function ensureSchema(env) {
+  if (schemaReady || !env.DB) return;
+  await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  schemaReady = true;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    if (!p.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!env.DB) return json({ ok: false, error: "Өгөгдлийн сан холбогдоогүй байна" }, 503);
+    try {
+      await ensureSchema(env);
+      if (p === "/api/order") {
+        return request.method === "POST" ? order.onRequestPost({ request, env }) : order.onRequest();
+      }
+      if (p.startsWith("/api/admin/")) {
+        const path = p.slice("/api/admin/".length).split("/").filter(Boolean).map(decodeURIComponent);
+        return admin.onRequest({ request, env, params: { path } });
+      }
+      const m = p.match(/^\/api\/pay\/([a-z]+)\/callback$/);
+      if (m && request.method === "POST") return paycb.onRequestPost({ request, env, params: { provider: m[1] } });
+      if (p === "/api/health") return json({ ok: true });
+      return json({ ok: false, error: "not found" }, 404);
+    } catch (e) {
+      console.error(e);
+      return json({ ok: false, error: "Серверийн алдаа" }, 500);
+    }
+  },
+};

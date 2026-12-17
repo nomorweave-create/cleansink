@@ -106,6 +106,9 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .hero .eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;color:#5b6675;margin-bottom:10px}
 .hero h1.hh{font-size:clamp(28px,4.6vw,44px);line-height:1.15;font-weight:700!important;letter-spacing:-.005em!important;margin:0 0 12px;color:#112a46;text-transform:none}
 .hero p.lead{font-size:clamp(16px,1.9vw,18px);line-height:1.6;color:#3d4a5c;margin:0 0 16px;max-width:34em}
+.hero ul.stars{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.hero ul.stars li{font-weight:800;font-size:clamp(17px,2vw,19px);letter-spacing:.04em;text-transform:uppercase;color:#112a46;display:flex;align-items:center;gap:7px}
+.hero ul.stars li:before{content:"★";color:#c9a46a;font-size:.95em}
 .hero .proof{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 22px}
 .hero .proof span{font-size:13px;font-weight:600;color:#28466d;background:#e8edf3;border-radius:999px;padding:5px 11px}
 .hero .buy{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #dfe3e8;padding-top:18px}
@@ -118,7 +121,8 @@ button,input,select,textarea{font:inherit;font-size:16px}
 <section class="band hero" id="intro" aria-label="Нүүр"><div class="glass">
 <div class="eyebrow">Хоол хүнсний нойтон хаягдал бутлагч</div>
 <h1 class="hh">Нойтон хаягдлаа угаалтуур дээрээ шийд</h1>
-<p class="lead">Үнэргүй, ялаагүй, хогийн уутгүй гал тогоо. Хоолны үлдэгдэл 10 секундэд элс шиг нарийн бутлагдаж, устай хамт урсна.</p>
+<ul class="stars"><li>Үнэргүй</li><li>Ялаагүй</li><li>Хогийн уутгүй</li></ul>
+<p class="lead">Хүнсний хаягдал, хоолны үлдэгдлийг <b>10 секундэд</b> элс мэт нарийн бутлаад бохирын хоолой руу урсгана.</p>
 <div class="proof"><span>Суурилуулалт үнэд багтсан</span><span>55 дБ чимээ</span><span>3 шаттай бутлалт</span></div>
 <div class="buy"><div class="pr"><b>2,800,000₮</b><small>ArdPay-ээр хувааж төлж болно</small></div><a href="#order" class="cta">Захиалах</a></div>
 <a href="tel:+97691145678" class="call">Асуух зүйл байвал: 9114 5678</a>

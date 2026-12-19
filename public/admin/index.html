@@ -101,6 +101,7 @@ function shell(title,body,tab,back){
   <nav class="tabs"><button ${tab==="home"?'aria-current="page"':""} onclick="go('#/')"><span>⌂</span>Нүүр</button>
   <button ${tab==="orders"?'aria-current="page"':""} onclick="go('#/orders')"><span>☰</span>Захиалга</button>
   <button ${tab==="report"?'aria-current="page"':""} onclick="go('#/report')"><span>▤</span>Тайлан</button>
+  <button ${tab==="daily"?'aria-current="page"':""} onclick="go('#/daily')"><span>☀</span>Өдөр</button>
   <button onclick="if(confirm('Гарах уу?'))logout()"><span>⎋</span>Гарах</button></nav>`;
 }
 function go(h){location.hash=h}
@@ -177,15 +178,48 @@ function schedule(){
   $("#ss").onclick=()=>{const a=$("#sa").value,who=$("#si").value.trim();if(!a){$("#sa").focus();return}d.remove();act("status","scheduled",{install_at:a.replace("T"," "),installer:who})};
 }
 
+const ymd=d=>d.toISOString().slice(0,10);
+function ranges(){
+  const n=new Date();const day=(n.getDay()+6)%7;
+  const w0=new Date(n);w0.setDate(n.getDate()-day);const w1=new Date(w0);w1.setDate(w0.getDate()-7);const w1e=new Date(w0);w1e.setDate(w0.getDate()-1);
+  const m0=new Date(n.getFullYear(),n.getMonth(),1),m1=new Date(n.getFullYear(),n.getMonth()-1,1),m1e=new Date(n.getFullYear(),n.getMonth(),0);
+  return {tw:[ymd(w0),ymd(n)],lw:[ymd(w1),ymd(w1e)],tm:[ymd(m0),ymd(n)],lm:[ymd(m1),ymd(m1e)]};
+}
+const delta=(a,b)=>{if(!b)return a?'<span class="note">шинэ</span>':'';const p=Math.round((a-b)/b*100);return`<span class="note" style="color:${p>=0?"var(--ok)":"var(--bad)"}">${p>=0?"▲":"▼"} ${Math.abs(p)}%</span>`};
 async function report(){
   loading("Тайлан");
-  const s=await api("summary");
+  const R=ranges();
+  const [s,tw,lw,tm,lm]=await Promise.all([api("summary"),...[R.tw,R.lw,R.tm,R.lm].map(r=>api(`summary?from=${r[0]}&to=${r[1]}`))]);
+  const cmp=(t,a,b)=>`<div class="kpi"><small>${t}</small><b>${a.orders||0} захиалга</b><div>${money(a.paid_total)} ${delta(a.paid_total||0,b.paid_total||0)}</div><small>Өмнөх: ${b.orders||0} · ${money(b.paid_total)}</small></div>`;
   const rows=(s.months||[]).map(m=>{const v=Math.round((m.paid_total||0)/11);return`<tr><td>${esc(m.month)}</td><td>${m.orders}</td><td>${money(m.paid_total)}</td><td>${money(v)}</td><td>${money((m.paid_total||0)-v)}</td><td>${money(m.awaiting_total)}</td></tr>`}).join("");
-  shell("Тайлан",`<div class="kpis"><div class="kpi wide"><small>Нийт орлого (төлбөр орсон)</small><b>${money(s.paid_total)}</b></div>
+  shell("Тайлан",`<h2 style="margin-top:4px">Харьцуулалт</h2><div class="kpis">${cmp("Энэ 7 хоног vs өмнөх",tw,lw)}${cmp("Энэ сар vs өмнөх",tm,lm)}</div>
+   <h2>Нийт</h2><div class="kpis"><div class="kpi wide"><small>Нийт орлого (төлбөр орсон)</small><b>${money(s.paid_total)}</b></div>
    <div class="kpi"><small>НӨАТ (10%)</small><b>${money(s.vat_included)}</b></div><div class="kpi"><small>НӨАТ-гүй дүн</small><b>${money(s.net_of_vat)}</b></div></div>
    <h2>Сар бүрээр</h2><div class="card" style="overflow-x:auto"><table class="rep"><thead><tr><th>Сар</th><th>Захиалга</th><th>Орлого</th><th>НӨАТ</th><th>НӨАТ-гүй</th><th>Хүлээгдэж буй</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Мэдээлэл алга</td></tr>'}</tbody></table></div>
    <p class="note">Үнийг НӨАТ (10%) багтсан гэж тооцов: НӨАТ = дүн ÷ 11. Цуцалсан захиалгыг оруулаагүй. Өртөг, угсралтын зардал, ашгийн тайланг дараагийн хувилбарт нэмнэ.</p>
    <h2>Telegram мэдэгдэл</h2><div class="card"><button class="btn" id="tgt" onclick="tgTest()">Тест мессеж илгээх</button><p class="note" id="tgr">Захиалгын мэдэгдэл ирэхгүй бол энд дарж шалгана.</p></div>`,"report");
+}
+
+function md(t){
+  const lines=esc(t).split("\n");let h="",inList=false,inTab=false;
+  const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+  for(const l of lines){
+    if(/^\s*[-*] /.test(l)||/^\s*\d+\. /.test(l)){if(!inList){h+="<ul style='margin:4px 0 10px;padding-left:20px'>";inList=true}h+="<li>"+inl(l.replace(/^\s*([-*]|\d+\.) /,""))+"</li>";continue}
+    if(inList){h+="</ul>";inList=false}
+    if(/^\|/.test(l)){if(/^\|[-| :]+\|$/.test(l))continue;if(!inTab){h+="<div style='overflow-x:auto'><table class='rep'>";inTab=true}h+="<tr>"+l.split("|").slice(1,-1).map(c=>"<td>"+inl(c.trim())+"</td>").join("")+"</tr>";continue}
+    if(inTab){h+="</table></div>";inTab=false}
+    const m=l.match(/^(#{1,3}) (.*)/);
+    if(m)h+=`<h${m[1].length+1} style="margin:14px 0 6px">${inl(m[2])}</h${m[1].length+1}>`;else if(l.trim())h+="<p style='margin:4px 0'>"+inl(l)+"</p>";
+  }
+  if(inList)h+="</ul>";if(inTab)h+="</table></div>";return h;
+}
+async function daily(date){
+  loading("Өдрийн тайлан");
+  const l=await api("reports");
+  if(!l.reports.length){shell("Өдрийн тайлан",`<div class="empty">Тайлан хараахан алга. Өглөө бүр 05:00 гэхэд нэмэгдэнэ.</div>`,"daily");return}
+  const d=date||l.reports[0].date;const r=await api("reports/"+d);
+  const chips=l.reports.slice(0,60).map(x=>`<button aria-pressed="${x.date===d}" onclick="go('#/daily/${x.date}')">${x.date.slice(5).replace("-",".")}</button>`).join("");
+  shell("Өдрийн тайлан",`<div class="chips">${chips}</div><div class="card" style="padding:6px 14px 12px">${md(r.markdown)}</div>`,"daily");
 }
 
 async function tgTest(){
@@ -204,6 +238,7 @@ async function route(){
     if(h.startsWith("#/o/"))await detail(decodeURIComponent(h.slice(4)));
     else if(h==="#/orders")await orders();
     else if(h==="#/report")await report();
+    else if(h.startsWith("#/daily"))await daily(h.split("/")[2]);
     else await home();
   }catch(e){if(e.message!=="auth")shell("Алдаа",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`,"")}
 }

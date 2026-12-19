@@ -5,6 +5,7 @@
 //   GET  /api/admin/summary?from=YYYY-MM-DD&to=   — борлуулалт, НӨАТ, хүлээгдэж буй төлбөр
 import { json, isAdmin, clean, logEvent, notifyOwner } from "../lib.js";
 import { markPaid } from "../payments.js";
+import REPORTS from "../reports_data.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -42,6 +43,16 @@ export async function onRequest({ request, env, params }) {
   }
 
   if (request.method === "GET" && path[0] === "me") return json({ ok: true });
+
+  // Өдрийн тайлангууд: жагсаалт ба нэг өдрийн тайлан
+  if (request.method === "GET" && path[0] === "reports") {
+    if (path.length === 1) {
+      const list = Object.keys(REPORTS).sort().reverse().map((d) => ({ date: d, title: (REPORTS[d].match(/^#\s*(.+)$/m) || [, d])[1] }));
+      return json({ ok: true, reports: list });
+    }
+    const md = REPORTS[path[1]];
+    return md ? json({ ok: true, date: path[1], markdown: md }) : json({ ok: false, error: "Тайлан олдсонгүй" }, 404);
+  }
 
   // Telegram мэдэгдлийг шалгах: тест мессеж илгээж, Telegram-ын хариуг буцаана.
   if (request.method === "POST" && path[0] === "test-notify") {

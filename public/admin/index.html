@@ -102,6 +102,7 @@ function shell(title,body,tab,back){
   <button ${tab==="orders"?'aria-current="page"':""} onclick="go('#/orders')"><span>☰</span>Захиалга</button>
   <button ${tab==="report"?'aria-current="page"':""} onclick="go('#/report')"><span>▤</span>Тайлан</button>
   <button ${tab==="daily"?'aria-current="page"':""} onclick="go('#/daily')"><span>☀</span>Өдөр</button>
+  <button ${tab==="plans"?'aria-current="page"':""} onclick="go('#/plans')"><span>◎</span>План</button>
   <button onclick="if(confirm('Гарах уу?'))logout()"><span>⎋</span>Гарах</button></nav>`;
 }
 function go(h){location.hash=h}
@@ -222,6 +223,20 @@ async function daily(date){
   shell("Өдрийн тайлан",`<div class="chips">${chips}</div><div class="card" style="padding:6px 14px 12px">${md(r.markdown)}</div>`,"daily");
 }
 
+const perLabel=k=>k.length===4?k+" он":k.slice(0,4)+"."+k.slice(5)+" сар";
+async function plans(id,per){
+  loading("Төлөвлөгөө");
+  if(!id){
+    const l=await api("plans");
+    shell("Хэлтсүүдийн төлөвлөгөө",`<div class="card">${l.plans.map(p=>`<a class="row" href="#/plans/${encodeURIComponent(p.id)}"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${p.periods.map(perLabel).join(" · ")}</div></div><div>›</div></a>`).join("")||'<div class="empty">Төлөвлөгөө алга</div>'}</div>
+    <p class="note">Жилийн ба сарын төлөвлөгөөг хэлтэс бүр сар бүрийн 1-нд шинэчилнэ.</p>`,"plans");return;
+  }
+  const p=await api("plans/"+encodeURIComponent(id));const keys=Object.keys(p.files);
+  const k=per&&p.files[per]?per:(keys.find(x=>x.length===7)||keys[0]);
+  const chips=keys.map(x=>`<button aria-pressed="${x===k}" onclick="go('#/plans/${encodeURIComponent(id)}/${x}')">${perLabel(x)}</button>`).join("");
+  shell(p.name,`<div class="chips">${chips}</div><div class="card" style="padding:6px 14px 12px">${md(p.files[k]||"")}</div>`,"plans",true);
+}
+
 async function tgTest(){
   const out=$("#tgr");out.textContent="Илгээж байна…";
   try{const j=await api("test-notify",{method:"POST",body:"{}"});const r=j.result||{};
@@ -239,6 +254,7 @@ async function route(){
     else if(h==="#/orders")await orders();
     else if(h==="#/report")await report();
     else if(h.startsWith("#/daily"))await daily(h.split("/")[2]);
+    else if(h.startsWith("#/plans")){const q=h.split("/");await plans(q[2]&&decodeURIComponent(q[2]),q[3])}
     else await home();
   }catch(e){if(e.message!=="auth")shell("Алдаа",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`,"")}
 }

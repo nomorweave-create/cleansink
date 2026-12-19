@@ -6,6 +6,7 @@
 import { json, isAdmin, clean, logEvent, notifyOwner } from "../lib.js";
 import { markPaid } from "../payments.js";
 import REPORTS from "../reports_data.js";
+import PLANS from "../plans_data.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -52,6 +53,13 @@ export async function onRequest({ request, env, params }) {
     }
     const md = REPORTS[path[1]];
     return md ? json({ ok: true, date: path[1], markdown: md }) : json({ ok: false, error: "Тайлан олдсонгүй" }, 404);
+  }
+
+  // Хэлтсүүдийн жилийн, сарын төлөвлөгөө
+  if (request.method === "GET" && path[0] === "plans") {
+    if (path.length === 1) return json({ ok: true, plans: PLANS.map((p) => ({ id: p.id, name: p.name, periods: Object.keys(p.files) })) });
+    const p = PLANS.find((x) => x.id === path[1]);
+    return p ? json({ ok: true, id: p.id, name: p.name, files: p.files }) : json({ ok: false, error: "Олдсонгүй" }, 404);
   }
 
   // Telegram мэдэгдлийг шалгах: тест мессеж илгээж, Telegram-ын хариуг буцаана.

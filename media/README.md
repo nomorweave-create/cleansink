@@ -33,4 +33,5 @@
 under-sink-product.jpg (угаалтуурын доорх төхөөрөмж) · before-after-bin.jpg · sink-peels.jpg · woman-kitchen.jpg
 Бүтээгдэхүүний тунгалаг зургууд: `public/img/unit-white|grey|black.webp`
 
-⚠ Хуучин дугаар 9114 5678 дүрс/дуунд орсон: fb-boost-reel-5-dutai.mp4, site-hero-dutai-hadmaltai-v2.mp4, ari-voice-31s.mp4 (дуу), public/vid/ доторх сайтын бичлэг [ШАЛГАХ]. Шинэ дугаар 7232 1888.
+⚠ Хуучин дугаар 9114 5678 үлдсэн: **fb-boost-reel-5-dutai.mp4** (төгсгөлийн зураг + дуу — FB boost-д явж байгаа, гол reel `hog-khaashaa-alga-bolov-gol-reel.mp4`-ээр солих), site-hero-dutai-hadmaltai-v2.mp4, ari-voice-31s.mp4 (дуу). Ашиглахгүй.
+✓ 2026.12.19: сайтын `public/vid/story.mp4` дээрх дугаарыг 7232 1888 болгосон. Сайтын бусад бичлэг (demo, inside, unench-tuslah-v3, hog-butlagch-ir-baihgui) хуучин дугааргүй.

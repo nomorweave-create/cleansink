@@ -13,7 +13,6 @@
 | site-turshilt-buten.mp4 | Бүтэн туршилт 16:9, 47с |
 | site-dotor-butlalt-bodit.mp4 | Дотор нь бодитоор бутлах 16:9, 38с |
 | site-ger-deer-turshilt.mp4 | Гэрийн угаалтуур дээр туршилт 16:9, 52с |
-| bni-nexus-5-aztan-poster.png | BNI Nexus шинэ жил: 5 азтанд 50% эрх (2027.01.31 хүртэл), 2160×2700 |
 
 ## source/ — түүхий бичлэгүүд
 | Файл | Тайлбар |
@@ -33,4 +32,4 @@
 under-sink-product.jpg (угаалтуурын доорх төхөөрөмж) · before-after-bin.jpg · sink-peels.jpg · woman-kitchen.jpg
 Бүтээгдэхүүний тунгалаг зургууд: `public/img/unit-white|grey|black.webp`
 
-⚠ Хуучин дугаар 9114 5678 дүрс/дуунд орсон: fb-boost-reel-5-dutai.mp4, site-hero-dutai-hadmaltai-v2.mp4, bni-nexus-5-aztan-poster.png, ari-voice-31s.mp4 (дуу), public/vid/ доторх сайтын бичлэг [ШАЛГАХ]. Шинэ дугаар 7232 1888.
+⚠ Хуучин дугаар 9114 5678 дүрс/дуунд орсон: fb-boost-reel-5-dutai.mp4, site-hero-dutai-hadmaltai-v2.mp4, ari-voice-31s.mp4 (дуу), public/vid/ доторх сайтын бичлэг [ШАЛГАХ]. Шинэ дугаар 7232 1888.

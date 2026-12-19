@@ -28,7 +28,9 @@ export async function notifyOwner(env, text) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true }),
   });
-  return { ok: r.ok, status: r.status };
+  let detail = "";
+  if (!r.ok) { try { detail = (await r.text()).slice(0, 300); } catch (e) {} }
+  return { ok: r.ok, status: r.status, detail };
 }
 
 export const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));

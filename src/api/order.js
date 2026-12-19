@@ -61,7 +61,8 @@ export async function onRequestPost({ request, env }) {
     (clean(f.note) ? `\nТэмдэглэл: ${esc(clean(f.note, 500))}` : "");
   try {
     const n = await notifyOwner(env, msg);
-    if (n && n.ok === false) await logEvent(env, orderId, "notify_failed", n);
+    if (n && n.skipped) await logEvent(env, orderId, "notify_failed", { reason: "TELEGRAM_BOT_TOKEN эсвэл TELEGRAM_CHAT_ID тохируулаагүй" });
+    else if (n && n.ok === false) await logEvent(env, orderId, "notify_failed", n);
   } catch (e) {
     await logEvent(env, orderId, "notify_failed", String(e));
   }

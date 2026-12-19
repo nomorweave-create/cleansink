@@ -2,7 +2,7 @@
 
 Эзэн: А. Ариунжаргал (Ари). Үргэлж монголоор, товч хариул.
 
-Эхлээд унш: `docs/PROJECT.md` (бизнес, систем, хийх ажлууд), `media/README.md` (бүх бичлэг, зураг), `marketing/README.md` (маркетинг, бичлэгийн захиалгууд).
+Эхлээд унш: `docs/PROJECT.md` (бизнес, систем), `docs/ORG.md` (хэлтсүүд, өглөөний тайлан), `media/README.md` (бичлэг, зураг), `marketing/README.md` (маркетинг, бичлэгийн захиалга).
 
 ## Дүрэм
 - Сайт, эзний аппын өөрчлөлтийг энэ repo-д хийж `main` руу push хий → Cloudflare автоматаар tsever-hub.com-ыг шинэчилнэ. Push: `git -c push.negotiate=true push origin main`. Commit: `-c user.name="CleanSink" -c user.email="noreply@tsever-hub.com"`.

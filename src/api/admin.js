@@ -3,7 +3,7 @@
 //   POST /api/admin/orders/:no/paid               — дансаар орсон төлбөрийг гараар баталгаажуулах
 //   POST /api/admin/orders/:no/status  {status, installer?, install_at?}
 //   GET  /api/admin/summary?from=YYYY-MM-DD&to=   — борлуулалт, НӨАТ, хүлээгдэж буй төлбөр
-import { json, isAdmin, clean, logEvent } from "../lib.js";
+import { json, isAdmin, clean, logEvent, notifyOwner } from "../lib.js";
 import { markPaid } from "../payments.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
@@ -42,6 +42,17 @@ export async function onRequest({ request, env, params }) {
   }
 
   if (request.method === "GET" && path[0] === "me") return json({ ok: true });
+
+  // Telegram мэдэгдлийг шалгах: тест мессеж илгээж, Telegram-ын хариуг буцаана.
+  if (request.method === "POST" && path[0] === "test-notify") {
+    const info = { token_set: !!env.TELEGRAM_BOT_TOKEN, chat_set: !!env.TELEGRAM_CHAT_ID };
+    try {
+      const n = await notifyOwner(env, "✅ CleanSink: Telegram мэдэгдэл ажиллаж байна (эзний аппаас тест)");
+      return json({ ok: true, ...info, result: n });
+    } catch (e) {
+      return json({ ok: true, ...info, result: { ok: false, detail: String(e).slice(0, 300) } });
+    }
+  }
 
   if (request.method === "POST" && path[0] === "orders" && path.length === 3) {
     const o = await db.prepare("SELECT id, total, pay_method FROM orders WHERE order_no = ?").bind(clean(path[1], 20)).first();

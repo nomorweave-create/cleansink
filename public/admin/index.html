@@ -184,7 +184,17 @@ async function report(){
   shell("Тайлан",`<div class="kpis"><div class="kpi wide"><small>Нийт орлого (төлбөр орсон)</small><b>${money(s.paid_total)}</b></div>
    <div class="kpi"><small>НӨАТ (10%)</small><b>${money(s.vat_included)}</b></div><div class="kpi"><small>НӨАТ-гүй дүн</small><b>${money(s.net_of_vat)}</b></div></div>
    <h2>Сар бүрээр</h2><div class="card" style="overflow-x:auto"><table class="rep"><thead><tr><th>Сар</th><th>Захиалга</th><th>Орлого</th><th>НӨАТ</th><th>НӨАТ-гүй</th><th>Хүлээгдэж буй</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Мэдээлэл алга</td></tr>'}</tbody></table></div>
-   <p class="note">Үнийг НӨАТ (10%) багтсан гэж тооцов: НӨАТ = дүн ÷ 11. Цуцалсан захиалгыг оруулаагүй. Өртөг, угсралтын зардал, ашгийн тайланг дараагийн хувилбарт нэмнэ.</p>`,"report");
+   <p class="note">Үнийг НӨАТ (10%) багтсан гэж тооцов: НӨАТ = дүн ÷ 11. Цуцалсан захиалгыг оруулаагүй. Өртөг, угсралтын зардал, ашгийн тайланг дараагийн хувилбарт нэмнэ.</p>
+   <h2>Telegram мэдэгдэл</h2><div class="card"><button class="btn" id="tgt" onclick="tgTest()">Тест мессеж илгээх</button><p class="note" id="tgr">Захиалгын мэдэгдэл ирэхгүй бол энд дарж шалгана.</p></div>`,"report");
+}
+
+async function tgTest(){
+  const out=$("#tgr");out.textContent="Илгээж байна…";
+  try{const j=await api("test-notify",{method:"POST",body:"{}"});const r=j.result||{};
+    if(!j.token_set||!j.chat_set)out.textContent="Cloudflare-д "+(!j.token_set?"TELEGRAM_BOT_TOKEN ":"")+(!j.chat_set?"TELEGRAM_CHAT_ID ":"")+"тохируулаагүй байна.";
+    else if(r.ok)out.textContent="Амжилттай. Telegram-аа шалгаарай.";
+    else out.textContent="Telegram алдаа "+(r.status||"")+": "+(r.detail||"");
+  }catch(e){out.textContent="Алдаа: "+e.message}
 }
 
 async function route(){

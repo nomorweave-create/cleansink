@@ -6,7 +6,8 @@
 | Файл | Тайлбар |
 |---|---|
 | fb-boost-reel-5-dutai.mp4 | FB boost reel, 9:16, 35с, Арийн дуу + хадмал. 3D → HD хэрэглээ → бутлалт → шүүр → үнэ |
-| unench-tuslah-dutai-hadmaltai-hugjimtei.mp4 | «Таны үнэнч туслах» 47с, Арийн дуу + хадмал + зөөлөн хөгжим |
+| unench-tuslah-v2-dutai-hadmaltai.mp4 | «Таны үнэнч туслах» v2, 9:16 1080×1920, 36с. Арийн дуу 0–31с тасралтгүй + хадмал + хөгжим, брэндийн төгсгөлийн карт (үнэ, утас). **Үүнийг ашигла** |
+| unench-tuslah-dutai-hadmaltai-hugjimtei.mp4 | ХУУЧИН — яриа 4 хэсэгт тасарч, завсарт 4–6с зөвхөн хөгжим. Ашиглахгүй |
 | site-hero-dutai-hadmaltai-v2.mp4 | Сайтын нүүр бичлэг, 9:16, 31с, дуу + хадмал |
 | site-turshilt-buten.mp4 | Бүтэн туршилт 16:9, 47с |
 | site-dotor-butlalt-bodit.mp4 | Дотор нь бодитоор бутлах 16:9, 38с |

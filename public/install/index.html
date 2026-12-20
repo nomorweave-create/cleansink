@@ -64,6 +64,8 @@ input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border
 .tip ol{margin:8px 0 0;padding-left:20px}.tip li{margin:3px 0}
 .tip .sh{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:12px}
 .lnk{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+input.code{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:22px;letter-spacing:.12em;text-align:center;font-weight:600;text-transform:uppercase;background:#fff}
+.login .err{color:#9b2c2c;font-size:13.5px;min-height:18px;margin:8px 0 0}
 .viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:40;display:flex;align-items:center;justify-content:center}
 .viewer img{max-width:100%;max-height:100%}
 </style>
@@ -85,7 +87,7 @@ function dayLabel(d){const t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);
   return pad(d.getMonth()+1)+"."+pad(d.getDate())+" "+WD[d.getDay()]}
 const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
 
-let TOKEN="",ME=null,CHECKS=[];
+let TOKEN="",ME=null,CHECKS=[],LOGGING_IN=false;
 const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const PUSH_OK="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
@@ -101,7 +103,7 @@ const PUSH_OK="serviceWorker"in navigator&&"PushManager"in window&&"Notification
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 async function api(path,opt={}){
   const r=await fetch("/api/install/"+path,{...opt,headers:{authorization:"Bearer "+TOKEN,...(opt.body?{"content-type":"application/json"}:{})}});
-  if(r.status===401){TOKEN="";try{localStorage.removeItem("cs_inst")}catch(e){}renderLogin();throw new Error("auth")}
+  if(r.status===401){TOKEN="";if(!LOGGING_IN){try{localStorage.removeItem("cs_inst")}catch(e){}renderLogin()}throw new Error("auth")}
   const j=await r.json().catch(()=>({ok:false,error:"Сүлжээний алдаа"}));if(!j.ok)throw new Error(j.error||"Алдаа");return j;
 }
 async function imgUrl(path){const r=await fetch("/api/install/"+path,{headers:{authorization:"Bearer "+TOKEN}});return URL.createObjectURL(await r.blob())}
@@ -109,8 +111,15 @@ async function imgUrl(path){const r=await fetch("/api/install/"+path,{headers:{a
 const LOGO=`<svg class="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f2440"/><path d="M256 96C256 96 150 226 150 300a106 106 0 0 0 212 0C362 226 256 96 256 96z" fill="#c9a46a"/><path d="M206 310a50 50 0 0 0 50 50" stroke="#0f2440" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`;
 function renderLogin(){
   $("#app").innerHTML=`<div class="login">${LOGO}<h1>CleanSink суурилуулагч</h1>
-  <p>Энэ апп-д нэвтрэхийн тулд CleanSink-ээс ирсэн <b>хувийн линк</b>-ээ утсан дээрээ нээнэ үү.</p>
-  <p class="hint">Линк алга бол 7232 1888 дугаарт залгаарай.</p>${STANDALONE&&IOS?'<p class="hint">Нүүр дэлгэцийн апп нэвтрээгүй байвал: апп-ыг устгаад, хувийн линкээ Safari-гаар нээж дахин «Add to Home Screen» хийнэ үү.</p>':""}</div>`;
+  <p>CleanSink-ээс ирсэн мессеж дэх <b>нэвтрэх кодоо</b> оруулна уу.</p>
+  <form id="cf"><input id="cd" class="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" required>
+  <button class="btn" style="margin-top:12px">Нэвтрэх</button><p class="err" id="ce"></p></form>
+  <p class="hint">Код алга бол 7232 1888 дугаарт залгаарай.</p></div>`;
+  $("#cd").oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);e.target.value=v.length>4?v.slice(0,4)+"-"+v.slice(4):v};
+  $("#cf").onsubmit=async e=>{e.preventDefault();const c=$("#cd").value.replace(/[^A-Z0-9]/g,"");$("#ce").textContent="";
+    if(c.length!==8){$("#ce").textContent="Код 8 тэмдэгттэй";return}
+    TOKEN=c;LOGGING_IN=true;try{const m=await api("me");LOGGING_IN=false;ME=m;CHECKS=m.checks;try{localStorage.setItem("cs_inst",c)}catch(x){}route()}
+    catch(x){LOGGING_IN=false;TOKEN="";$("#ce").textContent=x.message==="auth"?"Код буруу байна":"Сүлжээний алдаа, дахин оролдоно уу"}};
 }
 
 function shell(title,sub,body,back){
@@ -138,7 +147,7 @@ const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"=".repeat(
 async function currentSub(){try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(e){return null}}
 async function banner(){
   if(IOS&&!STANDALONE)return`<div class="tip"><b>📲 Апп болгож суулгах (iPhone)</b>
-    <ol><li>Энэ хуудсыг <b>Safari</b>-гаар нээнэ</li><li>Доод талын <b>Хуваалцах</b> <span class="sh">⬆︎</span> товч</li><li><b>Add to Home Screen</b> (Нүүр дэлгэцэд нэмэх) → <b>Add</b></li><li>Нүүр дэлгэц дээрх <b>CS Угсрагч</b> дүрсээр нээж, мэдэгдлээ асаана</li></ol>
+    <ol><li>Энэ хуудсыг <b>Safari</b>-гаар нээнэ</li><li>Доод талын <b>Хуваалцах</b> <span class="sh">⬆︎</span> товч</li><li><b>Add to Home Screen</b> (Нүүр дэлгэцэд нэмэх) → <b>Add</b></li><li>Нүүр дэлгэц дээрх <b>CS Угсрагч</b> дүрсээр нээнэ. Код асуувал мессеж дэх <b>нэвтрэх кодоо</b> оруулна</li><li><b>«Мэдэгдэл асаах»</b> дарна</li></ol>
     <p class="hint" style="margin:6px 0 0">Шинэ ажлын мэдэгдэл зөвхөн нүүр дэлгэцэд нэмсэн апп дээр ирнэ.</p></div>`;
   if(!ME.vapid||!PUSH_OK)return!PUSH_OK&&IOS?`<div class="tip">Мэдэгдэл авахын тулд iPhone-оо iOS 16.4 буюу түүнээс шинэ хувилбар болгоно уу.</div>`:"";
   if(Notification.permission==="denied")return`<div class="tip">🔕 Мэдэгдэл хаалттай байна. Утасны <b>Тохиргоо → Мэдэгдэл → CS Угсрагч</b>-аас асаана уу.</div>`;

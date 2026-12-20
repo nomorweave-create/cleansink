@@ -263,7 +263,7 @@ async function installers(){
    <button class="btn full" style="width:100%;margin-top:12px">Нэмэх</button></form></div>
    <p class="note">Угсрагч бүр <b>хувийн линк</b>-тэй. Линкийг түүнд Messenger/SMS-ээр илгээхэд утсан дээрээ нээгээд нүүр дэлгэцэд нэмж, мэдэгдлээ асаана. Захиалгад угсрагч сонгоход утсанд нь «Шинэ ажил» мэдэгдэл очно. Захиалгад «Суурилуулах цаг» дарж угсрагчаа сонгоход тэр ажил түүний апп-д гарна. Дууссаны дараа зураг, шалгах хуудастайгаар Telegram-д мэдэгдэл ирнэ. Линк алдагдвал «Линк» дарж шинэчилнэ — хуучин нь ажиллахаа болино.</p>`,"inst");
   if($("#vg"))$("#vg").onclick=genVapid;
-  $("#nf").onsubmit=async e=>{e.preventDefault();try{const r=await api("installers",{method:"POST",body:JSON.stringify({name:$("#nn").value,phone:$("#np").value})});showLink($("#nn").value,r.link);installers()}catch(x){if(x.message!=="auth")toast(x.message)}};
+  $("#nf").onsubmit=async e=>{e.preventDefault();try{const r=await api("installers",{method:"POST",body:JSON.stringify({name:$("#nn").value,phone:$("#np").value})});showLink($("#nn").value,r.link,r.code);installers()}catch(x){if(x.message!=="auth")toast(x.message)}};
 }
 // VAPID түлхүүрийг зөвхөн энэ хөтөч дотор үүсгэнэ — хаашаа ч илгээгдэхгүй
 async function genVapid(){
@@ -279,12 +279,12 @@ async function genVapid(){
   $("#vg").textContent="Дахин үүсгэх";
 }
 async function newLink(id){const name=(window._ins.find(i=>i.id===id)||{}).name||"";if(!confirm(name+": шинэ линк үүсгэх үү? Хуучин линк ажиллахаа болино."))return;
-  try{const r=await api(`installers/${id}/link`,{method:"POST",body:"{}"});showLink(name,r.link)}catch(x){if(x.message!=="auth")toast(x.message)}}
+  try{const r=await api(`installers/${id}/link`,{method:"POST",body:"{}"});showLink(name,r.link,r.code)}catch(x){if(x.message!=="auth")toast(x.message)}}
 async function setActive(id,a){try{await api(`installers/${id}/active`,{method:"POST",body:JSON.stringify({active:!!a})});installers()}catch(x){if(x.message!=="auth")toast(x.message)}}
-function showLink(name,link){
+function showLink(name,link,code){
   const d=document.createElement("div");d.className="sheet";
-  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\niPhone бол Safari-гаар нээгээд Хуваалцах ⬆︎ → «Add to Home Screen» хийж, нүүр дэлгэцийн «CS Угсрагч»-аар орж «Мэдэгдэл асаах» дарна уу. Энэ линкийг бусдад бүү дамжуулаарай.`;
-  d.innerHTML=`<div class="in"><h3>${esc(name)} — хувийн линк</h3><p class="note">Энэ линк зөвхөн одоо харагдана. Хуулж аваад угсрагчид илгээнэ үү.</p>
+  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\nНэвтрэх код: ${code}\niPhone бол Safari-гаар нээгээд Хуваалцах ⬆︎ → «Add to Home Screen» хийж, нүүр дэлгэцийн «CS Угсрагч»-аар орж «Мэдэгдэл асаах» дарна уу. Апп код асуувал дээрх кодыг оруулна. Линк, кодоо бусдад бүү дамжуулаарай.`;
+  d.innerHTML=`<div class="in"><h3>${esc(name)} — линк ба код</h3><p style="margin:4px 0 8px;font-size:22px;font-weight:700;letter-spacing:.08em;text-align:center">${esc(code)}</p><p class="note">Линк, код зөвхөн одоо харагдана. Хуулж аваад угсрагчид илгээнэ үү.</p>
   <textarea id="lk" rows="4" readonly>${esc(msg)}</textarea>
   <div class="acts"><button class="btn sec" id="lc">Хаах</button><button class="btn" id="ly">${navigator.share?"Илгээх":"Хуулах"}</button></div></div>`;
   document.body.appendChild(d);$("#lc").onclick=()=>d.remove();

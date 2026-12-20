@@ -28,6 +28,10 @@ async function ensureSchema(env) {
   if (!cols.some((c) => c.name === "installer_id")) {
     await env.DB.prepare("ALTER TABLE orders ADD COLUMN installer_id INTEGER").run();
   }
+  const { results: icols } = await env.DB.prepare("PRAGMA table_info(installers)").all();
+  if (!icols.some((c) => c.name === "code_hash")) {
+    await env.DB.prepare("ALTER TABLE installers ADD COLUMN code_hash TEXT").run();
+  }
   schemaReady = true;
 }
 

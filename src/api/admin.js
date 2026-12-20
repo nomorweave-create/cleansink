@@ -8,7 +8,7 @@
 //   POST /api/admin/installers/:id/link           — шинэ линк (хуучин линк ажиллахаа болино)
 //   POST /api/admin/installers/:id/active {active}
 //   GET  /api/admin/photos/:id                    — суурилуулалтын зураг
-import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, parseDataUrl } from "../lib.js";
+import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
@@ -69,17 +69,18 @@ export async function onRequest({ request, env, params }) {
       const b = await request.json().catch(() => ({}));
       const name = clean(b.name, 80);
       if (!name) return json({ ok: false, error: "Нэр оруулна уу" }, 400);
-      const tok = newToken();
-      const r = await db.prepare("INSERT INTO installers (name, phone, token_hash) VALUES (?, ?, ?)")
-        .bind(name, digits(b.phone).slice(-8) || null, await sha256(tok)).run();
-      return json({ ok: true, id: r.meta.last_row_id, link: link(tok) });
+      const tok = newToken(), code = newCode();
+      const r = await db.prepare("INSERT INTO installers (name, phone, token_hash, code_hash) VALUES (?, ?, ?, ?)")
+        .bind(name, digits(b.phone).slice(-8) || null, await sha256(tok), await sha256("code:" + normCode(code))).run();
+      return json({ ok: true, id: r.meta.last_row_id, link: link(tok), code });
     }
     if (request.method === "POST" && path.length === 3) {
       const id = parseInt(path[1], 10);
       if (path[2] === "link") {
-        const tok = newToken();
-        await db.prepare("UPDATE installers SET token_hash = ? WHERE id = ?").bind(await sha256(tok), id).run();
-        return json({ ok: true, link: link(tok) });
+        const tok = newToken(), code = newCode();
+        await db.prepare("UPDATE installers SET token_hash = ?, code_hash = ? WHERE id = ?")
+          .bind(await sha256(tok), await sha256("code:" + normCode(code)), id).run();
+        return json({ ok: true, link: link(tok), code });
       }
       if (path[2] === "active") {
         const b = await request.json().catch(() => ({}));

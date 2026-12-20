@@ -47,6 +47,15 @@ export async function sha256(s) {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// Гараар бичих 8 тэмдэгтийн нэвтрэх код (андуурагдах 0/O, 1/I-гүй): "K7P2-9XQM"
+const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export function newCode() {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  const c = [...b].map((x) => CODE_ABC[x % 32]).join("");
+  return c.slice(0, 4) + "-" + c.slice(4);
+}
+export const normCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
 export function newToken() {
   const b = crypto.getRandomValues(new Uint8Array(18));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_");

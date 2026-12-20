@@ -9,7 +9,7 @@
 //   POST /api/install/push                {endpoint, keys} — утасны мэдэгдэл бүртгэх; /push/test — турших
 //   POST /api/install/jobs/:no/done       {checks:[], note} — суурилуулалт дууссан
 //   POST /api/install/jobs/:no/problem    {note} — асуудал гарсан
-import { json, clean, esc, sha256, logEvent, notifyOwner, notifyOwnerPhoto, parseDataUrl } from "../lib.js";
+import { json, clean, esc, sha256, normCode, logEvent, notifyOwner, notifyOwnerPhoto, parseDataUrl } from "../lib.js";
 import { pushReady, okEndpoint, pushToInstaller } from "../push.js";
 
 export const CHECKS = [
@@ -27,8 +27,11 @@ const MAX_PHOTO_CHARS = 1_400_000; // ~1 МБ зураг
 async function whoAmI(request, env) {
   const auth = request.headers.get("authorization") || "";
   const tok = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (tok.length < 16) return null;
-  return env.DB.prepare("SELECT id, name, phone FROM installers WHERE token_hash = ? AND active = 1").bind(await sha256(tok)).first();
+  // Урт түлхүүр (хувийн линк) эсвэл 8 тэмдэгтийн нэвтрэх код
+  if (tok.length >= 16) return env.DB.prepare("SELECT id, name, phone FROM installers WHERE token_hash = ? AND active = 1").bind(await sha256(tok)).first();
+  const code = normCode(tok);
+  if (code.length !== 8) return null;
+  return env.DB.prepare("SELECT id, name, phone FROM installers WHERE code_hash = ? AND active = 1").bind(await sha256("code:" + code)).first();
 }
 
 async function getJob(db, me, no) {

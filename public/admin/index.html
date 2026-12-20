@@ -74,7 +74,7 @@ table.rep thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5p
 .vb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vb button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
 .vb button.on.g{background:var(--ok);border-color:var(--ok);color:#fff}.vb button.on.r{background:var(--bad);border-color:var(--bad);color:#fff}
 .bar{height:8px;border-radius:99px;background:#e9edf2;overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:#c9a46a}
-.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.kpi .bl b{display:inline;font-size:14px;margin:0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bi textarea{margin-top:8px;font-size:14px}.bi .fbn{font-size:13px;color:var(--bad);margin-top:6px;white-space:pre-wrap}
 </style>
 </head>
@@ -229,14 +229,15 @@ function allSales(s,sup){
   const cash=l.filter(m=>m.pay_terms!=="barter").reduce((a,m)=>a+(m.received||0),0);
   const bart=l.filter(m=>m.pay_terms==="barter").reduce((a,m)=>a+(m.received||0),0);
   const recv=(sup.manual||[]).reduce((a,m)=>a+(m.receivable||0),0);
+  const A=sup.acc_totals||{income:0,debt:0,paid:0};
   const t=sup.totals||{},bl=(k,v,c)=>`<div class="bl"><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b></div>`;
   return`<h2>Нийт борлуулалт (апп + гараар)</h2><div class="card" style="padding:12px 14px">
-   ${bl("Апп-аар орсон орлого",money(s.paid_total))}${bl("Гараар бүртгэсэн — мөнгөөр орсон",money(cash))}${bl("Бартераар авсан (бараа, үйлчилгээ)",money(bart))}
-   <div style="border-top:1px solid var(--line);margin:6px 0"></div>${bl("<b style='color:var(--navy)'>Нийт орлого</b>",money((s.paid_total||0)+cash+bart),"var(--ok)")}
+   ${bl("Апп-аар орсон орлого",money(s.paid_total))}${bl("Гараар бүртгэсэн — мөнгөөр орсон",money(cash))}${bl("Бартераар авсан (бараа, үйлчилгээ)",money(bart))}${A.income?bl("Нэмэлт бүтээгдэхүүн (удирдлага, томруулагч)",money(A.income)):""}
+   <div style="border-top:1px solid var(--line);margin:6px 0"></div>${bl("<b style='color:var(--navy)'>Нийт орлого</b>",money((s.paid_total||0)+cash+bart+(A.income||0)),"var(--ok)")}
    ${bl("Авлага (орж ирэх)",money(recv),recv?"var(--warn)":"")}
    <div style="border-top:1px solid var(--line);margin:6px 0"></div>
    ${bl("Төхөөрөмж: авсан / зарагдсан / үлдсэн",`${t.qty||0} / ${t.sold||0} / ${t.stock||0} ш`)}${t.reserved?bl("Үлдсэнээс бартераар өгөх",`${t.reserved} ш`):""}
-   ${bl("Нийлүүлэгчид төлсөн",money(t.paid))}${bl("Нийлүүлэгчид төлөх үлдэгдэл",money(t.debt),t.debt>0?"var(--bad)":"")}
+   ${bl("Нийлүүлэгчид төлсөн",money(t.paid+(A.paid||0)))}${bl("Нийлүүлэгчид төлөх үлдэгдэл",money(t.debt+(A.debt||0)),t.debt+(A.debt||0)>0?"var(--bad)":"")}
    <p class="note" style="margin:8px 0 0">Нийлүүлэгчийн тооцоо, гараар бүртгэсэн борлуулалт, апп-ын захиалга нэг дор. Дэлгэрэнгүйг доороос.</p></div>`;
 }
 // Гараар бүртгэсэн борлуулалт (апп-аас өмнө, туршилт, бартер) — төлбөрийн нөхцөлөөр
@@ -386,7 +387,7 @@ function colorTable(rows){const R=rows.some(x=>x.reserved);return`<div style="ov
 function resMonths(S){const ms=[...new Set(S.manual.filter(m=>!m.delivered&&m.deliver_at).map(m=>m.deliver_at.slice(0,7).replace("-",".")))];return ms.length?" — "+ms.join(", ")+" сард":""}
 async function supplier(){
   loading("Нийлүүлэгч");
-  SUP=await api("supplier");const S=SUP,t=S.totals,bs=S.batches;
+  SUP=await api("supplier");const S=SUP,t=S.totals,bs=S.batches,A=S.acc_totals||{debt:0,due_now:0};
   const cur=bs.find(b=>!b.closed);
   const bl=(k,v,c)=>`<div class="bl"><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b></div>`;
   const batch=(b,i)=>`<div class="card" style="padding:12px 14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
@@ -407,12 +408,15 @@ async function supplier(){
      <div class="bl"><span>💰 Бэлэн борлуулах боломжтой</span><b style="color:var(--ok)">${t.stock-(t.reserved||0)} ш</b></div></div>
     <div class="kpi wide"><small>Нийлүүлэгчид төлсөн</small><b>${money(t.paid)}</b></div>
     ${S.manual.some(m=>m.receivable>0)?`<div class="kpi wide"><small>Бусдаас авах авлага (гараар борлуулалт)</small><b>${money(S.manual.reduce((a,m)=>a+m.receivable,0))}</b></div>`:""}
-    <div class="kpi wide"><small>Нийлүүлэгчид төлөх үлдэгдэл</small><b style="color:${t.debt>0?"var(--bad)":"inherit"}">${money(t.debt)}</b><small>Үүнээс зарагдсан төхөөрөмжийнх: ${money(t.due_now)}</small></div></div>
+    <div class="kpi wide"><small>Нийлүүлэгчид төлөх үлдэгдэл</small><b style="color:${t.debt+A.debt>0?"var(--bad)":"inherit"}">${money(t.debt+A.debt)}</b>
+     ${S.products.length?`<div class="bl" style="margin-top:6px"><span>Бутлагч</span><b>${money(t.debt)}</b></div><div class="bl"><span>Нэмэлт бүтээгдэхүүн</span><b>${money(A.debt)}</b></div>`:""}
+     <small>Үүнээс зарагдсаных: ${money(t.due_now+A.due_now)}</small></div></div>
     ${S.colors.length?`<h2>Өнгөөр (бүх багц)</h2><div class="card" style="padding:0 2px">${colorTable(S.colors)}</div>`:""}
     ${rule?`<p class="note" style="font-size:14px;color:var(--navy)">${rule}</p>`:""}
     ${S.unassigned>0?`<p class="note" style="color:var(--bad)">⚠ ${S.unassigned} ш зарагдсан захиалга аль ч багцад багтсангүй (тухайн өнгө дууссан) — шинэ багц бүртгэнэ үү.</p>`:""}
     <h2>Багцууд</h2>${bs.map(batch).join("")||'<div class="card"><div class="empty">Багц бүртгээгүй байна. Доороос эхний багцаа (жишээ нь 14 ш) нэмнэ үү.</div></div>'}
     <button class="btn" style="width:100%" onclick="supBatch()">＋ Шинэ багц бүртгэх</button>
+    ${prodSection(S)}
     <h2>Гараар бүртгэсэн борлуулалт (апп-аас өмнө, туршилт, бартер, дилер…)</h2><div class="card">${S.manual.map(m=>`<div class="row" style="cursor:default"><div class="main" onclick="supMan(${m.id})" style="cursor:pointer"><div class="t" style="white-space:normal">${esc(m.buyer_company||m.buyer_name||m.kind_label)}${m.buyer_company||m.buyer_name?` <small class="note">${esc(m.kind_label)}</small>`:""}</div><div class="s">${dot(m.color)}${esc(m.color)} · ${m.qty} ш · ${esc(m.sold_at)} · Багц ${bs.findIndex(b=>b.id===m.batch_id)+1}</div>${manFlags(m)}${manDet(m)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sec" style="padding:6px 10px" onclick="supMan(${m.id})">Засах</button><button class="btn sec" style="padding:6px 10px" onclick="supDelMan(${m.id})">Устгах</button></div></div>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
     ${bs.length?`<button class="btn sec" style="width:100%;margin-top:10px" onclick="supMan()">＋ Гараар борлуулалт нэмэх</button>`:""}
     ${bs.length&&ARI8.some(r=>!ari8Done(r))?`<button class="btn" style="width:100%;margin-top:8px" onclick="supBulk()">📋 Арийн 8 бүртгэлийг нэг дор оруулах</button>`:""}
@@ -553,6 +557,50 @@ function supBulk(){
        catch(e){throw new Error(`${i+1}-р мөр: ${e.message}${i?` (өмнөх мөрүүд хадгалагдсан — дахин дарахад үлдсэнийг нь оруулна)`:""}`)}}
    });
 }
+
+// ---- Нэмэлт бүтээгдэхүүн (алсын удирдлага, хоолойн томруулагч г.м.) ----
+const PMK={in:"Авсан",out:"Зарсан",pay:"Нийлүүлэгчид төлсөн"};
+function prodSection(S){
+  const P=S.products||[];
+  const rows=P.map(p=>`<div style="padding:12px 14px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+    <div><div class="t" style="font-weight:700">${esc(p.name)}${p.active?"":' <span class="pill st-cancelled">Хаалттай</span>'}</div><div class="note" style="margin:0">Өртөг ${p.unit_cost?money(p.unit_cost):"оруулаагүй"}${p.price!=null?" · Зарах үнэ "+money(p.price):""}</div></div>
+    <button class="btn sec" style="padding:6px 10px" onclick="prodEdit(${p.id})">Засах</button></div>
+    <div class="bl" style="margin-top:6px"><span>Авсан / зарсан / үлдсэн</span><b>${p.got} / ${p.sold} / <span style="color:var(--ok)">${p.stock}</span> ш</b></div>
+    <div class="bl"><span>Төлсөн / төлөх үлдэгдэл</span><b>${money(p.paid)} / <span style="color:${p.debt>0?"var(--bad)":"inherit"}">${money(p.debt)}</span></b></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><button class="btn sec" style="padding:9px 4px" onclick="prodMove(${p.id},'in')">＋ Авсан</button><button class="btn sec" style="padding:9px 4px" onclick="prodMove(${p.id},'out')">− Зарсан</button><button class="btn ok" style="padding:9px 4px" onclick="prodMove(${p.id},'pay')">Төлсөн</button></div></div>`).join("");
+  const mv=(S.product_moves||[]).slice(0,30).map(m=>{const p=P.find(x=>x.id===m.product_id)||{};return`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(p.name||"")}</div><div class="s">${esc(m.at)} · ${PMK[m.kind]}${m.kind!=="pay"?" "+m.qty+" ш":""}${m.amount!=null?" · "+money(m.amount):""}${m.note?" · "+esc(m.note):""}</div></div><button class="btn sec" style="padding:6px 10px" onclick="prodDelMove(${m.id})">Устгах</button></div>`}).join("");
+  return`<h2>Нэмэлт бүтээгдэхүүн (алсын удирдлага, хоолойн томруулагч…)</h2><div class="card">${rows.replace('border-top:1px solid var(--line)','')||'<div class="empty">Бүтээгдэхүүн бүртгээгүй</div>'}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${P.length?"":`<button class="btn" style="grid-column:1/-1" onclick="prodStarter()">＋ Алсын удирдлага (3 төрөл), хоолойн томруулагч нэмэх</button>`}<button class="btn sec" style="grid-column:1/-1" onclick="prodEdit()">＋ Бүтээгдэхүүн нэмэх</button></div>
+   ${mv?`<h2>Нэмэлт бүтээгдэхүүний хөдөлгөөн</h2><div class="card">${mv}</div>`:""}`;
+}
+function prodStarter(){
+  const R=[["Алсын удирдлага — 1-р төрөл"],["Алсын удирдлага — 2-р төрөл"],["Алсын удирдлага — 3-р төрөл"],["Хоолойн томруулагч"]];
+  supSheet(`<h3>Нэмэлт бүтээгдэхүүн нэмэх</h3><p class="note" style="margin:0">Нэрийг нь жинхэнэ нэрээр нь сольж, өртөг (нийлүүлэгчид төлөх) ба зарах үнийг оруулна. Хоосон үлдээсэн мөр нэмэгдэхгүй.</p>
+   ${R.map((r,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-top:8px"><label for="sn${i}">Нэр</label><input id="sn${i}" maxlength="80" value="${esc(r[0])}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="sc${i}">Өртөг ₮</label><input id="sc${i}" inputmode="numeric" placeholder="0"></div><div><label for="sp${i}">Зарах үнэ ₮</label><input id="sp${i}" inputmode="numeric"></div></div></div>`).join("")}`,
+   async()=>{for(let i=0;i<R.length;i++){const n=$("#sn"+i).value.trim();if(!n)continue;await api("supplier/products",{method:"POST",body:JSON.stringify({name:n,unit_cost:$("#sc"+i).value,price:$("#sp"+i).value,supplier_id:(SUP.suppliers||[])[0]?.id||null})})}});
+}
+function prodEdit(id){
+  const p=id?SUP.products.find(x=>x.id===id):{name:"",unit_cost:"",price:"",active:1};
+  supSheet(`<h3>${id?"Бүтээгдэхүүн засах":"Шинэ бүтээгдэхүүн"}</h3>
+   <label for="en">Нэр</label><input id="en" maxlength="80" value="${esc(p.name)}" placeholder="Жишээ: Алсын удирдлага — 1-р төрөл">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="ec">Өртөг ₮ (нийлүүлэгчид)</label><input id="ec" inputmode="numeric" value="${esc(p.unit_cost||"")}"></div>
+   <div><label for="ep">Зарах үнэ ₮</label><input id="ep" inputmode="numeric" value="${esc(p.price??"")}"></div></div>
+   ${id?`<label for="ea">Төлөв</label><select id="ea"><option value="1" ${p.active?"selected":""}>Идэвхтэй</option><option value="0" ${p.active?"":"selected"}>Хаах</option></select>`:""}`,
+   ()=>api("supplier/products"+(id?"/"+id:""),{method:"POST",body:JSON.stringify({name:$("#en").value,unit_cost:$("#ec").value,price:$("#ep").value,active:$("#ea")?$("#ea").value==="1":true,supplier_id:id?null:((SUP.suppliers||[])[0]?.id||null)})}));
+}
+function prodMove(id,kind){
+  const p=SUP.products.find(x=>x.id===id);
+  const def=kind==="pay"?(p.due_now||p.debt||""):kind==="out"?(p.price??""):"";
+  supSheet(`<h3>${esc(p.name)} — ${PMK[kind]}</h3><p class="note" style="margin:0">Үлдэгдэл ${p.stock} ш · төлөх ${money(p.debt)}</p>
+   ${kind!=="pay"?`<label for="mq2">Ширхэг</label><input id="mq2" inputmode="numeric" value="1">`:""}
+   ${kind!=="in"?`<label for="ma2">${kind==="pay"?"Төлсөн дүн ₮":"Борлуулалтын дүн ₮ (зөвхөн танд)"}</label><input id="ma2" inputmode="numeric" value="${esc(def)}">`:""}
+   <label for="md2">Огноо</label><input id="md2" type="date" value="${today()}">
+   <label for="mn2">Тэмдэглэл</label><input id="mn2" maxlength="300" placeholder="${kind==="out"?"Жишээ: хэнд, ямар захиалгатай":kind==="pay"?"Жишээ: Хаан банкаар":""}">`,
+   ()=>api("supplier/pmoves",{method:"POST",body:JSON.stringify({product_id:id,kind,qty:$("#mq2")?$("#mq2").value:0,amount:$("#ma2")?$("#ma2").value:"",at:$("#md2").value,note:$("#mn2").value})}));
+  if(kind==="out")$("#mq2").oninput=()=>{const n=parseInt($("#mq2").value)||0;if(p.price!=null)$("#ma2").value=n*p.price};
+}
+async function prodDelMove(id){if(!confirm("Энэ бүртгэлийг устгах уу?"))return;try{await api(`supplier/pmoves/${id}/delete`,{method:"POST",body:"{}"});toast("Устгалаа");supplier()}catch(x){if(x.message!=="auth")toast(x.message)}}
 
 async function route(){
   if(!TOKEN)return renderLogin();

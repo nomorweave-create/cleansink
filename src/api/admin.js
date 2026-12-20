@@ -21,6 +21,8 @@
 //   POST /api/admin/supplier/manual {batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_*} — гараар борлуулалт
 //        (pay_terms, amount, buyer_* — зөвхөн эзэнд; нийлүүлэгчийн апп-д харагдахгүй)
 //   POST /api/admin/supplier/manual/:id/delete
+//   POST /api/admin/supplier/products[/:id] {name, unit_cost, price, supplier_id, active} — нэмэлт бүтээгдэхүүн
+//   POST /api/admin/supplier/pmoves {product_id, kind: in|out|pay, qty, amount, at, note}; /pmoves/:id/delete
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import { pushReady, pushToInstaller } from "../push.js";
@@ -336,6 +338,41 @@ async function supplier(request, db, path, url, env) {
     const r = await db.prepare("INSERT INTO supplier_batches (supplier, supplier_id, qty, unit_cost, taken_at, offline_sold, colors, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(sup, sid, qty, cost, at, off, cj, clean(b.note, 300)).run();
     return json({ ok: true, id: r.meta.last_row_id });
+  }
+  // Нэмэлт бүтээгдэхүүн: жагсаалт (нэр, өртөг, зарах үнэ) ба хөдөлгөөн (авсан, зарсан, төлсөн)
+  if (path[1] === "products" && path.length <= 3) {
+    const name = clean(b.name, 80), cost = int(b.unit_cost || 0), price = b.price === "" || b.price == null ? null : int(b.price);
+    if (!name) return json({ ok: false, error: "Нэр оруулна уу" }, 400);
+    if (!(cost >= 0) || (price != null && !(price >= 0))) return json({ ok: false, error: "Үнэ буруу" }, 400);
+    const sid = b.supplier_id ? int(b.supplier_id) : null;
+    if (path.length === 3) {
+      await db.prepare("UPDATE supplier_products SET name=?, unit_cost=?, price=?, supplier_id=COALESCE(?, supplier_id), active=? WHERE id=?")
+        .bind(name, cost, price, sid, b.active === false || b.active === 0 ? 0 : 1, int(path[2])).run();
+    } else {
+      await db.prepare("INSERT INTO supplier_products (name, unit_cost, price, supplier_id) VALUES (?, ?, ?, ?)").bind(name, cost, price, sid).run();
+    }
+    return json({ ok: true });
+  }
+  if (path[1] === "pmoves" && path.length === 2) {
+    const p = await db.prepare("SELECT * FROM supplier_products WHERE id = ?").bind(int(b.product_id)).first();
+    if (!p) return json({ ok: false, error: "Бүтээгдэхүүн сонгоно уу" }, 400);
+    if (!["in", "out", "pay"].includes(b.kind)) return json({ ok: false, error: "Төрөл буруу" }, 400);
+    const at = ymdOk(b.at), qty = b.kind === "pay" ? 0 : int(b.qty), amount = b.amount === "" || b.amount == null ? null : int(b.amount);
+    if (!at) return json({ ok: false, error: "Огноо буруу" }, 400);
+    if (b.kind !== "pay" && !(qty > 0 && qty <= 10000)) return json({ ok: false, error: "Ширхэг буруу" }, 400);
+    if (b.kind === "pay" && !(amount > 0)) return json({ ok: false, error: "Дүн оруулна уу" }, 400);
+    if (b.kind === "out") {
+      const L = await ledger(db);
+      const st = L.products.find((x) => x.id === p.id)?.stock || 0;
+      if (qty > st) return json({ ok: false, error: `Үлдэгдэл ${st} ш л байна` }, 400);
+    }
+    await db.prepare("INSERT INTO supplier_product_moves (product_id, kind, qty, amount, at, note) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(p.id, b.kind, qty, amount, at, clean(b.note, 300)).run();
+    return json({ ok: true });
+  }
+  if (path[1] === "pmoves" && path[3] === "delete") {
+    await db.prepare("DELETE FROM supplier_product_moves WHERE id = ?").bind(int(path[2])).run();
+    return json({ ok: true });
   }
   if (path[1] === "payments" && path.length === 2) {
     const amt = int(b.amount), at = ymdOk(b.paid_at);

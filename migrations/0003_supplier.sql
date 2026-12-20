@@ -70,3 +70,10 @@ CREATE TABLE IF NOT EXISTS supplier_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL, sender TEXT NOT NULL, -- owner | supplier
   body TEXT NOT NULL, ref TEXT, read_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 2026.12.20: нэмэлт бүтээгдэхүүн (алсын удирдлага ×3, хоолойн томруулагч г.м.)
+CREATE TABLE IF NOT EXISTS supplier_products ( id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER, name TEXT NOT NULL,
+  unit_cost INTEGER NOT NULL DEFAULT 0, price INTEGER, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) );
+CREATE TABLE IF NOT EXISTS supplier_product_moves ( id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,            -- in (авсан) | out (зарсан) | pay (нийлүүлэгчид төлсөн)
+  qty INTEGER NOT NULL DEFAULT 0, amount INTEGER, at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) );

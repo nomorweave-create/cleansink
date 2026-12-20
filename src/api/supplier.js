@@ -28,6 +28,9 @@ export async function onRequest({ request, env, params }) {
       delivered: m.delivered, deliver_at: m.deliver_at }));
     // Нийлүүлэгчид зөвхөн: үлдэгдэл (өнгөөр), шилжүүлсэн дүн, ширхэг, авлага
     L.sales = []; L.manual = [];
+    L.products = L.products.map((p) => ({ id: p.id, name: p.name, unit_cost: p.unit_cost, got: p.got, sold: p.sold, stock: p.stock, paid: p.paid, value: p.value, debt: p.debt, due_now: p.due_now }));
+    L.product_moves = L.product_moves.filter((m) => m.kind !== "out").map((m) => ({ id: m.id, product_id: m.product_id, kind: m.kind, qty: m.qty, amount: m.kind === "pay" ? m.amount : null, at: m.at }));
+    delete L.acc_totals.income;
     L.payments = L.payments.map((p) => ({ id: p.id, batch_id: p.batch_id, amount: p.amount, paid_at: p.paid_at, colors: p.colors, method: p.method, to_account: p.to_account }));
     return json({ ok: true, name: me.name, ...L });
   }

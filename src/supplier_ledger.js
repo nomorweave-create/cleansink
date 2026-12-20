@@ -99,12 +99,34 @@ export async function ledger(db, supplierId) {
     man = manualOut.filter((m) => ids.has(m.batch_id));
   }
   const sum = (k) => out.reduce((a, b) => a + b[k], 0);
+  // Нэмэлт бүтээгдэхүүн (алсын удирдлага, хоолойн томруулагч г.м.): авсан (in), зарсан (out), нийлүүлэгчид төлсөн (pay)
+  const { results: prods } = await db.prepare("SELECT * FROM supplier_products ORDER BY active DESC, name").all();
+  const { results: moves } = await db.prepare("SELECT * FROM supplier_product_moves ORDER BY at DESC, id DESC").all();
+  let products = prods.map((p) => {
+    const mv = moves.filter((m) => m.product_id === p.id);
+    const q = (k) => mv.filter((m) => m.kind === k).reduce((a, m) => a + (m.qty || 0), 0);
+    const got = q("in"), sold = q("out");
+    const paid = mv.filter((m) => m.kind === "pay").reduce((a, m) => a + (m.amount || 0), 0);
+    const income = mv.filter((m) => m.kind === "out").reduce((a, m) => a + (m.amount || 0), 0);
+    const value = got * p.unit_cost;
+    return { ...p, got, sold, stock: got - sold, paid, value, debt: value - paid, due_now: Math.max(0, sold * p.unit_cost - paid), income };
+  });
+  let productMoves = moves;
+  if (supplierId != null) {
+    const { results: act } = await db.prepare("SELECT id FROM suppliers WHERE active = 1").all();
+    const solo = act.length === 1 && act[0].id === supplierId;
+    products = products.filter((p) => p.supplier_id === supplierId || (solo && p.supplier_id == null));
+    const ids = new Set(products.map((p) => p.id));
+    productMoves = moves.filter((m) => ids.has(m.product_id));
+  }
+  const ps = (k) => products.reduce((a, p) => a + p[k], 0);
   const byColor = {};
   for (const b of out) for (const x of b.cols) {
     const t = (byColor[x.color] = byColor[x.color] || { color: x.color, qty: 0, sold: 0, stock: 0 });
     t.qty += x.qty; t.sold += x.sold; t.stock += x.stock; t.reserved = (t.reserved || 0) + x.reserved; t.free = (t.free || 0) + x.free;
   }
-  return { batches: out, payments, sales, manual: man, unassigned: supplierId != null ? 0 : unassigned,
+  return { batches: out, payments, sales, manual: man, products, product_moves: productMoves,
+    acc_totals: { value: ps("value"), paid: ps("paid"), debt: ps("debt"), due_now: ps("due_now"), income: ps("income") }, unassigned: supplierId != null ? 0 : unassigned,
     colors: Object.values(byColor),
     totals: { qty: sum("qty"), sold: sum("sold"), stock: sum("stock"), reserved: sum("reserved"), value: sum("value"), paid: sum("paid"), debt: sum("debt"), due_now: sum("due_now") } };
 }

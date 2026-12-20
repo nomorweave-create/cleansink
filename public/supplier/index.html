@@ -30,7 +30,7 @@ th,td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;font-s
 th:first-child,td:first-child{text-align:left;white-space:nowrap}thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #c9ccd1;vertical-align:-1px;margin-right:6px}
 .bar{height:8px;border-radius:99px;background:#ece8df;overflow:hidden;margin:10px 0 2px}.bar i{display:block;height:100%;background:var(--gold)}
-.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums}
+.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.kpi .bl b{display:inline;font-size:14px;margin:0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums}
 .bh{padding:12px 14px 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--warnb);color:var(--warn)}.pill.ok{background:var(--okb);color:var(--ok)}
 .row{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
@@ -87,16 +87,18 @@ const ctable=rows=>`<table><thead><tr><th>Өнгө</th><th>Авсан</th><th>З
 async function render(){
   if(!TOKEN)return renderLogin();
   let d;try{d=await api("me")}catch(e){if(e.message!=="auth")$("#app").innerHTML=`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="render()">Дахин оролдох</button></div>`;return}
-  const t=d.totals,bs=d.batches,bl=(k,v,c)=>`<div class="bl"><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b></div>`;
+  const t=d.totals,bs=d.batches,A=d.acc_totals||{debt:0,due_now:0},bl=(k,v,c)=>`<div class="bl"><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b></div>`;
   const bi=id=>bs.findIndex(b=>b.id===id)+1;
   $("#app").innerHTML=`<header class="top"><h1>${esc(d.name)}<small>CleanSink · нийлүүлэгчийн тооцоо</small></h1><button class="ic" aria-label="Шинэчлэх" onclick="render()">⟳</button></header><main>
   <div class="kpis"><div class="kpi"><small>Нийлүүлсэн</small><b>${t.qty} ш</b></div><div class="kpi"><small>Зарагдсан</small><b>${t.sold} ш</b></div>
    <div class="kpi"><small>Үлдсэн</small><b>${t.stock} ш</b>${t.reserved?`<small>үүнээс ${t.reserved} ш өгөхөөр тохиролцсон</small>`:""}</div><div class="kpi"><small>Шилжүүлсэн дүн</small><b>${money(t.paid)}</b></div>
-   <div class="kpi wide"><small>Таны авлага (төлөгдөөгүй үлдэгдэл)</small><b>${money(t.debt)}</b><small>Үүнээс зарагдсан төхөөрөмжийнх: ${money(t.due_now)}</small></div></div>
+   <div class="kpi wide"><small>Таны авлага (төлөгдөөгүй үлдэгдэл)</small><b>${money(t.debt+A.debt)}</b>${d.products.length?`<div class="bl" style="margin-top:6px"><span>Бутлагч</span><b>${money(t.debt)}</b></div><div class="bl"><span>Нэмэлт бүтээгдэхүүн</span><b>${money(A.debt)}</b></div>`:""}<small>Үүнээс зарагдсаных: ${money(t.due_now+A.due_now)}</small></div></div>
   ${d.colors.length?`<h2>Өнгөөр</h2><div class="card">${ctable(d.colors)}</div>`:""}
   <h2>Багцууд</h2>${bs.map((b,i)=>`<div class="card" style="margin-bottom:10px"><div class="bh"><div><b>Багц ${i+1}</b><div class="s" style="color:var(--mut);font-size:13px">${esc(b.taken_at)}</div></div><span class="pill ${b.closed?"ok":""}">${b.closed?"Төлөгдсөн":"Төлөгдөөгүй"}</span></div>
    <div style="padding:0 14px"><div class="bar"><i style="width:${Math.min(100,Math.round(b.sold/b.qty*100))}%"></i></div></div>${ctable(b.cols)}
    <div style="padding:8px 14px 12px;border-top:1px solid var(--line)">${bl("Нэгжийн үнэ",money(b.unit_cost))}${bl("Багцын дүн",money(b.value))}${bl("Шилжүүлсэн",money(b.paid),"var(--ok)")}${bl("Үлдэгдэл",money(b.debt))}</div></div>`).join("")||'<div class="card"><div class="empty">Багц алга</div></div>'}
+  ${d.products.length?`<h2>Нэмэлт бүтээгдэхүүн</h2><div class="card"><table><thead><tr><th>Бүтээгдэхүүн</th><th>Авсан</th><th>Зарсан</th><th>Үлдсэн</th></tr></thead><tbody>${d.products.map(p=>`<tr><td style="white-space:normal">${esc(p.name)}<div style="color:var(--mut);font-size:12.5px">Төлсөн ${money(p.paid)} · үлдэгдэл ${money(p.debt)}</div></td><td>${p.got}</td><td>${p.sold}</td><td><b>${p.stock}</b></td></tr>`).join("")}</tbody></table></div>`:""}
+  ${d.product_moves.some(m=>m.kind==="pay")?`<h2>Нэмэлт бүтээгдэхүүний төлбөр</h2><div class="card">${d.product_moves.filter(m=>m.kind==="pay").map(m=>`<div class="row"><div class="m"><div class="t">${money(m.amount)}</div><div class="s">${esc(m.at)} · ${esc((d.products.find(p=>p.id===m.product_id)||{}).name||"")}</div></div></div>`).join("")}</div>`:""}
   <h2>Шилжүүлсэн төлбөр</h2><div class="card">${d.payments.map(p=>`<div class="row"><div class="m"><div class="t">${money(p.amount)}${p.method==="barter"?' <small style="color:var(--mut)">бартер</small>':p.method==="cash"?' <small style="color:var(--mut)">бэлэн</small>':""}</div><div class="s">${esc(p.paid_at)} · Багц ${bi(p.batch_id)}${p.note?" · "+esc(p.note):""}</div>${pcols(p)}${p.to_account?`<div class="s">Таны данс: ${esc(p.to_account)}</div>`:""}</div>
 </div>`).join("")||'<div class="empty">Төлбөр алга</div>'}</div>
   <p class="hint">Зарагдсан тоо CleanSink-ийн захиалгын системээс автоматаар шинэчлэгдэнэ. Асуух зүйл байвал 7232 1888.</p></main>`;

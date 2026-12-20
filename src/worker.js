@@ -24,6 +24,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS suppliers ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, token_hash TEXT UNIQUE, code_hash TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS supplier_manual_sales ( id INTEGER PRIMARY KEY AUTOINCREMENT, batch_id INTEGER NOT NULL, color TEXT NOT NULL, qty INTEGER NOT NULL, kind TEXT NOT NULL, sold_at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS supplier_messages ( id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL, sender TEXT NOT NULL, body TEXT NOT NULL, ref TEXT, read_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS supplier_products ( id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER, name TEXT NOT NULL, unit_cost INTEGER NOT NULL DEFAULT 0, price INTEGER, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS supplier_product_moves ( id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, kind TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, amount INTEGER, at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS bot_feedback ( item_id TEXT PRIMARY KEY, verdict TEXT NOT NULL, note TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now')) )`
 ];
 let schemaReady = false;

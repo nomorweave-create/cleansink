@@ -414,8 +414,8 @@ async function supplier(request, db, path, url, env) {
     if (qty > free) return json({ ok: false, error: `Энэ багцад ${color} өнгийн гараар бүртгэх боломжтой ${Math.max(0, free)} ш л байна` }, 400);
     const vals = [batch.id, color, qty, b.kind, at, clean(b.note, 300), b.pay_terms || null, amount, clean(b.buyer_name, 80) || null, clean(b.buyer_phone, 20) || null,
       clean(b.buyer_address, 200) || null, clean(b.buyer_company, 120) || null, clean(b.buyer_reg, 20) || null,
-      delivered, ymdOk(b.deliver_at), received, ymdOk(b.due_at), owe];
-    const cols = "batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_name, buyer_phone, buyer_address, buyer_company, buyer_reg, delivered, deliver_at, received, due_at, owe_supplier";
+      delivered, ymdOk(b.deliver_at), received, ymdOk(b.due_at), owe, clean(b.barter_what, 300) || null];
+    const cols = "batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_name, buyer_phone, buyer_address, buyer_company, buyer_reg, delivered, deliver_at, received, due_at, owe_supplier, barter_what";
     if (editId) {
       await db.prepare(`UPDATE supplier_manual_sales SET ${cols.split(", ").map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...vals, editId).run();
     } else {

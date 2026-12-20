@@ -77,3 +77,6 @@ CREATE TABLE IF NOT EXISTS supplier_products ( id INTEGER PRIMARY KEY AUTOINCREM
 CREATE TABLE IF NOT EXISTS supplier_product_moves ( id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL,
   kind TEXT NOT NULL,            -- in (авсан) | out (зарсан) | pay (нийлүүлэгчид төлсөн)
   qty INTEGER NOT NULL DEFAULT 0, amount INTEGER, at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) );
+
+-- 2026.12.20: бартераар юу авах (бараа, үйлчилгээ)
+ALTER TABLE supplier_manual_sales ADD COLUMN barter_what TEXT;

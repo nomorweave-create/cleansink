@@ -51,7 +51,7 @@ async function ensureSchema(env) {
   await addCols("suppliers", [["account", "TEXT"]]);
   await addCols("supplier_manual_sales", [["pay_terms", "TEXT"], ["amount", "INTEGER"], ["buyer_name", "TEXT"], ["buyer_phone", "TEXT"],
     ["buyer_address", "TEXT"], ["buyer_company", "TEXT"], ["buyer_reg", "TEXT"],
-    ["delivered", "INTEGER NOT NULL DEFAULT 1"], ["deliver_at", "TEXT"], ["received", "INTEGER"], ["due_at", "TEXT"], ["owe_supplier", "INTEGER NOT NULL DEFAULT 1"]]);
+    ["delivered", "INTEGER NOT NULL DEFAULT 1"], ["deliver_at", "TEXT"], ["received", "INTEGER"], ["due_at", "TEXT"], ["owe_supplier", "INTEGER NOT NULL DEFAULT 1"], ["barter_what", "TEXT"]]);
   await addCols("supplier_payments", [["method", "TEXT"]]);
   schemaReady = true;
 }

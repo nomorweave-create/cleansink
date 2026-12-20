@@ -45,3 +45,16 @@ CREATE TABLE IF NOT EXISTS supplier_manual_sales (
   note        TEXT,                          -- нийлүүлэгчид харагдахгүй
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 2026.12.20: төлбөрийн өнгө, данс; гараар борлуулалтын нөхцөл, худалдан авагч (зөвхөн эзэнд)
+ALTER TABLE supplier_payments ADD COLUMN colors TEXT;          -- {"Цагаан":2,"Хар":1}
+ALTER TABLE supplier_payments ADD COLUMN from_account TEXT;    -- шилжүүлэгч (эзний данс)
+ALTER TABLE supplier_payments ADD COLUMN to_account TEXT;      -- хүлээн авагч (нийлүүлэгчийн данс)
+ALTER TABLE suppliers ADD COLUMN account TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN pay_terms TEXT;   -- cash|transfer|barter|app_installment|company_installment|special
+ALTER TABLE supplier_manual_sales ADD COLUMN amount INTEGER;
+ALTER TABLE supplier_manual_sales ADD COLUMN buyer_name TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN buyer_phone TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN buyer_address TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN buyer_company TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN buyer_reg TEXT;

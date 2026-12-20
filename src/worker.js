@@ -44,7 +44,10 @@ async function ensureSchema(env) {
     for (const [n, ty] of list) if (!results.some((c) => c.name === n)) await env.DB.prepare(`ALTER TABLE ${t} ADD COLUMN ${n} ${ty}`).run();
   };
   await addCols("supplier_batches", [["supplier_id", "INTEGER"], ["colors", "TEXT"]]);
-  await addCols("supplier_payments", [["confirmed_at", "TEXT"]]);
+  await addCols("supplier_payments", [["confirmed_at", "TEXT"], ["colors", "TEXT"], ["from_account", "TEXT"], ["to_account", "TEXT"]]);
+  await addCols("suppliers", [["account", "TEXT"]]);
+  await addCols("supplier_manual_sales", [["pay_terms", "TEXT"], ["amount", "INTEGER"], ["buyer_name", "TEXT"], ["buyer_phone", "TEXT"],
+    ["buyer_address", "TEXT"], ["buyer_company", "TEXT"], ["buyer_reg", "TEXT"]]);
   schemaReady = true;
 }
 

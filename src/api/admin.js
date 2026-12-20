@@ -17,7 +17,9 @@
 //   POST /api/admin/supplier/batches/:id {...}    — засах
 //   POST /api/admin/supplier/payments {batch_id, amount, paid_at, note}
 //   POST /api/admin/supplier/payments/:id/delete
-//   POST /api/admin/supplier/manual {batch_id, color, qty, kind: before_app|trial|barter|other, sold_at, note} — гараар борлуулалт
+//   POST /api/admin/supplier/payments {batch_id, amount, paid_at, colors:{Цагаан:n}, from_account, to_account, note}
+//   POST /api/admin/supplier/manual {batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_*} — гараар борлуулалт
+//        (pay_terms, amount, buyer_* — зөвхөн эзэнд; нийлүүлэгчийн апп-д харагдахгүй)
 //   POST /api/admin/supplier/manual/:id/delete
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
@@ -25,7 +27,7 @@ import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
 import BOT from "../bot_data.js";
-import { ledger, COLORS, KINDS } from "../supplier_ledger.js";
+import { ledger, COLORS, KINDS, TERMS } from "../supplier_ledger.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -143,7 +145,7 @@ export async function onRequest({ request, env, params }) {
     return json({ ok: false, error: "Олдсонгүй" }, 404);
   }
 
-  if (path[0] === "supplier") return supplier(request, db, path, url);
+  if (path[0] === "supplier") return supplier(request, db, path, url, env);
 
   // Хэлтсүүдийн жилийн, сарын төлөвлөгөө
   if (request.method === "GET" && path[0] === "plans") {
@@ -251,7 +253,7 @@ export async function onRequest({ request, env, params }) {
 const ymdOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null;
 const int = (v) => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return Number.isFinite(n) ? n : NaN; };
 
-async function supplier(request, db, path, url) {
+async function supplier(request, db, path, url, env) {
   const M = request.method;
   // Нийлүүлэгчийн апп-ын хэрэглэгчид (хувийн линк + код)
   if (path[1] === "accounts") {
@@ -288,7 +290,12 @@ async function supplier(request, db, path, url) {
   if (M === "GET" && path.length === 1) {
     const L = await ledger(db);
     const { results: sups } = await db.prepare("SELECT id, name, phone, active FROM suppliers ORDER BY active DESC, name").all();
-    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS, kinds: KINDS });
+    const { results: accs } = await db.prepare("SELECT DISTINCT to_account AS a FROM supplier_payments WHERE to_account IS NOT NULL AND to_account != ''").all();
+    const { results: fr } = await db.prepare("SELECT DISTINCT from_account AS a FROM supplier_payments WHERE from_account IS NOT NULL AND from_account != ''").all();
+    const uniq = (xs) => [...new Set(xs.filter(Boolean))];
+    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS, kinds: KINDS, terms: TERMS,
+      to_accounts: uniq([...String(env.SUPPLIER_ACCOUNTS || "").split(","), ...accs.map((x) => x.a)].map((x) => x.trim())),
+      from_accounts: uniq([String(env.OWNER_ACCOUNT || "").trim(), ...fr.map((x) => x.a)]) });
   }
   if (M !== "POST") return json({ ok: false, error: "not found" }, 404);
   const b = await request.json().catch(() => ({}));
@@ -332,8 +339,12 @@ async function supplier(request, db, path, url) {
     const batch = await db.prepare("SELECT id FROM supplier_batches WHERE id = ?").bind(int(b.batch_id)).first();
     if (!batch) return json({ ok: false, error: "Багц сонгоно уу" }, 400);
     if (!(amt > 0) || !at) return json({ ok: false, error: "Дүн эсвэл огноо буруу" }, 400);
-    await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note) VALUES (?, ?, ?, ?)")
-      .bind(batch.id, amt, at, clean(b.note, 300)).run();
+    // Аль өнгийн хэдэн төхөөрөмжийн төлбөр вэ: {Цагаан: 2, Хар: 1}
+    const pc = {};
+    for (const c of COLORS) { const n = int(b.colors?.[c] || 0); if (n > 0 && n <= 10000) pc[c] = n; }
+    const acc = (v) => clean(v, 40).toUpperCase().replace(/\s+/g, "");
+    await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note, colors, from_account, to_account) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(batch.id, amt, at, clean(b.note, 300), Object.keys(pc).length ? JSON.stringify(pc) : null, acc(b.from_account) || null, acc(b.to_account) || null).run();
     return json({ ok: true });
   }
   // Гараар бүртгэх борлуулалт: апп-аас өмнө, туршилт, бартер...
@@ -348,8 +359,13 @@ async function supplier(request, db, path, url) {
     const col = L.batches.find((x) => x.id === batch.id)?.cols.find((c) => c.color === color || c.color === "Тодорхойгүй");
     const free = col ? col.qty - col.off : 0;
     if (qty > free) return json({ ok: false, error: `Энэ багцад ${color} өнгийн гараар бүртгэх боломжтой ${Math.max(0, free)} ш л байна` }, 400);
-    await db.prepare("INSERT INTO supplier_manual_sales (batch_id, color, qty, kind, sold_at, note) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(batch.id, color, qty, b.kind, at, clean(b.note, 300)).run();
+    if (b.pay_terms && !TERMS[b.pay_terms]) return json({ ok: false, error: "Төлбөрийн нөхцөл буруу" }, 400);
+    const amount = b.amount ? int(b.amount) : null;
+    if (amount != null && !(amount >= 0)) return json({ ok: false, error: "Дүн буруу" }, 400);
+    await db.prepare(`INSERT INTO supplier_manual_sales (batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_name, buyer_phone, buyer_address, buyer_company, buyer_reg)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(batch.id, color, qty, b.kind, at, clean(b.note, 300), b.pay_terms || null, amount, clean(b.buyer_name, 80) || null, clean(b.buyer_phone, 20) || null,
+            clean(b.buyer_address, 200) || null, clean(b.buyer_company, 120) || null, clean(b.buyer_reg, 20) || null).run();
     return json({ ok: true });
   }
   if (path[1] === "manual" && path[3] === "delete") {

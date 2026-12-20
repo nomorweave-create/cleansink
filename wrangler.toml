@@ -25,6 +25,9 @@ BANK_IBAN = "870005005003363782"
 BANK_ACCOUNT = "5003363782"
 BANK_HOLDER = "А. Ариунжаргал"
 TELEGRAM_CHAT_ID = "7977619655"
+# Нийлүүлэгчийн тооцоо: төлбөрийн маягтын сонголтууд (эзний апп-д л харагдана)
+OWNER_ACCOUNT = "MN870005005003363782"
+SUPPLIER_ACCOUNTS = "MN210004000451069660"
 
 # Нууц утгууд (энд БИЧИХГҮЙ — Cloudflare → cleansink → Settings → Variables and Secrets дээр эзэн өөрөө оруулна):
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ADMIN_TOKEN, ARDPAY_*, QPAY_*

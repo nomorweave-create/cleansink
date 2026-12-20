@@ -24,7 +24,8 @@ export async function onRequest({ request, env, params }) {
     const L = await ledger(db, me.id);
     // Худалдан авагчийн нэрийг нийлүүлэгчид харуулахгүй
     L.sales = L.sales.map(({ name, ...s }) => s);
-    L.manual = L.manual.map(({ note, ...m }) => m);
+    // Гараар борлуулалтаас зөвхөн тоо, өнгө, төрөл (худалдан авагч, төлбөрийн нөхцөл, дүн, тэмдэглэл харагдахгүй)
+    L.manual = L.manual.map((m) => ({ id: m.id, batch_id: m.batch_id, color: m.color, qty: m.qty, kind: m.kind, kind_label: m.kind_label, sold_at: m.sold_at }));
     return json({ ok: true, name: me.name, ...L });
   }
   if (request.method === "POST" && path[0] === "payments" && path[2] === "confirm") {

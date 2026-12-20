@@ -3,6 +3,9 @@
 export const COLORS = ["Цагаан", "Саарал", "Хар"];
 const SOLD = "('paid','scheduled','installed')";
 // Гараар бүртгэх борлуулалтын төрөл (эзний апп-д бүртгэгдээгүй)
+// Гараар борлуулалтын төлбөрийн нөхцөл (зөвхөн эзэнд)
+export const TERMS = { cash: "Бэлэн", transfer: "Шилжүүлэг", barter: "Бартер", app_installment: "Апп-аар хувааж төлсөн",
+  company_installment: "Компанийн хувааж төлөх", special: "Тусгай онцгой нөхцөл" };
 export const KINDS = { before_app: "Апп-аас өмнө зарсан", trial: "Туршилтын борлуулалт", barter: "Бартер", other: "Бусад" };
 
 export function normColor(c) {
@@ -61,7 +64,7 @@ export async function ledger(db, supplierId) {
     return { ...rest, cols, sold, app_sold: cols.reduce((a, x) => a + x.app, 0), stock: b.qty - sold, value, paid,
              debt: value - paid, due_now: Math.max(0, sold * b.unit_cost - paid), closed: value > 0 && paid >= value };
   });
-  const manualOut = manual.map((m) => ({ ...m, kind_label: KINDS[m.kind] || m.kind }));
+  const manualOut = manual.map((m) => ({ ...m, kind_label: KINDS[m.kind] || m.kind, terms_label: TERMS[m.pay_terms] || "" }));
   let payments = pays, sales = alloc, man = manualOut;
   if (supplierId != null) {
     out = out.filter((b) => b.supplier_id === supplierId);

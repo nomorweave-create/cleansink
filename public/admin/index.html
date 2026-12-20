@@ -291,10 +291,10 @@ async function genVapid(){
 async function newLink(id){const name=(window._ins.find(i=>i.id===id)||{}).name||"";if(!confirm(name+": шинэ линк үүсгэх үү? Хуучин линк ажиллахаа болино."))return;
   try{const r=await api(`installers/${id}/link`,{method:"POST",body:"{}"});showLink(name,r.link,r.code)}catch(x){if(x.message!=="auth")toast(x.message)}}
 async function setActive(id,a){try{await api(`installers/${id}/active`,{method:"POST",body:JSON.stringify({active:!!a})});installers()}catch(x){if(x.message!=="auth")toast(x.message)}}
-function showLink(name,link,code){
+function showLink(name,link,code,customMsg){
   const d=document.createElement("div");d.className="sheet";
-  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\nНэвтрэх код: ${code}\niPhone бол Safari-гаар нээгээд Хуваалцах ⬆︎ → «Add to Home Screen» хийж, нүүр дэлгэцийн «CS Угсрагч»-аар орж «Мэдэгдэл асаах» дарна уу. Апп код асуувал дээрх кодыг оруулна. Линк, кодоо бусдад бүү дамжуулаарай.`;
-  d.innerHTML=`<div class="in"><h3>${esc(name)} — линк ба код</h3><p style="margin:4px 0 8px;font-size:22px;font-weight:700;letter-spacing:.08em;text-align:center">${esc(code)}</p><p class="note">Линк, код зөвхөн одоо харагдана. Хуулж аваад угсрагчид илгээнэ үү.</p>
+  const msg=customMsg||`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\nНэвтрэх код: ${code}\niPhone бол Safari-гаар нээгээд Хуваалцах ⬆︎ → «Add to Home Screen» хийж, нүүр дэлгэцийн «CS Угсрагч»-аар орж «Мэдэгдэл асаах» дарна уу. Апп код асуувал дээрх кодыг оруулна. Линк, кодоо бусдад бүү дамжуулаарай.`;
+  d.innerHTML=`<div class="in"><h3>${esc(name)} — линк ба код</h3><p style="margin:4px 0 8px;font-size:22px;font-weight:700;letter-spacing:.08em;text-align:center">${esc(code)}</p><p class="note">Линк, код зөвхөн одоо харагдана. Хуулж аваад ${customMsg?"нийлүүлэгчид":"угсрагчид"} илгээнэ үү.</p>
   <textarea id="lk" rows="4" readonly>${esc(msg)}</textarea>
   <div class="acts"><button class="btn sec" id="lc">Хаах</button><button class="btn" id="ly">${navigator.share?"Илгээх":"Хуулах"}</button></div></div>`;
   document.body.appendChild(d);$("#lc").onclick=()=>d.remove();
@@ -346,6 +346,9 @@ async function botCopy(){
 
 // ---- Нийлүүлэгчийн тооцоо ----
 let SUP=null;const today=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+const CDOT={"Цагаан":"#f1f3f4","Саарал":"#6b7378","Хар":"#1f2325"};
+const dot=c=>`<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${CDOT[c]||"#ccc"};border:1px solid #c9ccd1;vertical-align:-1px;margin-right:6px"></i>`;
+function colorTable(rows){return`<div style="overflow-x:auto"><table class="rep" style="margin-top:8px"><thead><tr><th>Өнгө</th><th>Авсан</th><th>Зарсан</th><th>Үлдсэн</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dot(x.color)}${esc(x.color)}</td><td>${x.qty}</td><td>${x.sold}${x.off?` <small class="note">(гараар ${x.off})</small>`:""}</td><td><b>${x.stock}</b></td></tr>`).join("")}</tbody></table></div>`}
 async function supplier(){
   loading("Нийлүүлэгч");
   SUP=await api("supplier");const S=SUP,t=S.totals,bs=S.batches;
@@ -355,38 +358,65 @@ async function supplier(){
     <div><div class="t" style="font-weight:700">Багц ${i+1} · ${esc(b.supplier)}</div><div class="note" style="margin:0">${esc(b.taken_at)} авсан${b.note?" · "+esc(b.note):""}</div></div>
     ${b.closed?'<span class="pill st-paid">Төлөгдсөн</span>':'<span class="pill st-awaiting_payment">Өртэй</span>'}</div>
     <div class="bar"><i style="width:${Math.min(100,Math.round(b.sold/b.qty*100))}%"></i></div>
-    ${bl("Авсан",b.qty+" ш")}${bl("Зарагдсан",`${b.sold} ш`+(b.offline_sold?` <small style="color:var(--mut);font-weight:400">(апп ${b.app_sold} + гараар ${b.offline_sold})</small>`:""))}${bl("Агуулахад үлдсэн",b.stock+" ш")}
+    ${colorTable(b.cols)}
+    <div style="margin-top:8px">${bl("Нийт: авсан / зарсан / үлдсэн",`${b.qty} / ${b.sold} / ${b.stock} ш`)}
     ${bl("Нэгжийн өртөг",b.unit_cost?money(b.unit_cost):"оруулаагүй",b.unit_cost?"":"var(--warn)")}${bl("Багцын нийт өртөг",money(b.value))}${bl("Төлсөн",money(b.paid),"var(--ok)")}
-    ${bl("Төлөх үлдэгдэл",money(b.debt),b.debt>0?"var(--bad)":"")}${b.debt>0?bl("Зарагдсаных одоо төлөх",money(b.due_now)):""}
+    ${bl("Төлөх үлдэгдэл",money(b.debt),b.debt>0?"var(--bad)":"")}${b.debt>0?bl("Зарагдсаных одоо төлөх",money(b.due_now)):""}</div>
     <div class="acts">${b.debt>0||!b.unit_cost?`<button class="btn ok" onclick="supPay(${b.id})">Төлбөр бүртгэх</button>`:""}<button class="btn sec ${b.debt>0||!b.unit_cost?"":"full"}" onclick="supBatch(${b.id})">Засах</button></div></div>`;
   const rule=!bs.length?"":cur?`Багц ${bs.indexOf(cur)+1}-ийн төлбөр бүрэн төлөгдөөгүй байна (үлдэгдэл <b>${money(cur.debt)}</b>). Бүрэн төлсний дараа дараагийн багцыг авна.`:`✓ Бүх багцын төлбөр төлөгдсөн — дараагийн багцыг авч болно.`;
+  const sups=S.suppliers||[];
   shell("Нийлүүлэгчийн тооцоо",`<div class="kpis">
     <div class="kpi"><small>Агуулахаас авсан</small><b>${t.qty} ш</b></div><div class="kpi"><small>Зарагдсан</small><b>${t.sold} ш</b></div>
     <div class="kpi"><small>Үлдэгдэл (бараа)</small><b>${t.stock} ш</b></div><div class="kpi"><small>Нийлүүлэгчид төлсөн</small><b>${money(t.paid)}</b></div>
     <div class="kpi wide"><small>Нийлүүлэгчид төлөх үлдэгдэл</small><b style="color:${t.debt>0?"var(--bad)":"inherit"}">${money(t.debt)}</b><small>Үүнээс зарагдсан төхөөрөмжийнх: ${money(t.due_now)}</small></div></div>
+    ${S.colors.length?`<h2>Өнгөөр (бүх багц)</h2><div class="card" style="padding:0 2px">${colorTable(S.colors)}</div>`:""}
     ${rule?`<p class="note" style="font-size:14px;color:var(--navy)">${rule}</p>`:""}
-    ${S.unassigned>0?`<p class="note" style="color:var(--bad)">⚠ ${S.unassigned} ш зарагдсан захиалга аль ч багцад багтсангүй — шинэ багц бүртгэнэ үү.</p>`:""}
+    ${S.unassigned>0?`<p class="note" style="color:var(--bad)">⚠ ${S.unassigned} ш зарагдсан захиалга аль ч багцад багтсангүй (тухайн өнгө дууссан) — шинэ багц бүртгэнэ үү.</p>`:""}
     <h2>Багцууд</h2>${bs.map(batch).join("")||'<div class="card"><div class="empty">Багц бүртгээгүй байна. Доороос эхний багцаа (жишээ нь 14 ш) нэмнэ үү.</div></div>'}
     <button class="btn" style="width:100%" onclick="supBatch()">＋ Шинэ багц бүртгэх</button>
-    <h2>Нийлүүлэгчид төлсөн төлбөр</h2><div class="card">${S.payments.map(p=>{const i=bs.findIndex(b=>b.id===p.batch_id);return`<div class="row" style="cursor:default"><div class="main"><div class="t">${money(p.amount)}</div><div class="s">${esc(p.paid_at)} · Багц ${i+1}${p.note?" · "+esc(p.note):""}</div></div><button class="btn sec" style="padding:6px 10px" onclick="supDelPay(${p.id})">Устгах</button></div>`}).join("")||'<div class="empty">Төлбөр бүртгээгүй</div>'}</div>
-    <h2>Тооцоонд орсон захиалга (апп-аас, ${S.app_sold} ш)</h2><div class="card">${S.orders.map(o=>`<a class="row" href="#/o/${encodeURIComponent(o.order_no)}"><div class="main"><div class="t">${esc(o.name)} · ${esc(o.order_no)}</div><div class="s">${dt(o.created_at)}</div></div><div>${o.qty} ш ${pill(o.status)}</div></a>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
-    <p class="note">Зарагдсан тоог эзний аппын захиалгаас автоматаар авна: «Төлбөр орсон», «Товлосон», «Суурилуулсан» төлөвтэй захиалга (эхний багц авсан өдрөөс хойш). Апп-д бүртгэгдээгүй зарсан бол багцын «Засах» → «Апп-аас гадуур зарсан»-д оруулна. Захиалгыг эхний багцаас эхлэн дарааллаар тооцно.</p>`,"home",true);
+    <h2>Нийлүүлэгчид төлсөн төлбөр</h2><div class="card">${S.payments.map(p=>{const i=bs.findIndex(b=>b.id===p.batch_id);return`<div class="row" style="cursor:default"><div class="main"><div class="t">${money(p.amount)}</div><div class="s">${esc(p.paid_at)} · Багц ${i+1}${p.note?" · "+esc(p.note):""}</div>${p.confirmed_at?`<div class="s" style="color:var(--ok)">✓ Нийлүүлэгч хүлээн авснаа баталгаажуулсан</div>`:`<div class="s">Нийлүүлэгч баталгаажуулаагүй</div>`}</div><button class="btn sec" style="padding:6px 10px" onclick="supDelPay(${p.id})">Устгах</button></div>`}).join("")||'<div class="empty">Төлбөр бүртгээгүй</div>'}</div>
+    <h2>Нийлүүлэгчийн апп</h2><div class="card">${sups.map(x=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(x.name)}${x.active?"":' <span class="pill st-cancelled">Хаалттай</span>'}</div><div class="s">${esc(x.phone||"")}</div></div>
+      <div style="display:flex;gap:6px">${x.active?`<button class="btn sec" style="padding:8px 10px" onclick="supLink(${x.id})">Линк</button>`:""}<button class="btn sec" style="padding:8px 10px" onclick="supActive(${x.id},${x.active?0:1})">${x.active?"Хаах":"Нээх"}</button></div></div>`).join("")||'<div class="empty">Нийлүүлэгч бүртгээгүй</div>'}
+      <form id="sf" style="padding:4px 14px 14px;border-top:1px solid var(--line)"><label for="sn">Шинэ нийлүүлэгч (нэр / компани)</label><input id="sn" required maxlength="80">
+      <label for="sp">Утас</label><input id="sp" inputmode="numeric" maxlength="12" placeholder="8 оронтой"><button class="btn" style="width:100%;margin-top:12px">Нэмэх, линк үүсгэх</button></form></div>
+    <p class="note">Нийлүүлэгч tsever-hub.com/supplier апп-аар өөрийн багц, өнгө бүрийн зарагдсан/үлдсэн тоо, төлбөр, өрөө харж, төлбөр хүлээн авснаа баталгаажуулна. Худалдан авагчийн нэр, утас, хаяг түүнд харагдахгүй.</p>
+    <h2>Тооцоонд орсон захиалга (апп-аас)</h2><div class="card">${S.sales.map(o=>`<a class="row" href="#/o/${encodeURIComponent(o.order_no)}"><div class="main"><div class="t">${esc(o.name)} · ${esc(o.order_no)}</div><div class="s">${dt(o.created_at)} · Багц ${bs.findIndex(b=>b.id===o.batch_id)+1}</div></div><div style="white-space:nowrap">${dot(o.color)}${esc(o.color)}${o.color_known?"":" ?"} · ${o.qty} ш</div></a>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
+    <p class="note">Зарагдсан тоог эзний аппын захиалгаас автоматаар авна: «Төлбөр орсон», «Товлосон», «Суурилуулсан» төлөвтэй захиалга (эхний багц авсан өдрөөс хойш), захиалгын өнгөөр. Апп-д бүртгэгдээгүй зарсан бол багцын «Засах» → тухайн өнгөний «гараар зарсан»-д оруулна.</p>`,"home",true);
+  $("#sf").onsubmit=async e=>{e.preventDefault();const n=$("#sn").value;try{const r=await api("supplier/accounts",{method:"POST",body:JSON.stringify({name:n,phone:$("#sp").value})});supShowLink(n,r);supplier()}catch(x){if(x.message!=="auth")toast(x.message)}};
 }
+function supShowLink(name,r){showLink(name,r.link,r.code,`Сайн байна уу! CleanSink нийлүүлэгчийн тооцооны апп: ${r.link}\nНэвтрэх код: ${r.code}\nЭндээс багц, өнгө бүрийн зарагдсан ба үлдсэн тоо, төлбөр, үлдэгдлээ харна. Утсандаа «Add to Home Screen» хийж болно. Линк, кодоо бусдад бүү дамжуулаарай.`)}
+async function supLink(id){const x=SUP.suppliers.find(s=>s.id===id);if(!confirm(x.name+": шинэ линк үүсгэх үү? Хуучин линк ажиллахаа болино."))return;
+  try{supShowLink(x.name,await api(`supplier/accounts/${id}/link`,{method:"POST",body:"{}"}))}catch(e){if(e.message!=="auth")toast(e.message)}}
+async function supActive(id,a){try{await api(`supplier/accounts/${id}/active`,{method:"POST",body:JSON.stringify({active:!!a})});supplier()}catch(e){if(e.message!=="auth")toast(e.message)}}
 function supSheet(html,onSave){
-  const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="in">${html}<div class="err" id="ue"></div><div class="acts"><button class="btn sec" id="uc">Болих</button><button class="btn" id="us">Хадгалах</button></div></div>`;
+  const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="in" style="max-height:92vh;overflow:auto">${html}<div class="err" id="ue"></div><div class="acts"><button class="btn sec" id="uc">Болих</button><button class="btn" id="us">Хадгалах</button></div></div>`;
   document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};$("#uc").onclick=()=>d.remove();
   $("#us").onclick=async()=>{const b=$("#us");b.disabled=true;try{await onSave();d.remove();toast("Хадгаллаа");supplier()}catch(x){b.disabled=false;if(x.message!=="auth")$("#ue").textContent=x.message}};
 }
 function supBatch(id){
-  const b=id?SUP.batches.find(x=>x.id===id):{supplier:SUP.batches.at(-1)?.supplier||"",qty:14,unit_cost:SUP.batches.at(-1)?.unit_cost||"",taken_at:today(),offline_sold:0,note:""};
+  const last=SUP.batches.at(-1);
+  const b=id?SUP.batches.find(x=>x.id===id):{supplier:last?.supplier||"",supplier_id:last?.supplier_id||null,unit_cost:last?.unit_cost||"",taken_at:today(),note:"",cols:[]};
+  const col=c=>b.cols.find(x=>x.color===c)||{qty:"",off:0};
+  const legacy=id&&b.cols.length===1&&b.cols[0].color==="Тодорхойгүй";
+  const sups=(SUP.suppliers||[]).filter(x=>x.active||x.id===b.supplier_id);
+  const who=sups.length?`<select id="ux">${sups.map(x=>`<option value="${x.id}" ${x.id===b.supplier_id||(!b.supplier_id&&x.name===b.supplier)?"selected":""}>${esc(x.name)}</option>`).join("")}<option value="">Бусад (апп-гүй)</option></select><input id="ua" class="${b.supplier_id||sups.some(x=>x.name===b.supplier)||!b.supplier?"hide":""}" style="margin-top:6px" maxlength="80" value="${esc(b.supplier)}" placeholder="Нийлүүлэгчийн нэр">`
+    :`<input id="ua" maxlength="80" value="${esc(b.supplier)}" placeholder="Нийлүүлэгчийн нэр">`;
   supSheet(`<h3>${id?"Багц засах":"Шинэ багц"}</h3>
-   <label for="ua">Нийлүүлэгч</label><input id="ua" maxlength="80" value="${esc(b.supplier)}" placeholder="Нийлүүлэгчийн нэр">
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="uq">Авсан ширхэг</label><input id="uq" inputmode="numeric" value="${esc(b.qty)}"></div>
-   <div><label for="ud">Авсан огноо</label><input id="ud" type="date" value="${esc(b.taken_at)}"></div></div>
-   <label for="uu">Нэгжийн өртөг (₮, нийлүүлэгчид төлөх)</label><input id="uu" inputmode="numeric" value="${esc(b.unit_cost||"")}" placeholder="Жишээ: 1500000">
-   <label for="uo">Апп-аас гадуур зарсан (ш)</label><input id="uo" inputmode="numeric" value="${esc(b.offline_sold||0)}">
-   <label for="un">Тэмдэглэл</label><input id="un" maxlength="300" value="${esc(b.note||"")}">`,
-   ()=>api("supplier/batches"+(id?"/"+id:""),{method:"POST",body:JSON.stringify({supplier:$("#ua").value,qty:$("#uq").value,taken_at:$("#ud").value,unit_cost:$("#uu").value,offline_sold:$("#uo").value,note:$("#un").value})}));
+   <label for="ux">Нийлүүлэгч</label>${who}
+   ${legacy?`<p class="note" style="color:var(--warn)">Энэ багцад өнгө оруулаагүй байна (${b.qty} ш). Өнгө бүрээр нь хуваана уу.</p>`:""}
+   <table class="rep" style="margin-top:10px"><thead><tr><th>Өнгө</th><th>Авсан (ш)</th><th>Гараар зарсан</th></tr></thead><tbody>
+   ${SUP.color_list.map((c,i)=>`<tr><td>${dot(c)}${esc(c)}</td><td><input id="q${i}" inputmode="numeric" style="padding:8px;text-align:right" value="${esc(col(c).qty)}" placeholder="0"></td><td><input id="o${i}" inputmode="numeric" style="padding:8px;text-align:right" value="${esc(col(c).off||"")}" placeholder="0"></td></tr>`).join("")}
+   </tbody></table><p class="note" id="uqt"></p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="ud">Авсан огноо</label><input id="ud" type="date" value="${esc(b.taken_at)}"></div>
+   <div><label for="uu">Нэгжийн өртөг (₮)</label><input id="uu" inputmode="numeric" value="${esc(b.unit_cost||"")}" placeholder="1500000"></div></div>
+   <label for="un">Тэмдэглэл</label><input id="un" maxlength="300" value="${esc(b.note||"")}">
+   <p class="note">«Гараар зарсан» — эзний апп-д захиалгаар бүртгэгдээгүй зарсан ширхэг.</p>`,
+   ()=>{const colors={};SUP.color_list.forEach((c,i)=>colors[c]={qty:$("#q"+i).value||0,off:$("#o"+i).value||0});
+     const sid=$("#ux")?$("#ux").value:"";
+     return api("supplier/batches"+(id?"/"+id:""),{method:"POST",body:JSON.stringify({supplier_id:sid?Number(sid):null,supplier:$("#ua").value,colors,taken_at:$("#ud").value,unit_cost:$("#uu").value,note:$("#un").value})})});
+  const tot=()=>{const n=SUP.color_list.reduce((a,c,i)=>a+(parseInt($("#q"+i).value)||0),0);$("#uqt").textContent="Нийт: "+n+" ш"};
+  SUP.color_list.forEach((c,i)=>$("#q"+i).oninput=tot);tot();
+  if($("#ux"))$("#ux").onchange=()=>$("#ua").classList.toggle("hide",!!$("#ux").value);
 }
 function supPay(id){
   const b=SUP.batches.find(x=>x.id===id);

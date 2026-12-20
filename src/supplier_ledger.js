@@ -1,0 +1,72 @@
+// Нийлүүлэгчийн тооцоо: багц (3 өнгөөр), зарагдсан тоо (захиалгаас), төлбөр, өр.
+// Захиалгыг өнгө бүрээр нь эхний багцаас эхлэн дарааллаар (FIFO) хуваарилна.
+export const COLORS = ["Цагаан", "Саарал", "Хар"];
+const SOLD = "('paid','scheduled','installed')";
+
+export function normColor(c) {
+  const s = String(c || "").toLowerCase();
+  if (s.includes("цагаан") || s.includes("white")) return "Цагаан";
+  if (s.includes("саарал") || s.includes("gray") || s.includes("grey")) return "Саарал";
+  if (s.includes("хар") || s.includes("black")) return "Хар";
+  return null;
+}
+
+// Багцын өнгөний задаргаа: {Цагаан:{qty,off}, ...}. Хуучин (өнгөгүй) багц → «Тодорхойгүй».
+export function batchColors(b) {
+  let c = null;
+  try { c = b.colors ? JSON.parse(b.colors) : null; } catch (_) {}
+  if (c && typeof c === "object") return COLORS.map((k) => ({ color: k, qty: +(c[k]?.qty || 0), off: +(c[k]?.off || 0) }));
+  return [{ color: "Тодорхойгүй", qty: b.qty, off: b.offline_sold || 0 }];
+}
+
+export async function ledger(db, supplierId) {
+  const { results: batches } = await db.prepare("SELECT * FROM supplier_batches ORDER BY taken_at, id").all();
+  const { results: pays } = await db.prepare("SELECT * FROM supplier_payments ORDER BY paid_at DESC, id DESC").all();
+  const start = batches.length ? batches[0].taken_at : "2999-12-31";
+  const { results: orders } = await db.prepare(
+    `SELECT o.order_no, o.qty, o.color, o.status, o.created_at, c.name FROM orders o JOIN customers c ON c.id = o.customer_id
+     WHERE o.status IN ${SOLD} AND date(o.created_at) >= ? ORDER BY o.created_at, o.id`
+  ).bind(start).all();
+
+  const bs = batches.map((b) => ({ ...b, cols: batchColors(b).map((x) => ({ ...x, app: 0, room: Math.max(0, x.qty - x.off) })) }));
+  const alloc = [];
+  let unassigned = 0;
+  const take = (o, color, n) => {
+    // эхлээд тухайн өнгөний сул зай, өнгө тодорхойгүй бол дурын өнгө
+    for (const b of bs) for (const x of b.cols) {
+      if (!n) return 0;
+      if (x.room <= 0) continue;
+      if (color && x.color !== color && x.color !== "Тодорхойгүй") continue;
+      const k = Math.min(x.room, n); x.room -= k; x.app += k; n -= k;
+      alloc.push({ order_no: o.order_no, name: o.name, created_at: o.created_at, status: o.status, color: color || x.color, color_known: !!color, qty: k, batch_id: b.id });
+    }
+    return n;
+  };
+  for (const o of orders) unassigned += take(o, normColor(o.color), o.qty || 1);
+
+  let out = bs.map((b) => {
+    const cols = b.cols.map(({ room, ...x }) => ({ ...x, sold: x.off + x.app, stock: x.qty - x.off - x.app }));
+    const sold = cols.reduce((a, x) => a + x.sold, 0);
+    const paid = pays.filter((p) => p.batch_id === b.id).reduce((a, p) => a + p.amount, 0);
+    const value = b.qty * b.unit_cost;
+    const { cols: _c, ...rest } = b;
+    return { ...rest, cols, sold, app_sold: cols.reduce((a, x) => a + x.app, 0), stock: b.qty - sold, value, paid,
+             debt: value - paid, due_now: Math.max(0, sold * b.unit_cost - paid), closed: value > 0 && paid >= value };
+  });
+  let payments = pays, sales = alloc;
+  if (supplierId != null) {
+    out = out.filter((b) => b.supplier_id === supplierId);
+    const ids = new Set(out.map((b) => b.id));
+    payments = pays.filter((p) => ids.has(p.batch_id));
+    sales = alloc.filter((a) => ids.has(a.batch_id));
+  }
+  const sum = (k) => out.reduce((a, b) => a + b[k], 0);
+  const byColor = {};
+  for (const b of out) for (const x of b.cols) {
+    const t = (byColor[x.color] = byColor[x.color] || { color: x.color, qty: 0, sold: 0, stock: 0 });
+    t.qty += x.qty; t.sold += x.sold; t.stock += x.stock;
+  }
+  return { batches: out, payments, sales, unassigned: supplierId != null ? 0 : unassigned,
+    colors: Object.values(byColor),
+    totals: { qty: sum("qty"), sold: sum("sold"), stock: sum("stock"), value: sum("value"), paid: sum("paid"), debt: sum("debt"), due_now: sum("due_now") } };
+}

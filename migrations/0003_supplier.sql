@@ -19,3 +19,17 @@ CREATE TABLE IF NOT EXISTS supplier_payments (
   note        TEXT,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 2026.12.20: нийлүүлэгчийн тусдаа апп (tsever-hub.com/supplier) + 3 өнгө
+CREATE TABLE IF NOT EXISTS suppliers (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  phone       TEXT,
+  token_hash  TEXT UNIQUE,                   -- хувийн линкийн SHA-256
+  code_hash   TEXT,                          -- 8 тэмдэгтийн кодын SHA-256 ("scode:" угтвартай)
+  active      INTEGER NOT NULL DEFAULT 1,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+ALTER TABLE supplier_batches ADD COLUMN supplier_id INTEGER;
+ALTER TABLE supplier_batches ADD COLUMN colors TEXT;            -- {"Цагаан":{"qty":6,"off":0},"Саарал":{...},"Хар":{...}}
+ALTER TABLE supplier_payments ADD COLUMN confirmed_at TEXT;     -- нийлүүлэгч «Хүлээн авсан» дарсан цаг

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f2440">
+<title>CleanSink — Нийлүүлэгч</title>
+<link rel="manifest" id="mf" href="/supplier/manifest.webmanifest">
+<link rel="icon" href="/install/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/install/icon-192.png">
+<style>
+:root{--navy:#0f2440;--gold:#c9a46a;--goldb:#f6efe3;--bg:#f4f3ef;--card:#fff;--line:#e5e2da;--mut:#5d6673;--ok:#1f7a4d;--okb:#e6f4ec;--warn:#8a5a12;--warnb:#fbf1de;--bad:#9b2c2c}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold)}
+.top h1{font-size:16.5px;margin:0;flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:var(--gold);letter-spacing:.04em}
+.top .ic{background:none;border:0;color:#fff;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h2{font-size:13px;margin:18px 2px 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;font-size:14px}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #c9ccd1;vertical-align:-1px;margin-right:6px}
+.bar{height:8px;border-radius:99px;background:#ece8df;overflow:hidden;margin:10px 0 2px}.bar i{display:block;height:100%;background:var(--gold)}
+.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums}
+.bh{padding:12px 14px 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--warnb);color:var(--warn)}.pill.ok{background:var(--okb);color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row .m{flex:1;min-width:0}.row .t{font-weight:600}.row .s{color:var(--mut);font-size:13px}
+.btn{border:0;border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;white-space:nowrap}
+.btn.full{display:block;width:100%;padding:13px}
+.btn:disabled{opacity:.45}
+.empty{padding:26px 16px;text-align:center;color:var(--mut)}
+.hint{font-size:12.5px;color:var(--mut);margin:10px 2px}
+.login{max-width:380px;margin:14vh auto 0;padding:0 20px;text-align:center}
+.login .logo{width:72px;height:72px;margin:0 auto 14px}.login h1{font-size:21px;margin:0 0 8px}.login p{color:var(--mut);margin:0 0 6px}
+input.code{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:22px;letter-spacing:.12em;text-align:center;font-weight:600;text-transform:uppercase;background:#fff}
+.err{color:var(--bad);font-size:13.5px;min-height:18px;margin:8px 0 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;border-left:3px solid var(--gold)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US")+"₮";
+const CDOT={"Цагаан":"#f1f3f4","Саарал":"#6b7378","Хар":"#1f2325"};
+const dot=c=>`<i class="dot" style="background:${CDOT[c]||"#ccc"}"></i>`;
+const day=s=>{if(!s)return"";const d=new Date(s.replace(" ","T")+"Z");return String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")};
+let TOKEN="",LOGGING_IN=false;
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+// Хувийн линк: /supplier/?k=<түлхүүр>. Утсанд хадгална.
+(function(){const q=new URLSearchParams(location.search).get("k");
+  try{if(q)localStorage.setItem("cs_sup",q);TOKEN=localStorage.getItem("cs_sup")||""}catch(e){TOKEN=q||""}
+  if(TOKEN&&TOKEN.length>=16&&!STANDALONE&&q!==TOKEN)history.replaceState(null,"",location.pathname+"?k="+TOKEN);
+  if(STANDALONE&&q)history.replaceState(null,"",location.pathname);
+  document.getElementById("mf").href="/supplier/manifest.webmanifest"+(TOKEN.length>=16?"?k="+TOKEN:"");})();
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+async function api(path,opt={}){
+  const r=await fetch("/api/supplier/"+path,{...opt,headers:{authorization:"Bearer "+TOKEN,...(opt.body?{"content-type":"application/json"}:{})}});
+  if(r.status===401){TOKEN="";if(!LOGGING_IN){try{localStorage.removeItem("cs_sup")}catch(e){}renderLogin()}throw new Error("auth")}
+  const j=await r.json().catch(()=>({ok:false,error:"Сүлжээний алдаа"}));if(!j.ok)throw new Error(j.error||"Алдаа");return j;
+}
+const LOGO=`<svg class="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f2440"/><path d="M256 96C256 96 150 226 150 300a106 106 0 0 0 212 0C362 226 256 96 256 96z" fill="#c9a46a"/><path d="M206 310a50 50 0 0 0 50 50" stroke="#0f2440" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`;
+function renderLogin(){
+  $("#app").innerHTML=`<div class="login">${LOGO}<h1>CleanSink нийлүүлэгч</h1>
+  <p>CleanSink-ээс ирсэн мессеж дэх <b>нэвтрэх кодоо</b> оруулна уу.</p>
+  <form id="cf"><input id="cd" class="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" required>
+  <button class="btn full" style="margin-top:12px">Нэвтрэх</button><p class="err" id="ce"></p></form>
+  <p class="hint">Код алга бол 7232 1888 дугаарт залгаарай.</p></div>`;
+  $("#cd").oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);e.target.value=v.length>4?v.slice(0,4)+"-"+v.slice(4):v};
+  $("#cf").onsubmit=async e=>{e.preventDefault();const c=$("#cd").value.replace(/[^A-Z0-9]/g,"");$("#ce").textContent="";
+    if(c.length!==8){$("#ce").textContent="Код 8 тэмдэгттэй";return}
+    TOKEN=c;LOGGING_IN=true;try{await api("me");LOGGING_IN=false;try{localStorage.setItem("cs_sup",c)}catch(x){}render()}
+    catch(x){LOGGING_IN=false;TOKEN="";$("#ce").textContent=x.message==="auth"?"Код буруу байна":"Сүлжээний алдаа, дахин оролдоно уу"}};
+}
+const ctable=rows=>`<table><thead><tr><th>Өнгө</th><th>Авсан</th><th>Зарагдсан</th><th>Үлдсэн</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dot(x.color)}${esc(x.color)}</td><td>${x.qty}</td><td>${x.sold}</td><td><b>${x.stock}</b></td></tr>`).join("")}</tbody></table>`;
+async function render(){
+  if(!TOKEN)return renderLogin();
+  let d;try{d=await api("me")}catch(e){if(e.message!=="auth")$("#app").innerHTML=`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="render()">Дахин оролдох</button></div>`;return}
+  const t=d.totals,bs=d.batches,bl=(k,v,c)=>`<div class="bl"><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b></div>`;
+  const bi=id=>bs.findIndex(b=>b.id===id)+1;
+  $("#app").innerHTML=`<header class="top"><h1>${esc(d.name)}<small>CleanSink · нийлүүлэгчийн тооцоо</small></h1><button class="ic" aria-label="Шинэчлэх" onclick="render()">⟳</button></header><main>
+  <div class="kpis"><div class="kpi"><small>Нийлүүлсэн</small><b>${t.qty} ш</b></div><div class="kpi"><small>Зарагдсан</small><b>${t.sold} ш</b></div>
+   <div class="kpi"><small>Үлдсэн</small><b>${t.stock} ш</b></div><div class="kpi"><small>Хүлээн авсан төлбөр</small><b>${money(t.paid)}</b></div>
+   <div class="kpi wide"><small>Төлөгдөөгүй үлдэгдэл</small><b>${money(t.debt)}</b><small>Үүнээс зарагдсан төхөөрөмжийнх: ${money(t.due_now)}</small></div></div>
+  ${d.colors.length?`<h2>Өнгөөр</h2><div class="card">${ctable(d.colors)}</div>`:""}
+  <h2>Багцууд</h2>${bs.map((b,i)=>`<div class="card" style="margin-bottom:10px"><div class="bh"><div><b>Багц ${i+1}</b><div class="s" style="color:var(--mut);font-size:13px">${esc(b.taken_at)}</div></div><span class="pill ${b.closed?"ok":""}">${b.closed?"Төлөгдсөн":"Төлөгдөөгүй"}</span></div>
+   <div style="padding:0 14px"><div class="bar"><i style="width:${Math.min(100,Math.round(b.sold/b.qty*100))}%"></i></div></div>${ctable(b.cols)}
+   <div style="padding:8px 14px 12px;border-top:1px solid var(--line)">${bl("Нэгжийн үнэ",money(b.unit_cost))}${bl("Багцын дүн",money(b.value))}${bl("Хүлээн авсан",money(b.paid),"var(--ok)")}${bl("Үлдэгдэл",money(b.debt))}</div></div>`).join("")||'<div class="card"><div class="empty">Багц алга</div></div>'}
+  <h2>Төлбөр</h2><div class="card">${d.payments.map(p=>`<div class="row"><div class="m"><div class="t">${money(p.amount)}</div><div class="s">${esc(p.paid_at)} · Багц ${bi(p.batch_id)}${p.note?" · "+esc(p.note):""}</div></div>
+   ${p.confirmed_at?'<span class="pill ok">✓ Хүлээн авсан</span>':`<button class="btn" onclick="confirmPay(${p.id},this)">Хүлээн авсан</button>`}</div>`).join("")||'<div class="empty">Төлбөр алга</div>'}</div>
+  <h2>Зарагдсан (сүүлийнх)</h2><div class="card">${d.sales.slice().reverse().slice(0,50).map(s=>`<div class="row"><div class="m"><div class="t">${esc(s.order_no)}</div><div class="s">${day(s.created_at)} · Багц ${bi(s.batch_id)}</div></div><div>${dot(s.color)}${esc(s.color)} · ${s.qty} ш</div></div>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
+  <p class="hint">Зарагдсан тоо CleanSink-ийн захиалгын системээс автоматаар шинэчлэгдэнэ. Асуух зүйл байвал 7232 1888.</p></main>`;
+}
+async function confirmPay(id,b){if(!confirm("Энэ төлбөрийг хүлээн авсан уу?"))return;b.disabled=true;try{await api(`payments/${id}/confirm`,{method:"POST",body:"{}"});toast("Баталгаажлаа");render()}catch(e){b.disabled=false;if(e.message!=="auth")toast(e.message)}}
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/supplier/sw.js").catch(()=>{});
+</script>
+</body>
+</html>

@@ -39,8 +39,8 @@ async function getJob(db, me, no) {
     `SELECT o.id, o.order_no, o.status, o.color, o.qty, o.total, o.pay_method, o.note, o.install_at, o.updated_at,
             c.name, c.phone, c.district, c.address
      FROM orders o JOIN customers c ON c.id = o.customer_id
-     WHERE o.order_no = ? AND o.installer_id = ?`
-  ).bind(clean(no, 20), me.id).first();
+     WHERE o.order_no = ? AND (o.installer_id = ? OR (o.installer_id IS NULL AND trim(o.installer) = trim(?)))`
+  ).bind(clean(no, 20), me.id, me.name).first();
 }
 
 export async function onRequest({ request, env, params }) {
@@ -74,12 +74,13 @@ export async function onRequest({ request, env, params }) {
     const { results } = await db.prepare(
       `SELECT o.order_no, o.status, o.color, o.qty, o.install_at, o.updated_at, c.name, c.district, c.address
        FROM orders o JOIN customers c ON c.id = o.customer_id
-       WHERE o.installer_id = ? AND (o.status = 'scheduled' OR (o.status = 'installed' AND o.updated_at >= datetime('now','-30 days')))
+       WHERE (o.installer_id = ? OR (o.installer_id IS NULL AND trim(o.installer) = trim(?)))
+         AND (o.status = 'scheduled' OR (o.status = 'installed' AND o.updated_at >= datetime('now','-30 days')))
        ORDER BY CASE o.status WHEN 'scheduled' THEN 0 ELSE 1 END,
                 CASE WHEN o.status = 'scheduled' THEN o.install_at END ASC,
                 o.updated_at DESC
        LIMIT 100`
-    ).bind(me.id).all();
+    ).bind(me.id, me.name).all();
     return json({ ok: true, jobs: results });
   }
 

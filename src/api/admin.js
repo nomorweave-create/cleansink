@@ -144,6 +144,12 @@ export async function onRequest({ request, env, params }) {
         const ins = await db.prepare("SELECT id, name, phone FROM installers WHERE id = ? AND active = 1").bind(parseInt(b.installer_id, 10)).first();
         if (!ins) return json({ ok: false, error: "Суурилуулагч олдсонгүй" }, 400);
         instId = ins.id; instName = ins.name;
+      } else if (instName) {
+        // Нэрийг гараар бичсэн ч бүртгэлтэй угсрагчтай таарвал түүнд оноо
+        const { results: all } = await db.prepare("SELECT id, name FROM installers WHERE active = 1").all();
+        const key = instName.trim().toLowerCase();
+        const ins = all.find((i) => i.name.trim().toLowerCase() === key);
+        if (ins) { instId = ins.id; instName = ins.name; }
       }
       await db.prepare(`UPDATE orders SET status=?, installer=COALESCE(?, installer), installer_id=COALESCE(?, installer_id),
                         install_at=COALESCE(?, install_at), updated_at=datetime('now') WHERE id=?`)

@@ -62,7 +62,19 @@ export async function ledger(db, supplierId) {
   for (const o of orders) unassigned += take(o, normColor(o.color), o.qty || 1);
 
   let out = bs.map((b) => {
-    const cols = b.cols.map(({ room, ...x }) => ({ ...x, sold: x.off + x.app, stock: x.qty - x.off - x.app, free: x.qty - x.off - x.app - x.reserved }));
+    // Нийлүүлэгчид өнгөөр нь төлсөн ширхэг бүртгэсэн борлуулалтаас их бол зөрүүг «төлсөн (борлуулалт бүртгээгүй)» гэж зарагдсанд тооцно
+    const paidUnits = {};
+    for (const p of pays.filter((p) => p.batch_id === b.id)) {
+      let c = {}; try { c = JSON.parse(p.colors || "{}") || {}; } catch (_) {}
+      for (const k in c) paidUnits[k] = (paidUnits[k] || 0) + (+c[k] || 0);
+    }
+    const cols = b.cols.map(({ room, ...x }) => {
+      const rec = x.off + x.app;
+      const pu = x.color === "Тодорхойгүй" ? Object.values(paidUnits).reduce((a, n) => a + n, 0) : (paidUnits[x.color] || 0);
+      const extra = Math.max(0, Math.min(pu - rec, x.qty - rec - x.reserved));
+      const sold = rec + extra;
+      return { ...x, paid_unrec: extra, paid_units: pu, sold, stock: x.qty - sold, free: x.qty - sold - x.reserved };
+    });
     const sold = cols.reduce((a, x) => a + x.sold, 0);
     const reserved = cols.reduce((a, x) => a + x.reserved, 0);
     const notOwed = manual.filter((m) => m.batch_id === b.id && isDel(m) && m.owe_supplier === 0).reduce((a, m) => a + m.qty, 0);

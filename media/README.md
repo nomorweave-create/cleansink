@@ -32,6 +32,7 @@
 
 ## images/
 under-sink-product.jpg (угаалтуурын доорх төхөөрөмж) · before-after-bin.jpg · sink-peels.jpg · woman-kitchen.jpg
+FB хуудасны шинэ зураг (2026.12.20): `images/fb-page/cleansink-fb-cover.jpg` (1640×924, нүүр) · `images/fb-page/cleansink-fb-profile.jpg` (1080×1080, профайл). Алдартны судалгаа: `marketing/celebrity-research.md`
 Бүтээгдэхүүний тунгалаг зургууд: `public/img/unit-white|grey|black.webp`
 
 ⚠ Хуучин дугаар 9114 5678 үлдсэн: **fb-boost-reel-5-dutai.mp4** (төгсгөлийн зураг + дуу — FB boost-д явж байгаа, гол reel `hog-khaashaa-alga-bolov-gol-reel.mp4`-ээр солих), site-hero-dutai-hadmaltai-v2.mp4, ari-voice-31s.mp4 (дуу). Ашиглахгүй.

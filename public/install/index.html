@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f2440">
 <title>CleanSink — Суурилуулагч</title>
-<link rel="manifest" href="/install/manifest.webmanifest">
+<link rel="manifest" id="mf" href="/install/manifest.webmanifest">
 <link rel="icon" href="/install/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/install/icon-192.png">
 <style>
@@ -59,6 +59,11 @@ input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border
 .sheet .in{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);border-left:3px solid var(--gold)}
+.tip{background:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px 14px;margin-bottom:6px;font-size:14px}
+.tip.ok{border-color:var(--line);color:var(--ok);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tip ol{margin:8px 0 0;padding-left:20px}.tip li{margin:3px 0}
+.tip .sh{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:12px}
+.lnk{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
 .viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:40;display:flex;align-items:center;justify-content:center}
 .viewer img{max-width:100%;max-height:100%}
 </style>
@@ -81,9 +86,17 @@ function dayLabel(d){const t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);
 const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
 
 let TOKEN="",ME=null,CHECKS=[];
-// Хувийн линк: /install/#k=<түлхүүр> → утсанд хадгалаад хаягаас арилгана
-(function(){const m=location.hash.match(/k=([A-Za-z0-9_-]{16,})/);
-  try{if(m){localStorage.setItem("cs_inst",m[1]);history.replaceState(null,"",location.pathname)}TOKEN=localStorage.getItem("cs_inst")||""}catch(e){if(m)TOKEN=m[1]}})();
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const PUSH_OK="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+// Хувийн линк: /install/?k=<түлхүүр> (эсвэл #k=). Утсанд хадгална.
+// Safari дээр ?k=-г хаягт үлдээнэ: «Нүүр дэлгэцэд нэмэх» үед апп нэвтэрсэн хэвээр нээгдэнэ.
+(function(){const q=new URLSearchParams(location.search).get("k"),hm=location.hash.match(/k=([A-Za-z0-9_-]{16,})/),h=hm&&hm[1],k=q||h;
+  try{if(k)localStorage.setItem("cs_inst",k);TOKEN=localStorage.getItem("cs_inst")||""}catch(e){TOKEN=k||""}
+  const rest=h?"":location.hash;
+  if(TOKEN&&!STANDALONE&&(q!==TOKEN||h))history.replaceState(null,"",location.pathname+"?k="+TOKEN+rest);
+  if(STANDALONE&&q)history.replaceState(null,"",location.pathname+rest);
+  document.getElementById("mf").href="/install/manifest.webmanifest"+(TOKEN?"?k="+TOKEN:"");})();
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 async function api(path,opt={}){
@@ -97,7 +110,7 @@ const LOGO=`<svg class="logo" viewBox="0 0 512 512"><rect width="512" height="51
 function renderLogin(){
   $("#app").innerHTML=`<div class="login">${LOGO}<h1>CleanSink суурилуулагч</h1>
   <p>Энэ апп-д нэвтрэхийн тулд CleanSink-ээс ирсэн <b>хувийн линк</b>-ээ утсан дээрээ нээнэ үү.</p>
-  <p class="hint">Линк алга бол 7232 1888 дугаарт залгаарай.</p></div>`;
+  <p class="hint">Линк алга бол 7232 1888 дугаарт залгаарай.</p>${STANDALONE&&IOS?'<p class="hint">Нүүр дэлгэцийн апп нэвтрээгүй байвал: апп-ыг устгаад, хувийн линкээ Safari-гаар нээж дахин «Add to Home Screen» хийнэ үү.</p>':""}</div>`;
 }
 
 function shell(title,sub,body,back){
@@ -116,7 +129,32 @@ async function list(){
   let h=Object.keys(groups).map(k=>`<h2>${esc(k)}</h2><div class="card">${groups[k].map(j=>row(j)).join("")}</div>`).join("");
   if(!open.length)h=`<div class="card"><div class="empty">Одоогоор оноогдсон ажил алга.<br>Шинэ ажил ирэхэд энд гарна.</div></div>`;
   if(done.length)h+=`<h2>Сүүлийн 30 хоногт дууссан</h2><div class="card">${done.map(j=>row(j,true)).join("")}</div>`;
-  shell("Миний ажлууд",ME?ME.name:"",h);
+  shell("Миний ажлууд",ME?ME.name:"",await banner()+h);
+  wireBanner();
+}
+
+// --- Утсанд суулгах, мэдэгдэл ---
+const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function currentSub(){try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(e){return null}}
+async function banner(){
+  if(IOS&&!STANDALONE)return`<div class="tip"><b>📲 Апп болгож суулгах (iPhone)</b>
+    <ol><li>Энэ хуудсыг <b>Safari</b>-гаар нээнэ</li><li>Доод талын <b>Хуваалцах</b> <span class="sh">⬆︎</span> товч</li><li><b>Add to Home Screen</b> (Нүүр дэлгэцэд нэмэх) → <b>Add</b></li><li>Нүүр дэлгэц дээрх <b>CS Угсрагч</b> дүрсээр нээж, мэдэгдлээ асаана</li></ol>
+    <p class="hint" style="margin:6px 0 0">Шинэ ажлын мэдэгдэл зөвхөн нүүр дэлгэцэд нэмсэн апп дээр ирнэ.</p></div>`;
+  if(!ME.vapid||!PUSH_OK)return!PUSH_OK&&IOS?`<div class="tip">Мэдэгдэл авахын тулд iPhone-оо iOS 16.4 буюу түүнээс шинэ хувилбар болгоно уу.</div>`:"";
+  if(Notification.permission==="denied")return`<div class="tip">🔕 Мэдэгдэл хаалттай байна. Утасны <b>Тохиргоо → Мэдэгдэл → CS Угсрагч</b>-аас асаана уу.</div>`;
+  const sub=Notification.permission==="granted"&&await currentSub();
+  if(sub){api("push",{method:"POST",body:JSON.stringify(sub)}).catch(()=>{});
+    return`<div class="tip ok">🔔 Шинэ ажлын мэдэгдэл асаалттай. <button class="lnk" id="pt">Турших</button></div>`}
+  return`<div class="tip"><b>🔔 Шинэ ажил ирэхэд мэдэгдэл авах</b><button class="btn gold" style="margin-top:10px" id="pon">Мэдэгдэл асаах</button></div>`;
+}
+function wireBanner(){
+  const on=$("#pon"),t=$("#pt");
+  if(on)on.onclick=async()=>{on.disabled=true;
+    try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Мэдэгдэл зөвшөөрөгдсөнгүй");return list()}
+      const r=await navigator.serviceWorker.ready;const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(ME.vapid)});
+      await api("push",{method:"POST",body:JSON.stringify(sub)});toast("Мэдэгдэл асаалаа");list()}
+    catch(e){on.disabled=false;if(e.message!=="auth")toast("Асаах боломжгүй: "+e.message)}};
+  if(t)t.onclick=async()=>{try{const r=await api("push/test",{method:"POST",body:"{}"});toast(r.sent?"Илгээлээ — мэдэгдэл ирэх ёстой":"Илгээж чадсангүй")}catch(e){if(e.message!=="auth")toast(e.message)}};
 }
 
 let J=null;
@@ -192,6 +230,8 @@ async function route(){
   }catch(e){if(e.message!=="auth")shell("Алдаа","",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`)}
 }
 addEventListener("hashchange",route);route();
+// Апп-руу буцаж ороход жагсаалтыг шинэчилнэ
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&TOKEN&&!location.hash.startsWith("#/j/")&&!document.querySelector(".sheet"))route()});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/install/sw.js").catch(()=>{});
 </script>
 </body>

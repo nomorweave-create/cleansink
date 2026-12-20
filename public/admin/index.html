@@ -250,23 +250,40 @@ async function plans(id,per){
 const evNote=e=>{try{const d=JSON.parse(e.detail||"{}");return d.note?": "+esc(d.note):(d.installer&&e.kind==="status_changed"?" · "+esc(d.installer):"")}catch(x){return""}};
 async function installers(){
   loading("Угсрагчид");
-  const {installers:l}=await api("installers");window._ins=l;
+  const {installers:l,push_ready}=await api("installers");window._ins=l;
   shell("Угсрагчид",`<div class="card">${l.map(i=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(i.name)}${i.active?"":' <span class="pill st-cancelled">Идэвхгүй</span>'}</div>
-    <div class="s">${esc(i.phone||"")} · ${i.open_jobs} товлосон · ${i.done_jobs} дууссан</div></div>
+    <div class="s">${i.devices?"🔔 ":""}${esc(i.phone||"")} · ${i.open_jobs} товлосон · ${i.done_jobs} дууссан</div></div>
     <div style="display:flex;gap:6px">${i.active?`<button class="btn sec" style="padding:8px 10px" onclick="newLink(${i.id})">Линк</button>`:""}
     <button class="btn sec" style="padding:8px 10px" onclick="setActive(${i.id},${i.active?0:1})">${i.active?"Хаах":"Нээх"}</button></div></div>`).join("")||'<div class="empty">Угсрагч бүртгээгүй байна</div>'}</div>
+   ${push_ready?`<p class="note">🔔 Мэдэгдэл тохируулагдсан. 🔔 тэмдэгтэй угсрагч утсандаа мэдэгдэл асаасан байна.</p>`:`<h2>Утасны мэдэгдэл (нэг удаа тохируулна)</h2><div class="card" style="padding:12px 14px">
+     <p style="margin:0 0 10px">Угсрагчид шинэ ажил оноогдоход утсанд нь мэдэгдэл очихын тулд 2 түлхүүрийг Cloudflare-д нэг удаа хуулна.</p>
+     <button class="btn" id="vg">Мэдэгдлийн түлхүүр үүсгэх</button><div id="vo"></div></div>`}
    <h2>Шинэ угсрагч</h2><div class="card" style="padding:4px 14px 14px"><form id="nf"><label for="nn">Нэр / компани</label><input id="nn" required maxlength="80" placeholder="Жишээ: Бат (Сантехник ХХК)">
    <label for="np">Утас</label><input id="np" inputmode="numeric" maxlength="12" placeholder="8 оронтой">
    <button class="btn full" style="width:100%;margin-top:12px">Нэмэх</button></form></div>
-   <p class="note">Угсрагч бүр <b>хувийн линк</b>-тэй. Линкийг түүнд Messenger/SMS-ээр илгээхэд утсан дээрээ нээгээд «Add to Home screen» хийнэ. Захиалгад «Суурилуулах цаг» дарж угсрагчаа сонгоход тэр ажил түүний апп-д гарна. Дууссаны дараа зураг, шалгах хуудастайгаар Telegram-д мэдэгдэл ирнэ. Линк алдагдвал «Линк» дарж шинэчилнэ — хуучин нь ажиллахаа болино.</p>`,"inst");
+   <p class="note">Угсрагч бүр <b>хувийн линк</b>-тэй. Линкийг түүнд Messenger/SMS-ээр илгээхэд утсан дээрээ нээгээд нүүр дэлгэцэд нэмж, мэдэгдлээ асаана. Захиалгад угсрагч сонгоход утсанд нь «Шинэ ажил» мэдэгдэл очно. Захиалгад «Суурилуулах цаг» дарж угсрагчаа сонгоход тэр ажил түүний апп-д гарна. Дууссаны дараа зураг, шалгах хуудастайгаар Telegram-д мэдэгдэл ирнэ. Линк алдагдвал «Линк» дарж шинэчилнэ — хуучин нь ажиллахаа болино.</p>`,"inst");
+  if($("#vg"))$("#vg").onclick=genVapid;
   $("#nf").onsubmit=async e=>{e.preventDefault();try{const r=await api("installers",{method:"POST",body:JSON.stringify({name:$("#nn").value,phone:$("#np").value})});showLink($("#nn").value,r.link);installers()}catch(x){if(x.message!=="auth")toast(x.message)}};
+}
+// VAPID түлхүүрийг зөвхөн энэ хөтөч дотор үүсгэнэ — хаашаа ч илгээгдэхгүй
+async function genVapid(){
+  const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]);
+  const raw=new Uint8Array(await crypto.subtle.exportKey("raw",k.publicKey));
+  const pub=btoa(String.fromCharCode(...raw)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const priv=(await crypto.subtle.exportKey("jwk",k.privateKey)).d;
+  const f=(n,v,t)=>`<label>${n} <small>(${t})</small></label><div style="display:flex;gap:6px"><input readonly value="${esc(v)}" style="font-family:monospace;font-size:12.5px"><button class="btn sec" style="width:auto;padding:8px 12px" onclick="navigator.clipboard.writeText('${esc(v)}').then(()=>toast('Хууллаа'))">Хуулах</button></div>`;
+  $("#vo").innerHTML=`${f("VAPID_PUBLIC_KEY",pub,"Text")}${f("VAPID_PRIVATE_KEY",priv,"Secret")}
+   <ol class="note" style="padding-left:18px"><li>Cloudflare → Workers &amp; Pages → <b>cleansink</b> → Settings → <b>Variables and Secrets</b> → Add</li>
+   <li><b>VAPID_PUBLIC_KEY</b>-г Text, <b>VAPID_PRIVATE_KEY</b>-г <b>Secret</b> төрлөөр нэмнэ</li><li>Deploy дарна. Энэ хуудсыг шинэчлэхэд «Мэдэгдэл тохируулагдсан» гэж гарна.</li></ol>
+   <p class="note">Нууц түлхүүрийг өөр хаана ч бүү хадгал, бүү илгээ. Хуудсыг хаахад алга болно.</p>`;
+  $("#vg").textContent="Дахин үүсгэх";
 }
 async function newLink(id){const name=(window._ins.find(i=>i.id===id)||{}).name||"";if(!confirm(name+": шинэ линк үүсгэх үү? Хуучин линк ажиллахаа болино."))return;
   try{const r=await api(`installers/${id}/link`,{method:"POST",body:"{}"});showLink(name,r.link)}catch(x){if(x.message!=="auth")toast(x.message)}}
 async function setActive(id,a){try{await api(`installers/${id}/active`,{method:"POST",body:JSON.stringify({active:!!a})});installers()}catch(x){if(x.message!=="auth")toast(x.message)}}
 function showLink(name,link){
   const d=document.createElement("div");d.className="sheet";
-  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\nУтсан дээрээ нээгээд «Add to Home screen» хийгээрэй. Энэ линкийг бусдад бүү дамжуулаарай.`;
+  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\niPhone бол Safari-гаар нээгээд Хуваалцах ⬆︎ → «Add to Home Screen» хийж, нүүр дэлгэцийн «CS Угсрагч»-аар орж «Мэдэгдэл асаах» дарна уу. Энэ линкийг бусдад бүү дамжуулаарай.`;
   d.innerHTML=`<div class="in"><h3>${esc(name)} — хувийн линк</h3><p class="note">Энэ линк зөвхөн одоо харагдана. Хуулж аваад угсрагчид илгээнэ үү.</p>
   <textarea id="lk" rows="4" readonly>${esc(msg)}</textarea>
   <div class="acts"><button class="btn sec" id="lc">Хаах</button><button class="btn" id="ly">${navigator.share?"Илгээх":"Хуулах"}</button></div></div>`;

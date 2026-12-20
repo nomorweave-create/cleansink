@@ -16,7 +16,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER REFERENCES orders(id), kind TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS installers ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, token_hash TEXT UNIQUE, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS photos ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), installer_id INTEGER, data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
-  `CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_id)`
+  `CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_id)`,
+  `CREATE TABLE IF NOT EXISTS push_subs ( id INTEGER PRIMARY KEY AUTOINCREMENT, installer_id INTEGER NOT NULL, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -34,6 +35,20 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
+    // Суурилуулагчийн апп-ын manifest: iPhone-д «Нүүр дэлгэцэд нэмэх» үед нэвтрэлтийн линк хадгалагдана
+    if (p === "/install/manifest.webmanifest") {
+      const k = (url.searchParams.get("k") || "").match(/^[A-Za-z0-9_-]{16,64}$/);
+      return new Response(JSON.stringify({
+        name: "CleanSink суурилуулагч", short_name: "CS Угсрагч",
+        start_url: "/install/" + (k ? "?k=" + k[0] : ""), scope: "/install/", display: "standalone",
+        background_color: "#f4f3ef", theme_color: "#0f2440",
+        icons: [
+          { src: "/install/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/install/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/install/icon.svg", sizes: "any", type: "image/svg+xml" },
+        ],
+      }), { headers: { "content-type": "application/manifest+json", "cache-control": "no-store" } });
+    }
     if (!p.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!env.DB) return json({ ok: false, error: "Өгөгдлийн сан холбогдоогүй байна" }, 503);
     try {

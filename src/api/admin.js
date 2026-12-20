@@ -10,6 +10,7 @@
 //   GET  /api/admin/photos/:id                    — суурилуулалтын зураг
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
+import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
 
@@ -53,15 +54,16 @@ export async function onRequest({ request, env, params }) {
 
   // Суурилуулагчид
   if (path[0] === "installers") {
-    const link = (tok) => `${url.origin}/install/#k=${tok}`;
+    const link = (tok) => `${url.origin}/install/?k=${tok}`;
     if (request.method === "GET" && path.length === 1) {
       const { results } = await db.prepare(
         `SELECT i.id, i.name, i.phone, i.active,
                 (SELECT COUNT(*) FROM orders o WHERE o.installer_id = i.id AND o.status = 'scheduled') AS open_jobs,
-                (SELECT COUNT(*) FROM orders o WHERE o.installer_id = i.id AND o.status = 'installed') AS done_jobs
+                (SELECT COUNT(*) FROM orders o WHERE o.installer_id = i.id AND o.status = 'installed') AS done_jobs,
+                (SELECT COUNT(*) FROM push_subs p WHERE p.installer_id = i.id) AS devices
          FROM installers i ORDER BY i.active DESC, i.name`
       ).all();
-      return json({ ok: true, installers: results });
+      return json({ ok: true, installers: results, push_ready: pushReady(env) });
     }
     if (request.method === "POST" && path.length === 1) {
       const b = await request.json().catch(() => ({}));
@@ -123,7 +125,10 @@ export async function onRequest({ request, env, params }) {
   }
 
   if (request.method === "POST" && path[0] === "orders" && path.length === 3) {
-    const o = await db.prepare("SELECT id, total, pay_method FROM orders WHERE order_no = ?").bind(clean(path[1], 20)).first();
+    const o = await db.prepare(
+      `SELECT o.id, o.order_no, o.total, o.pay_method, o.status, o.installer_id, o.install_at, c.name, c.district, c.address
+       FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.order_no = ?`
+    ).bind(clean(path[1], 20)).first();
     if (!o) return json({ ok: false, error: "not found" }, 404);
     if (path[2] === "paid") {
       const r = await markPaid(env, { orderId: o.id, provider: o.pay_method, providerRef: null, amount: o.total, raw: "manual" });
@@ -143,6 +148,24 @@ export async function onRequest({ request, env, params }) {
                         install_at=COALESCE(?, install_at), updated_at=datetime('now') WHERE id=?`)
         .bind(b.status, instName, instId, b.install_at ? clean(b.install_at, 30) : null, o.id).run();
       await logEvent(env, o.id, "status_changed", { status: b.status, installer: instName, install_at: b.install_at || null });
+      // Угсрагчийн апп руу мэдэгдэл
+      const where = `${o.name} · ${o.district ? o.district + ", " : ""}${o.address || ""}`;
+      const jobUrl = `/install/#/j/${encodeURIComponent(o.order_no)}`;
+      const newInst = instId || o.installer_id;
+      const at = b.install_at ? clean(b.install_at, 30) : o.install_at;
+      try {
+        if (b.status === "scheduled" && newInst) {
+          if (o.installer_id && instId && o.installer_id !== instId) {
+            await pushToInstaller(env, o.installer_id, { title: "Ажил шилжлээ", body: `${o.order_no} өөр угсрагчид шилжлээ`, url: "/install/" });
+          }
+          const fresh = o.status !== "scheduled" || o.installer_id !== newInst;
+          if (fresh || at !== o.install_at) {
+            await pushToInstaller(env, newInst, { title: fresh ? "🔧 Шинэ ажил" : "🕑 Цаг өөрчлөгдлөө", body: `${at ? at.slice(5).replace("-", ".") : ""}\n${where}`, url: jobUrl });
+          }
+        } else if (b.status === "cancelled" && o.installer_id && o.status === "scheduled") {
+          await pushToInstaller(env, o.installer_id, { title: "Ажил цуцлагдлаа", body: `${o.order_no} · ${where}`, url: "/install/" });
+        }
+      } catch (e) { console.log("push", String(e)); }
       return json({ ok: true });
     }
   }

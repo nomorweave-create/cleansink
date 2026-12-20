@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/install/manifest.webmanifest"]
 
 # Захиалга, харилцагч, төлбөрийн өгөгдлийн сан (Cloudflare → D1 → cleansink-db)
 [[d1_databases]]
@@ -28,3 +28,4 @@ TELEGRAM_CHAT_ID = "7977619655"
 
 # Нууц утгууд (энд БИЧИХГҮЙ — Cloudflare → cleansink → Settings → Variables and Secrets дээр эзэн өөрөө оруулна):
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ADMIN_TOKEN, ARDPAY_*, QPAY_*
+#   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY — суурилуулагчийн апп-ын мэдэгдэл (эзний апп → Угсрагч → түлхүүр үүсгэх)

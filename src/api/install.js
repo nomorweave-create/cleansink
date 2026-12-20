@@ -6,9 +6,11 @@
 //   POST /api/install/jobs/:no/onway      — «Замдаа гарлаа» (эзэнд мэдэгдэнэ)
 //   POST /api/install/jobs/:no/photo      {data: dataURL} — зураг нэмэх (≤ 6)
 //   GET  /api/install/jobs/:no/photo/:id  — зураг харах
+//   POST /api/install/push                {endpoint, keys} — утасны мэдэгдэл бүртгэх; /push/test — турших
 //   POST /api/install/jobs/:no/done       {checks:[], note} — суурилуулалт дууссан
 //   POST /api/install/jobs/:no/problem    {note} — асуудал гарсан
 import { json, clean, esc, sha256, logEvent, notifyOwner, notifyOwnerPhoto, parseDataUrl } from "../lib.js";
+import { pushReady, okEndpoint, pushToInstaller } from "../push.js";
 
 export const CHECKS = [
   "Угаалтуурын доорх орон зай, цахилгааны залгуурыг шалгасан",
@@ -45,7 +47,25 @@ export async function onRequest({ request, env, params }) {
   const db = env.DB;
   const M = request.method;
 
-  if (M === "GET" && path[0] === "me") return json({ ok: true, name: me.name, checks: CHECKS });
+  if (M === "GET" && path[0] === "me") {
+    return json({ ok: true, name: me.name, checks: CHECKS, vapid: pushReady(env) ? env.VAPID_PUBLIC_KEY : null });
+  }
+
+  // Утасны мэдэгдэл бүртгэх / турших
+  if (M === "POST" && path[0] === "push") {
+    const b = await request.json().catch(() => ({}));
+    if (path[1] === "test") {
+      const r = await pushToInstaller(env, me.id, { title: "CleanSink", body: "🔔 Мэдэгдэл ажиллаж байна", url: "/install/" });
+      return json({ ok: true, ...r });
+    }
+    const ep = clean(b.endpoint, 1000), p256dh = clean(b.keys && b.keys.p256dh, 200), auth = clean(b.keys && b.keys.auth, 100);
+    if (!okEndpoint(env, ep) || !p256dh || !auth) return json({ ok: false, error: "Мэдэгдлийн бүртгэл буруу" }, 400);
+    await db.prepare(
+      `INSERT INTO push_subs (installer_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET installer_id=excluded.installer_id, p256dh=excluded.p256dh, auth=excluded.auth`
+    ).bind(me.id, ep, p256dh, auth).run();
+    return json({ ok: true });
+  }
 
   if (M === "GET" && path[0] === "jobs" && path.length === 1) {
     const { results } = await db.prepare(

@@ -58,3 +58,15 @@ ALTER TABLE supplier_manual_sales ADD COLUMN buyer_phone TEXT;
 ALTER TABLE supplier_manual_sales ADD COLUMN buyer_address TEXT;
 ALTER TABLE supplier_manual_sales ADD COLUMN buyer_company TEXT;
 ALTER TABLE supplier_manual_sales ADD COLUMN buyer_reg TEXT;
+
+-- 2026.12.20: хүлээгдэж буй (өгөөгүй), авлага, нийлүүлэгчид төлөх эсэх; төлбөрийн хэлбэр; асуулт/хариу
+ALTER TABLE supplier_manual_sales ADD COLUMN delivered INTEGER NOT NULL DEFAULT 1;   -- 0 = төхөөрөмж хараахан өгөөгүй
+ALTER TABLE supplier_manual_sales ADD COLUMN deliver_at TEXT;
+ALTER TABLE supplier_manual_sales ADD COLUMN received INTEGER;                        -- орсон / ашигласан дүн
+ALTER TABLE supplier_manual_sales ADD COLUMN due_at TEXT;                             -- үлдэгдэл орж ирэх огноо
+ALTER TABLE supplier_manual_sales ADD COLUMN owe_supplier INTEGER NOT NULL DEFAULT 1; -- 0 = нийлүүлэгч төлбөргүй гэж зөвшөөрсөн
+ALTER TABLE supplier_payments ADD COLUMN method TEXT;                                 -- transfer | cash | barter
+CREATE TABLE IF NOT EXISTS supplier_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL, sender TEXT NOT NULL, -- owner | supplier
+  body TEXT NOT NULL, ref TEXT, read_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

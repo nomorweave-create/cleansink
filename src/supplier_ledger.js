@@ -5,8 +5,12 @@ const SOLD = "('paid','scheduled','installed')";
 // Гараар бүртгэх борлуулалтын төрөл (эзний апп-д бүртгэгдээгүй)
 // Гараар борлуулалтын төлбөрийн нөхцөл (зөвхөн эзэнд)
 export const TERMS = { cash: "Бэлэн", transfer: "Шилжүүлэг", barter: "Бартер", app_installment: "Апп-аар хувааж төлсөн",
-  company_installment: "Компанийн хувааж төлөх", special: "Тусгай онцгой нөхцөл" };
-export const KINDS = { before_app: "Апп-аас өмнө зарсан", trial: "Туршилтын борлуулалт", barter: "Бартер", other: "Бусад" };
+  company_installment: "Компанийн хувааж төлөх", free: "Үнэгүй", special: "Тусгай онцгой нөхцөл" };
+export const KINDS = { before_app: "Апп-аас өмнө зарсан", trial: "Туршилтын борлуулалт", barter: "Бартер",
+  dealer: "Борлуулагчид өгсөн (дилер)", warranty: "Баталгаат солилт", other: "Бусад" };
+// Нийлүүлэгчид төлсөн төлбөрийн хэлбэр
+export const PAY_METHODS = { transfer: "Шилжүүлэг", cash: "Бэлэн", barter: "Бартер (бараа, үйлчилгээ)" };
+// Гараар борлуулалт: delivered=0 → төхөөрөмж хараахан өгөөгүй (нөөцөлсөн); owe_supplier=0 → нийлүүлэгчид төлөхгүй (тохиролцсон)
 
 export function normColor(c) {
   const s = String(c || "").toLowerCase();
@@ -34,11 +38,13 @@ export async function ledger(db, supplierId) {
      WHERE o.status IN ${SOLD} AND date(o.created_at) >= ? ORDER BY o.created_at, o.id`
   ).bind(start).all();
 
-  // off = багцад шууд оруулсан (хуучин) + гараар бүртгэсэн борлуулалт
+  // off = багцад шууд оруулсан (хуучин) + гараар бүртгэсэн, өгсөн борлуулалт; reserved = өгөөгүй (хүлээгдэж буй)
+  const isDel = (m) => m.delivered == null || m.delivered === 1;
   const bs = batches.map((b) => ({ ...b, cols: batchColors(b).map((x) => {
-    const man = manual.filter((m) => m.batch_id === b.id && (m.color === x.color || x.color === "Тодорхойгүй")).reduce((a, m) => a + m.qty, 0);
-    const off = x.off + man;
-    return { ...x, off, app: 0, room: Math.max(0, x.qty - off) };
+    const mine = manual.filter((m) => m.batch_id === b.id && (m.color === x.color || x.color === "Тодорхойгүй"));
+    const off = x.off + mine.filter(isDel).reduce((a, m) => a + m.qty, 0);
+    const reserved = mine.filter((m) => !isDel(m)).reduce((a, m) => a + m.qty, 0);
+    return { ...x, off, reserved, app: 0, room: Math.max(0, x.qty - off - reserved) };
   }) }));
   const alloc = [];
   let unassigned = 0;
@@ -56,15 +62,19 @@ export async function ledger(db, supplierId) {
   for (const o of orders) unassigned += take(o, normColor(o.color), o.qty || 1);
 
   let out = bs.map((b) => {
-    const cols = b.cols.map(({ room, ...x }) => ({ ...x, sold: x.off + x.app, stock: x.qty - x.off - x.app }));
+    const cols = b.cols.map(({ room, ...x }) => ({ ...x, sold: x.off + x.app, stock: x.qty - x.off - x.app, free: x.qty - x.off - x.app - x.reserved }));
     const sold = cols.reduce((a, x) => a + x.sold, 0);
+    const reserved = cols.reduce((a, x) => a + x.reserved, 0);
+    const notOwed = manual.filter((m) => m.batch_id === b.id && isDel(m) && m.owe_supplier === 0).reduce((a, m) => a + m.qty, 0);
     const paid = pays.filter((p) => p.batch_id === b.id).reduce((a, p) => a + p.amount, 0);
-    const value = b.qty * b.unit_cost;
+    const value = (b.qty - notOwed) * b.unit_cost; // нийлүүлэгч төлбөргүй гэж зөвшөөрсөн (баталгаат солилт г.м.) нь хасагдана
     const { cols: _c, ...rest } = b;
     return { ...rest, cols, sold, app_sold: cols.reduce((a, x) => a + x.app, 0), stock: b.qty - sold, value, paid,
-             debt: value - paid, due_now: Math.max(0, sold * b.unit_cost - paid), closed: value > 0 && paid >= value };
+             reserved, not_owed: notOwed,
+             debt: value - paid, due_now: Math.max(0, (sold - notOwed) * b.unit_cost - paid), closed: value > 0 && paid >= value };
   });
-  const manualOut = manual.map((m) => ({ ...m, kind_label: KINDS[m.kind] || m.kind, terms_label: TERMS[m.pay_terms] || "" }));
+  const manualOut = manual.map((m) => ({ ...m, delivered: isDel(m) ? 1 : 0, kind_label: KINDS[m.kind] || m.kind, terms_label: TERMS[m.pay_terms] || "",
+    receivable: m.amount != null ? Math.max(0, m.amount - (m.received || 0)) : 0 }));
   let payments = pays, sales = alloc, man = manualOut;
   if (supplierId != null) {
     out = out.filter((b) => b.supplier_id === supplierId);
@@ -77,9 +87,9 @@ export async function ledger(db, supplierId) {
   const byColor = {};
   for (const b of out) for (const x of b.cols) {
     const t = (byColor[x.color] = byColor[x.color] || { color: x.color, qty: 0, sold: 0, stock: 0 });
-    t.qty += x.qty; t.sold += x.sold; t.stock += x.stock;
+    t.qty += x.qty; t.sold += x.sold; t.stock += x.stock; t.reserved = (t.reserved || 0) + x.reserved; t.free = (t.free || 0) + x.free;
   }
   return { batches: out, payments, sales, manual: man, unassigned: supplierId != null ? 0 : unassigned,
     colors: Object.values(byColor),
-    totals: { qty: sum("qty"), sold: sum("sold"), stock: sum("stock"), value: sum("value"), paid: sum("paid"), debt: sum("debt"), due_now: sum("due_now") } };
+    totals: { qty: sum("qty"), sold: sum("sold"), stock: sum("stock"), reserved: sum("reserved"), value: sum("value"), paid: sum("paid"), debt: sum("debt"), due_now: sum("due_now") } };
 }

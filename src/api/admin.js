@@ -27,7 +27,7 @@ import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
 import BOT from "../bot_data.js";
-import { ledger, COLORS, KINDS, TERMS } from "../supplier_ledger.js";
+import { ledger, COLORS, KINDS, TERMS, PAY_METHODS } from "../supplier_ledger.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -293,7 +293,8 @@ async function supplier(request, db, path, url, env) {
     const { results: accs } = await db.prepare("SELECT DISTINCT to_account AS a FROM supplier_payments WHERE to_account IS NOT NULL AND to_account != ''").all();
     const { results: fr } = await db.prepare("SELECT DISTINCT from_account AS a FROM supplier_payments WHERE from_account IS NOT NULL AND from_account != ''").all();
     const uniq = (xs) => [...new Set(xs.filter(Boolean))];
-    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS, kinds: KINDS, terms: TERMS,
+    const { results: msgs } = await db.prepare("SELECT * FROM supplier_messages ORDER BY id DESC LIMIT 200").all();
+    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS, kinds: KINDS, terms: TERMS, pay_methods: PAY_METHODS, messages: msgs.reverse(),
       to_accounts: uniq([...String(env.SUPPLIER_ACCOUNTS || "").split(","), ...accs.map((x) => x.a)].map((x) => x.trim())),
       from_accounts: uniq([String(env.OWNER_ACCOUNT || "").trim(), ...fr.map((x) => x.a)]) });
   }
@@ -343,29 +344,54 @@ async function supplier(request, db, path, url, env) {
     const pc = {};
     for (const c of COLORS) { const n = int(b.colors?.[c] || 0); if (n > 0 && n <= 10000) pc[c] = n; }
     const acc = (v) => clean(v, 40).toUpperCase().replace(/\s+/g, "");
-    await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note, colors, from_account, to_account) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(batch.id, amt, at, clean(b.note, 300), Object.keys(pc).length ? JSON.stringify(pc) : null, acc(b.from_account) || null, acc(b.to_account) || null).run();
+    const method = PAY_METHODS[b.method] ? b.method : "transfer";
+    await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note, colors, from_account, to_account, method) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(batch.id, amt, at, clean(b.note, 300), Object.keys(pc).length ? JSON.stringify(pc) : null,
+            method === "barter" ? null : acc(b.from_account) || null, method === "barter" ? null : acc(b.to_account) || null, method).run();
     return json({ ok: true });
   }
   // Гараар бүртгэх борлуулалт: апп-аас өмнө, туршилт, бартер...
-  if (path[1] === "manual" && path.length === 2) {
+  if (path[1] === "manual" && (path.length === 2 || (path.length === 3 && int(path[2]) > 0))) {
+    const editId = path.length === 3 ? int(path[2]) : null;
+    const old = editId ? await db.prepare("SELECT * FROM supplier_manual_sales WHERE id = ?").bind(editId).first() : null;
+    if (editId && !old) return json({ ok: false, error: "Олдсонгүй" }, 404);
     const qty = int(b.qty), at = ymdOk(b.sold_at), color = COLORS.includes(b.color) ? b.color : null;
     const batch = await db.prepare("SELECT id FROM supplier_batches WHERE id = ?").bind(int(b.batch_id)).first();
     if (!batch) return json({ ok: false, error: "Багц сонгоно уу" }, 400);
     if (!color) return json({ ok: false, error: "Өнгө сонгоно уу" }, 400);
     if (!KINDS[b.kind]) return json({ ok: false, error: "Төрөл сонгоно уу" }, 400);
     if (!(qty > 0 && qty <= 1000) || !at) return json({ ok: false, error: "Тоо эсвэл огноо буруу" }, 400);
+    if (b.pay_terms && !TERMS[b.pay_terms]) return json({ ok: false, error: "Төлбөрийн нөхцөл буруу" }, 400);
+    const num = (v) => (v === "" || v == null) ? null : int(v);
+    const amount = num(b.amount), received = num(b.received);
+    if ((amount != null && !(amount >= 0)) || (received != null && !(received >= 0))) return json({ ok: false, error: "Дүн буруу" }, 400);
+    const delivered = b.delivered === false || b.delivered === 0 || b.delivered === "0" ? 0 : 1;
+    const owe = b.owe_supplier === false || b.owe_supplier === 0 || b.owe_supplier === "0" ? 0 : 1;
+    // Багцад сул байгаа эсэх (засах үед өмнөх бүртгэлийн тоог буцааж тооцно)
     const L = await ledger(db);
     const col = L.batches.find((x) => x.id === batch.id)?.cols.find((c) => c.color === color || c.color === "Тодорхойгүй");
-    const free = col ? col.qty - col.off : 0;
+    let free = col ? col.qty - col.off - col.reserved : 0;
+    if (old && old.batch_id === batch.id && old.color === color) free += old.qty;
     if (qty > free) return json({ ok: false, error: `Энэ багцад ${color} өнгийн гараар бүртгэх боломжтой ${Math.max(0, free)} ш л байна` }, 400);
-    if (b.pay_terms && !TERMS[b.pay_terms]) return json({ ok: false, error: "Төлбөрийн нөхцөл буруу" }, 400);
-    const amount = b.amount ? int(b.amount) : null;
-    if (amount != null && !(amount >= 0)) return json({ ok: false, error: "Дүн буруу" }, 400);
-    await db.prepare(`INSERT INTO supplier_manual_sales (batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_name, buyer_phone, buyer_address, buyer_company, buyer_reg)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(batch.id, color, qty, b.kind, at, clean(b.note, 300), b.pay_terms || null, amount, clean(b.buyer_name, 80) || null, clean(b.buyer_phone, 20) || null,
-            clean(b.buyer_address, 200) || null, clean(b.buyer_company, 120) || null, clean(b.buyer_reg, 20) || null).run();
+    const vals = [batch.id, color, qty, b.kind, at, clean(b.note, 300), b.pay_terms || null, amount, clean(b.buyer_name, 80) || null, clean(b.buyer_phone, 20) || null,
+      clean(b.buyer_address, 200) || null, clean(b.buyer_company, 120) || null, clean(b.buyer_reg, 20) || null,
+      delivered, ymdOk(b.deliver_at), received, ymdOk(b.due_at), owe];
+    const cols = "batch_id, color, qty, kind, sold_at, note, pay_terms, amount, buyer_name, buyer_phone, buyer_address, buyer_company, buyer_reg, delivered, deliver_at, received, due_at, owe_supplier";
+    if (editId) {
+      await db.prepare(`UPDATE supplier_manual_sales SET ${cols.split(", ").map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...vals, editId).run();
+    } else {
+      await db.prepare(`INSERT INTO supplier_manual_sales (${cols}) VALUES (${vals.map(() => "?").join(", ")})`).bind(...vals).run();
+    }
+    return json({ ok: true });
+  }
+  // Нийлүүлэгчтэй асуулт, хариу (нийлүүлэгчийн апп-д харагдана)
+  if (path[1] === "messages" && path.length === 2) {
+    const sup = await db.prepare("SELECT id FROM suppliers WHERE id = ?").bind(int(b.supplier_id)).first();
+    if (!sup) return json({ ok: false, error: "Нийлүүлэгч сонгоно уу (эхлээд «Нийлүүлэгчийн апп»-д нэмнэ)" }, 400);
+    const body = String(b.body || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
+    if (!body) return json({ ok: false, error: "Асуултаа бичнэ үү" }, 400);
+    await db.prepare("INSERT INTO supplier_messages (supplier_id, sender, body, ref) VALUES (?, 'owner', ?, ?)").bind(sup.id, body, clean(b.ref, 200) || null).run();
+    await db.prepare("UPDATE supplier_messages SET read_at = datetime('now') WHERE supplier_id = ? AND sender = 'supplier' AND read_at IS NULL").bind(sup.id).run();
     return json({ ok: true });
   }
   if (path[1] === "manual" && path[3] === "delete") {

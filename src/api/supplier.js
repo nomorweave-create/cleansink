@@ -25,8 +25,19 @@ export async function onRequest({ request, env, params }) {
     // Худалдан авагчийн нэрийг нийлүүлэгчид харуулахгүй
     L.sales = L.sales.map(({ name, ...s }) => s);
     // Гараар борлуулалтаас зөвхөн тоо, өнгө, төрөл (худалдан авагч, төлбөрийн нөхцөл, дүн, тэмдэглэл харагдахгүй)
-    L.manual = L.manual.map((m) => ({ id: m.id, batch_id: m.batch_id, color: m.color, qty: m.qty, kind: m.kind, kind_label: m.kind_label, sold_at: m.sold_at }));
-    return json({ ok: true, name: me.name, ...L });
+    L.manual = L.manual.map((m) => ({ id: m.id, batch_id: m.batch_id, color: m.color, qty: m.qty, kind: m.kind, kind_label: m.kind_label, sold_at: m.sold_at,
+      delivered: m.delivered, deliver_at: m.deliver_at }));
+    const { results: msgs } = await db.prepare("SELECT id, sender, body, ref, created_at FROM supplier_messages WHERE supplier_id = ? ORDER BY id").bind(me.id).all();
+    return json({ ok: true, name: me.name, ...L, messages: msgs });
+  }
+  // Асуултад хариулах / CleanSink-д бичих
+  if (request.method === "POST" && path[0] === "messages") {
+    const b = await request.json().catch(() => ({}));
+    const body = String(b.body || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
+    if (!body) return json({ ok: false, error: "Хоосон байна" }, 400);
+    await db.prepare("INSERT INTO supplier_messages (supplier_id, sender, body) VALUES (?, 'supplier', ?)").bind(me.id, body).run();
+    try { await notifyOwner(env, `💬 Нийлүүлэгч ${esc(me.name)}:\n${esc(body)}\n\nЭзний апп → Нийлүүлэгчийн тооцоо`); } catch (_) {}
+    return json({ ok: true });
   }
   if (request.method === "POST" && path[0] === "payments" && path[2] === "confirm") {
     const p = await db.prepare(

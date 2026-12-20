@@ -23,6 +23,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS supplier_payments ( id INTEGER PRIMARY KEY AUTOINCREMENT, batch_id INTEGER NOT NULL, amount INTEGER NOT NULL, paid_at TEXT NOT NULL, note TEXT, confirmed_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS suppliers ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, token_hash TEXT UNIQUE, code_hash TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS supplier_manual_sales ( id INTEGER PRIMARY KEY AUTOINCREMENT, batch_id INTEGER NOT NULL, color TEXT NOT NULL, qty INTEGER NOT NULL, kind TEXT NOT NULL, sold_at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS supplier_messages ( id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL, sender TEXT NOT NULL, body TEXT NOT NULL, ref TEXT, read_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS bot_feedback ( item_id TEXT PRIMARY KEY, verdict TEXT NOT NULL, note TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now')) )`
 ];
 let schemaReady = false;
@@ -47,7 +48,9 @@ async function ensureSchema(env) {
   await addCols("supplier_payments", [["confirmed_at", "TEXT"], ["colors", "TEXT"], ["from_account", "TEXT"], ["to_account", "TEXT"]]);
   await addCols("suppliers", [["account", "TEXT"]]);
   await addCols("supplier_manual_sales", [["pay_terms", "TEXT"], ["amount", "INTEGER"], ["buyer_name", "TEXT"], ["buyer_phone", "TEXT"],
-    ["buyer_address", "TEXT"], ["buyer_company", "TEXT"], ["buyer_reg", "TEXT"]]);
+    ["buyer_address", "TEXT"], ["buyer_company", "TEXT"], ["buyer_reg", "TEXT"],
+    ["delivered", "INTEGER NOT NULL DEFAULT 1"], ["deliver_at", "TEXT"], ["received", "INTEGER"], ["due_at", "TEXT"], ["owe_supplier", "INTEGER NOT NULL DEFAULT 1"]]);
+  await addCols("supplier_payments", [["method", "TEXT"]]);
   schemaReady = true;
 }
 

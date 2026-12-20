@@ -10,6 +10,11 @@
 //   GET  /api/admin/photos/:id                    — суурилуулалтын зураг
 //   GET  /api/admin/bot                           — чат ботын мэдээлэл + эзний тэмдэглэгээ
 //   POST /api/admin/bot/:item {verdict: ok|wrong|clear, note}
+//   GET  /api/admin/supplier                      — нийлүүлэгчийн багц, зарагдсан тоо (захиалгаас), төлбөр, өр
+//   POST /api/admin/supplier/batches {supplier, qty, unit_cost, taken_at, offline_sold, note}
+//   POST /api/admin/supplier/batches/:id {...}    — засах
+//   POST /api/admin/supplier/payments {batch_id, amount, paid_at, note}
+//   POST /api/admin/supplier/payments/:id/delete
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import { pushReady, pushToInstaller } from "../push.js";
@@ -133,6 +138,8 @@ export async function onRequest({ request, env, params }) {
     return json({ ok: false, error: "Олдсонгүй" }, 404);
   }
 
+  if (path[0] === "supplier") return supplier(request, db, path);
+
   // Хэлтсүүдийн жилийн, сарын төлөвлөгөө
   if (request.method === "GET" && path[0] === "plans") {
     if (path.length === 1) return json({ ok: true, plans: PLANS.map((p) => ({ id: p.id, name: p.name, periods: Object.keys(p.files) })) });
@@ -231,5 +238,70 @@ export async function onRequest({ request, env, params }) {
     return json({ ok: true, from, to, ...row, paid_total: paid, vat_included: vat, net_of_vat: paid - vat, counts, months });
   }
 
+  return json({ ok: false, error: "not found" }, 404);
+}
+
+// ---- Нийлүүлэгчийн тооцоо ----
+// Зарагдсан тоо = төлбөр орсон/товлосон/суурилуулсан захиалгын ширхэг (эхний багц авснаас хойш)
+// + багц бүрт гараар оруулсан «апп-аас гадуур зарсан». Захиалгыг багцуудад дарааллаар (эхнийхээс) хуваарилна.
+const SOLD = "('paid','scheduled','installed')";
+const ymdOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null;
+const int = (v) => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return Number.isFinite(n) ? n : NaN; };
+
+async function supplier(request, db, path) {
+  if (request.method === "GET" && path.length === 1) {
+    const { results: batches } = await db.prepare("SELECT * FROM supplier_batches ORDER BY taken_at, id").all();
+    const { results: pays } = await db.prepare("SELECT * FROM supplier_payments ORDER BY paid_at DESC, id DESC").all();
+    const start = batches.length ? batches[0].taken_at : "2999-12-31";
+    const { results: orders } = await db.prepare(
+      `SELECT o.order_no, o.qty, o.status, o.created_at, c.name FROM orders o JOIN customers c ON c.id = o.customer_id
+       WHERE o.status IN ${SOLD} AND date(o.created_at) >= ? ORDER BY o.created_at, o.id`
+    ).bind(start).all();
+    let left = orders.reduce((a, o) => a + (o.qty || 1), 0);
+    const appSold = left;
+    const out = batches.map((b) => {
+      const room = Math.max(0, b.qty - b.offline_sold);
+      const app = Math.min(room, left); left -= app;
+      const sold = b.offline_sold + app;
+      const paid = pays.filter((p) => p.batch_id === b.id).reduce((a, p) => a + p.amount, 0);
+      const value = b.qty * b.unit_cost;
+      return { ...b, app_sold: app, sold, stock: b.qty - sold, value, paid, debt: value - paid,
+               due_now: Math.max(0, sold * b.unit_cost - paid), closed: value > 0 && paid >= value };
+    });
+    const sum = (k) => out.reduce((a, b) => a + b[k], 0);
+    return json({ ok: true, batches: out, payments: pays, orders, app_sold: appSold, unassigned: left,
+      totals: { qty: sum("qty"), sold: sum("sold"), stock: sum("stock"), value: sum("value"), paid: sum("paid"), debt: sum("debt"), due_now: sum("due_now") } });
+  }
+  if (request.method !== "POST") return json({ ok: false, error: "not found" }, 404);
+  const b = await request.json().catch(() => ({}));
+  if (path[1] === "batches" && path.length <= 3) {
+    const qty = int(b.qty), cost = int(b.unit_cost || 0), off = int(b.offline_sold || 0), at = ymdOk(b.taken_at);
+    const sup = clean(b.supplier, 80);
+    if (!sup) return json({ ok: false, error: "Нийлүүлэгчийн нэр оруулна уу" }, 400);
+    if (!(qty > 0 && qty <= 10000)) return json({ ok: false, error: "Ширхэг буруу" }, 400);
+    if (!(cost >= 0) || !(off >= 0 && off <= qty)) return json({ ok: false, error: "Өртөг эсвэл зарсан тоо буруу" }, 400);
+    if (!at) return json({ ok: false, error: "Огноо буруу" }, 400);
+    if (path.length === 3) {
+      await db.prepare("UPDATE supplier_batches SET supplier=?, qty=?, unit_cost=?, taken_at=?, offline_sold=?, note=? WHERE id=?")
+        .bind(sup, qty, cost, at, off, clean(b.note, 300), int(path[2])).run();
+      return json({ ok: true });
+    }
+    const r = await db.prepare("INSERT INTO supplier_batches (supplier, qty, unit_cost, taken_at, offline_sold, note) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(sup, qty, cost, at, off, clean(b.note, 300)).run();
+    return json({ ok: true, id: r.meta.last_row_id });
+  }
+  if (path[1] === "payments" && path.length === 2) {
+    const amt = int(b.amount), at = ymdOk(b.paid_at);
+    const batch = await db.prepare("SELECT id FROM supplier_batches WHERE id = ?").bind(int(b.batch_id)).first();
+    if (!batch) return json({ ok: false, error: "Багц сонгоно уу" }, 400);
+    if (!(amt > 0) || !at) return json({ ok: false, error: "Дүн эсвэл огноо буруу" }, 400);
+    await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note) VALUES (?, ?, ?, ?)")
+      .bind(batch.id, amt, at, clean(b.note, 300)).run();
+    return json({ ok: true });
+  }
+  if (path[1] === "payments" && path[3] === "delete") {
+    await db.prepare("DELETE FROM supplier_payments WHERE id = ?").bind(int(path[2])).run();
+    return json({ ok: true });
+  }
   return json({ ok: false, error: "not found" }, 404);
 }

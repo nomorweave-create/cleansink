@@ -18,6 +18,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS photos ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), installer_id INTEGER, data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_id)`,
   `CREATE TABLE IF NOT EXISTS push_subs ( id INTEGER PRIMARY KEY AUTOINCREMENT, installer_id INTEGER NOT NULL, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS supplier_batches ( id INTEGER PRIMARY KEY AUTOINCREMENT, supplier TEXT NOT NULL, qty INTEGER NOT NULL, unit_cost INTEGER NOT NULL DEFAULT 0, taken_at TEXT NOT NULL, offline_sold INTEGER NOT NULL DEFAULT 0, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS supplier_payments ( id INTEGER PRIMARY KEY AUTOINCREMENT, batch_id INTEGER NOT NULL, amount INTEGER NOT NULL, paid_at TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
   `CREATE TABLE IF NOT EXISTS bot_feedback ( item_id TEXT PRIMARY KEY, verdict TEXT NOT NULL, note TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now')) )`
 ];
 let schemaReady = false;

@@ -74,7 +74,7 @@ table.rep thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5p
 .vb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vb button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
 .vb button.on.g{background:var(--ok);border-color:var(--ok);color:#fff}.vb button.on.r{background:var(--bad);border-color:var(--bad);color:#fff}
 .bar{height:8px;border-radius:99px;background:#e9edf2;overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:#c9a46a}
-.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums}
+.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.bl span{color:var(--mut)}.bl b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bi textarea{margin-top:8px;font-size:14px}.bi .fbn{font-size:13px;color:var(--bad);margin-top:6px;white-space:pre-wrap}
 </style>
 </head>
@@ -365,7 +365,8 @@ async function botCopy(){
 let SUP=null;const today=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const CDOT={"Цагаан":"#f1f3f4","Саарал":"#6b7378","Хар":"#1f2325"};
 const dot=c=>`<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${CDOT[c]||"#ccc"};border:1px solid #c9ccd1;vertical-align:-1px;margin-right:6px"></i>`;
-function colorTable(rows){return`<div style="overflow-x:auto"><table class="rep" style="margin-top:8px"><thead><tr><th>Өнгө</th><th>Авсан</th><th>Зарсан</th><th>Үлдсэн</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dot(x.color)}${esc(x.color)}</td><td>${x.qty}</td><td>${x.sold}${x.off?` <small class="note">(гараар ${x.off})</small>`:""}</td><td><b>${x.stock}</b></td></tr>`).join("")}</tbody></table></div>`}
+function colorTable(rows){const R=rows.some(x=>x.reserved);return`<div style="overflow-x:auto"><table class="rep" style="margin-top:8px"><thead><tr><th>Өнгө</th><th>Авсан</th><th>Зарсан</th><th>Үлдсэн</th>${R?"<th>Бартерт</th><th>Бэлэн зарах</th>":""}</tr></thead><tbody>${rows.map(x=>`<tr><td>${dot(x.color)}${esc(x.color)}</td><td>${x.qty}</td><td>${x.sold}${x.off?` <small class="note">(гараар ${x.off})</small>`:""}</td><td><b>${x.stock}</b></td>${R?`<td>${x.reserved||0}</td><td><b style="color:var(--ok)">${x.stock-(x.reserved||0)}</b></td>`:""}</tr>`).join("")}</tbody></table></div>`}
+function resMonths(S){const ms=[...new Set(S.manual.filter(m=>!m.delivered&&m.deliver_at).map(m=>m.deliver_at.slice(0,7).replace("-",".")))];return ms.length?" — "+ms.join(", ")+" сард":""}
 async function supplier(){
   loading("Нийлүүлэгч");
   SUP=await api("supplier");const S=SUP,t=S.totals,bs=S.batches;
@@ -383,8 +384,11 @@ async function supplier(){
   const rule=!bs.length?"":cur?`Багц ${bs.indexOf(cur)+1}-ийн төлбөр бүрэн төлөгдөөгүй байна (үлдэгдэл <b>${money(cur.debt)}</b>). Бүрэн төлсний дараа дараагийн багцыг авна.`:`✓ Бүх багцын төлбөр төлөгдсөн — дараагийн багцыг авч болно.`;
   const sups=S.suppliers||[];
   shell("Нийлүүлэгчийн тооцоо",`<div class="kpis">
-    <div class="kpi"><small>Агуулахаас авсан</small><b>${t.qty} ш</b></div><div class="kpi"><small>Зарагдсан</small><b>${t.sold} ш</b></div>
-    <div class="kpi"><small>Үлдэгдэл (бараа)</small><b>${t.stock} ш</b>${t.reserved?`<small>үүнээс ${t.reserved} ш өгөхөөр тохиролцсон</small>`:""}</div><div class="kpi"><small>Нийлүүлэгчид төлсөн</small><b>${money(t.paid)}</b></div>
+    <div class="kpi"><small>Агуулахаас авсан</small><b>${t.qty} ш</b></div><div class="kpi"><small>Зарагдсан / өгсөн</small><b>${t.sold} ш</b></div>
+    <div class="kpi wide"><small>Агуулахад байгаа үлдэгдэл</small><b>${t.stock} ш</b>
+     <div class="bl" style="margin-top:6px"><span>⏳ Бартераар өгөх (тохиролцсон)${resMonths(S)}</span><b>${t.reserved||0} ш</b></div>
+     <div class="bl"><span>💰 Бэлэн борлуулах боломжтой</span><b style="color:var(--ok)">${t.stock-(t.reserved||0)} ш</b></div></div>
+    <div class="kpi wide"><small>Нийлүүлэгчид төлсөн</small><b>${money(t.paid)}</b></div>
     ${S.manual.some(m=>m.receivable>0)?`<div class="kpi wide"><small>Бусдаас авах авлага (гараар борлуулалт)</small><b>${money(S.manual.reduce((a,m)=>a+m.receivable,0))}</b></div>`:""}
     <div class="kpi wide"><small>Нийлүүлэгчид төлөх үлдэгдэл</small><b style="color:${t.debt>0?"var(--bad)":"inherit"}">${money(t.debt)}</b><small>Үүнээс зарагдсан төхөөрөмжийнх: ${money(t.due_now)}</small></div></div>
     ${S.colors.length?`<h2>Өнгөөр (бүх багц)</h2><div class="card" style="padding:0 2px">${colorTable(S.colors)}</div>`:""}
@@ -394,6 +398,7 @@ async function supplier(){
     <button class="btn" style="width:100%" onclick="supBatch()">＋ Шинэ багц бүртгэх</button>
     <h2>Гараар бүртгэсэн борлуулалт (апп-аас өмнө, туршилт, бартер, дилер…)</h2><div class="card">${S.manual.map(m=>`<div class="row" style="cursor:default"><div class="main" onclick="supMan(${m.id})" style="cursor:pointer"><div class="t" style="white-space:normal">${esc(m.buyer_company||m.buyer_name||m.kind_label)}${m.buyer_company||m.buyer_name?` <small class="note">${esc(m.kind_label)}</small>`:""}</div><div class="s">${dot(m.color)}${esc(m.color)} · ${m.qty} ш · ${esc(m.sold_at)} · Багц ${bs.findIndex(b=>b.id===m.batch_id)+1}</div>${manFlags(m)}${manDet(m)}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sec" style="padding:6px 10px" onclick="supMan(${m.id})">Засах</button><button class="btn sec" style="padding:6px 10px" onclick="supDelMan(${m.id})">Устгах</button></div></div>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
     ${bs.length?`<button class="btn sec" style="width:100%;margin-top:10px" onclick="supMan()">＋ Гараар борлуулалт нэмэх</button>`:""}
+    ${bs.length&&ARI8.some(r=>!ari8Done(r))?`<button class="btn" style="width:100%;margin-top:8px" onclick="supBulk()">📋 Арийн 8 бүртгэлийг нэг дор оруулах</button>`:""}
     <h2>Нийлүүлэгчид төлсөн төлбөр</h2><div class="card">${S.payments.map(p=>{const i=bs.findIndex(b=>b.id===p.batch_id);return`<div class="row" style="cursor:default"><div class="main"><div class="t">${money(p.amount)}${p.method&&p.method!=="transfer"?` <small class="note">${esc(SUP.pay_methods[p.method]||p.method)}</small>`:""}</div><div class="s">${esc(p.paid_at)} · Багц ${i+1}${p.note?" · "+esc(p.note):""}</div>${payCols(p)}${p.to_account||p.from_account?`<div class="s" style="white-space:normal;word-break:break-all">${esc(p.from_account||"?")} → ${esc(p.to_account||"?")}</div>`:""}${p.confirmed_at?`<div class="s" style="color:var(--ok)">✓ Нийлүүлэгч хүлээн авсан</div>`:`<div class="s">Нийлүүлэгч баталгаажуулаагүй</div>`}</div><button class="btn sec" style="padding:6px 10px" onclick="supDelPay(${p.id})">Устгах</button></div>`}).join("")||'<div class="empty">Төлбөр бүртгээгүй</div>'}</div>
     <h2>Нийлүүлэгчтэй асуулт, хариу</h2><div class="card">${S.messages.length?S.messages.map(x=>`<div class="ev" style="${x.sender==="supplier"?"background:#f6efe3;":""}"><b style="color:var(--navy)">${x.sender==="owner"?"Та":esc((sups.find(z=>z.id===x.supplier_id)||{}).name||"Нийлүүлэгч")}</b> · ${dt(x.created_at)}${x.ref?` · <i>${esc(x.ref)}</i>`:""}<div style="white-space:pre-wrap;color:var(--navy);margin-top:2px">${esc(x.body)}</div></div>`).join(""):'<div class="empty">Асуулт алга</div>'}
      <div style="padding:6px 14px 14px;border-top:1px solid var(--line)">${sups.length?`<label for="qs">Нийлүүлэгч</label><select id="qs">${sups.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
@@ -512,6 +517,34 @@ function supAskAbout(id){const m=SUP.manual.find(x=>x.id===id);document.querySel
   $("#qb").scrollIntoView({block:"center"});$("#qb").focus()}
 async function supDelMan(id){if(!confirm("Энэ бүртгэлийг устгах уу?"))return;try{await api(`supplier/manual/${id}/delete`,{method:"POST",body:"{}"});toast("Устгалаа");supplier()}catch(x){if(x.message!=="auth")toast(x.message)}}
 async function supDelPay(id){if(!confirm("Энэ төлбөрийг устгах уу?"))return;try{await api(`supplier/payments/${id}/delete`,{method:"POST",body:"{}"});toast("Устгалаа");supplier()}catch(x){if(x.message!=="auth")toast(x.message)}}
+
+// Арийн 2026.12.20-нд хэлсэн 8 тохиолдол — өнгийг нь сонгоод нэг дор оруулна
+const ARI8=[
+ {t:"184-р сургууль — үнэгүй туршилт",kind:"trial",pay_terms:"free",sold_at:"2026-11-06",amount:"0",buyer_company:"184-р сургууль",note:"Үнэ төлбөргүй туршилт. Орлого орохгүй, нийлүүлэгчид төлнө."},
+ {t:"Сүндэбүг ресторан — 980,000₮ 12.26-нд орно",kind:"before_app",pay_terms:"transfer",sold_at:"2026-12-20",amount:"980000",received:"0",due_at:"2026-12-26",buyer_company:"Сүндэбүг ресторан"},
+ {t:"Noka restaurant — борлуулахаар авсан, төлбөр ороогүй",kind:"dealer",pay_terms:"transfer",sold_at:"",amount:"",received:"0",buyer_company:"Noka restaurant",note:"Манайхыг борлуулна гээд 1ш авсан. Үлдсэн төлбөр ороогүй."},
+ {t:"Lazear — 7ш гоо сайхны багц (350,000₮)",kind:"barter",pay_terms:"barter",sold_at:"",amount:"2450000",received:"2450000",buyer_company:"Lazear",note:"7ш гоо сайхны багц × 350,000₮. Үүнээс 2ш-ийг нийлүүлэгчид өгч энэ 1ш-ийн төлбөр барагдана."},
+ {t:"Khan Hills — үйлдвэрийн гэмтэл, шинээр сольсон",kind:"warranty",pay_terms:"free",sold_at:"2026-12-01",amount:"",buyer_address:"Khan Hills",note:"Үйлдвэрийн гэмтэлтэй байсан тул 1ш шинээр сольсон. Төлбөрийг нийлүүлэгчээс асууна."},
+ {t:"Брошур хэвлэл — бартер, 2027.1 сард өгнө",kind:"barter",pay_terms:"barter",sold_at:"",delivered:false,deliver_at:"2027-01-01",buyer_company:"Брошур хэвлэл",note:"Брошур хэвлэлтээр бартер. Төхөөрөмжийг 2027.1 сард өгнө."},
+ {t:"Blue Spot resort — 1.6 сая бартерын авлага",kind:"barter",pay_terms:"barter",sold_at:"",amount:"1600000",received:"0",buyer_company:"Blue Spot resort",note:"Амралтаар 100% бартер. 1.6 сая₮-ийн бартерын авлага үлдсэн."},
+ {t:"Ганчимэг (Мила фэншүй) — бартер, 2027.1 сард авна",kind:"barter",pay_terms:"barter",sold_at:"",delivered:false,deliver_at:"2027-01-01",buyer_name:"Ганчимэг",buyer_company:"Мила фэншүй",note:"Фэншүйн үйлчилгээгээр бартер. Төхөөрөмжөө 2027.1 сард авна."}];
+const ari8Key=x=>[x.kind,x.buyer_company||"",x.buyer_name||"",x.buyer_address||""].join("|");
+const ari8Done=r=>SUP.manual.some(m=>ari8Key(m)===ari8Key(r));
+function supBulk(){
+  const bs=SUP.batches,bid=(bs.find(b=>!b.closed)||bs[0]).id;
+  supSheet(`<h3>8 бүртгэлийг оруулах</h3><p class="note" style="margin:0 0 6px">Өнгийг нь сонгоно уу. Огноо, дүнг шалгаад засаж болно. Хадгалсны дараа мөр бүрийг дарж засна.</p>
+   ${ARI8.map((r,i)=>ari8Done(r)?`<div class="note" style="margin-top:8px">✓ ${i+1}. ${esc(r.t)} — оруулсан</div>`:`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-top:8px"><div style="font-weight:600;font-size:14px">${i+1}. ${esc(r.t)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+    <div><label for="bc${i}">Өнгө</label><select id="bc${i}"><option value="">—</option>${SUP.color_list.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+    <div><label for="bd${i}">Огноо</label><input id="bd${i}" type="date" value="${esc(r.sold_at||today())}" style="padding:10px 6px"></div>
+    <div><label for="ba${i}">Дүн ₮</label><input id="ba${i}" inputmode="numeric" value="${esc(r.amount??"")}" placeholder="${r.kind==="dealer"?"үнэ":"—"}"></div></div></div>`).join("")}`,
+   async()=>{
+     for(let i=0;i<ARI8.length;i++)if(!ari8Done(ARI8[i])&&!$("#bc"+i).value){$("#bc"+i).focus();throw new Error(`${i+1}-р мөрийн өнгийг сонгоно уу`)}
+     for(let i=0;i<ARI8.length;i++){const r=ARI8[i];if(ari8Done(r))continue;
+       try{await api("supplier/manual",{method:"POST",body:JSON.stringify({...r,t:undefined,batch_id:bid,qty:1,color:$("#bc"+i).value,sold_at:$("#bd"+i).value,amount:$("#ba"+i).value,owe_supplier:true})})}
+       catch(e){throw new Error(`${i+1}-р мөр: ${e.message}${i?` (өмнөх мөрүүд хадгалагдсан — дахин дарахад үлдсэнийг нь оруулна)`:""}`)}}
+   });
+}
 
 async function route(){
   if(!TOKEN)return renderLogin();

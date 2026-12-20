@@ -3,7 +3,12 @@
 //   POST /api/admin/orders/:no/paid               — дансаар орсон төлбөрийг гараар баталгаажуулах
 //   POST /api/admin/orders/:no/status  {status, installer?, install_at?}
 //   GET  /api/admin/summary?from=YYYY-MM-DD&to=   — борлуулалт, НӨАТ, хүлээгдэж буй төлбөр
-import { json, isAdmin, clean, logEvent, notifyOwner } from "../lib.js";
+//   GET  /api/admin/installers                    — суурилуулагчид
+//   POST /api/admin/installers {name, phone}      — шинэ суурилуулагч (хувийн линк буцаана)
+//   POST /api/admin/installers/:id/link           — шинэ линк (хуучин линк ажиллахаа болино)
+//   POST /api/admin/installers/:id/active {active}
+//   GET  /api/admin/photos/:id                    — суурилуулалтын зураг
+import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
@@ -40,10 +45,54 @@ export async function onRequest({ request, env, params }) {
     const { results: history } = await db.prepare(
       "SELECT order_no, status, total, created_at FROM orders WHERE customer_id = ? AND id != ? ORDER BY id DESC LIMIT 20"
     ).bind(o.customer_id, o.id).all();
-    return json({ ok: true, order: o, events, payments, history });
+    const { results: photos } = await db.prepare("SELECT id, created_at FROM photos WHERE order_id = ? ORDER BY id").bind(o.id).all();
+    return json({ ok: true, order: o, events, payments, history, photos });
   }
 
   if (request.method === "GET" && path[0] === "me") return json({ ok: true });
+
+  // Суурилуулагчид
+  if (path[0] === "installers") {
+    const link = (tok) => `${url.origin}/install/#k=${tok}`;
+    if (request.method === "GET" && path.length === 1) {
+      const { results } = await db.prepare(
+        `SELECT i.id, i.name, i.phone, i.active,
+                (SELECT COUNT(*) FROM orders o WHERE o.installer_id = i.id AND o.status = 'scheduled') AS open_jobs,
+                (SELECT COUNT(*) FROM orders o WHERE o.installer_id = i.id AND o.status = 'installed') AS done_jobs
+         FROM installers i ORDER BY i.active DESC, i.name`
+      ).all();
+      return json({ ok: true, installers: results });
+    }
+    if (request.method === "POST" && path.length === 1) {
+      const b = await request.json().catch(() => ({}));
+      const name = clean(b.name, 80);
+      if (!name) return json({ ok: false, error: "Нэр оруулна уу" }, 400);
+      const tok = newToken();
+      const r = await db.prepare("INSERT INTO installers (name, phone, token_hash) VALUES (?, ?, ?)")
+        .bind(name, digits(b.phone).slice(-8) || null, await sha256(tok)).run();
+      return json({ ok: true, id: r.meta.last_row_id, link: link(tok) });
+    }
+    if (request.method === "POST" && path.length === 3) {
+      const id = parseInt(path[1], 10);
+      if (path[2] === "link") {
+        const tok = newToken();
+        await db.prepare("UPDATE installers SET token_hash = ? WHERE id = ?").bind(await sha256(tok), id).run();
+        return json({ ok: true, link: link(tok) });
+      }
+      if (path[2] === "active") {
+        const b = await request.json().catch(() => ({}));
+        await db.prepare("UPDATE installers SET active = ? WHERE id = ?").bind(b.active ? 1 : 0, id).run();
+        return json({ ok: true });
+      }
+    }
+  }
+
+  if (request.method === "GET" && path[0] === "photos" && path[1]) {
+    const ph = await db.prepare("SELECT data FROM photos WHERE id = ?").bind(parseInt(path[1], 10)).first();
+    const img = ph && parseDataUrl(ph.data);
+    if (!img) return json({ ok: false, error: "not found" }, 404);
+    return new Response(img.bytes, { headers: { "content-type": img.mime, "cache-control": "private, max-age=86400" } });
+  }
 
   // Өдрийн тайлангууд: жагсаалт ба нэг өдрийн тайлан
   if (request.method === "GET" && path[0] === "reports") {
@@ -83,10 +132,17 @@ export async function onRequest({ request, env, params }) {
     if (path[2] === "status") {
       const b = await request.json().catch(() => ({}));
       if (!STATUSES.includes(b.status)) return json({ ok: false, error: "bad status" }, 400);
-      await db.prepare(`UPDATE orders SET status=?, installer=COALESCE(?, installer), install_at=COALESCE(?, install_at),
-                        updated_at=datetime('now') WHERE id=?`)
-        .bind(b.status, b.installer ? clean(b.installer, 80) : null, b.install_at ? clean(b.install_at, 30) : null, o.id).run();
-      await logEvent(env, o.id, "status_changed", b);
+      // Суурилуулагч сонгосон бол нэрийг нь хүснэгтээс авна
+      let instId = null, instName = b.installer ? clean(b.installer, 80) : null;
+      if (b.installer_id) {
+        const ins = await db.prepare("SELECT id, name, phone FROM installers WHERE id = ? AND active = 1").bind(parseInt(b.installer_id, 10)).first();
+        if (!ins) return json({ ok: false, error: "Суурилуулагч олдсонгүй" }, 400);
+        instId = ins.id; instName = ins.name;
+      }
+      await db.prepare(`UPDATE orders SET status=?, installer=COALESCE(?, installer), installer_id=COALESCE(?, installer_id),
+                        install_at=COALESCE(?, install_at), updated_at=datetime('now') WHERE id=?`)
+        .bind(b.status, instName, instId, b.install_at ? clean(b.install_at, 30) : null, o.id).run();
+      await logEvent(env, o.id, "status_changed", { status: b.status, installer: instName, install_at: b.install_at || null });
       return json({ ok: true });
     }
   }

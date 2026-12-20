@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f2440">
+<title>CleanSink — Суурилуулагч</title>
+<link rel="manifest" href="/install/manifest.webmanifest">
+<link rel="icon" href="/install/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/install/icon-192.png">
+<style>
+:root{--navy:#0f2440;--gold:#c9a46a;--goldb:#f6efe3;--bg:#f4f3ef;--card:#fff;--line:#e5e2da;--mut:#5d6673;--ok:#1f7a4d;--okb:#e6f4ec;--warn:#8a5a12;--warnb:#fbf1de}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold)}
+.top h1{font-size:16.5px;margin:0;flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:var(--gold);letter-spacing:.04em}
+.top .ic{background:none;border:0;color:#fff;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h2{font-size:13px;margin:18px 2px 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.job{display:flex;gap:12px;align-items:center;padding:13px 14px;border-top:1px solid var(--line);text-decoration:none}
+.job:first-child{border-top:0}
+.when{min-width:58px;text-align:center;border-radius:10px;background:var(--goldb);padding:6px 4px;font-variant-numeric:tabular-nums}
+.when b{display:block;font-size:16px}.when small{font-size:11.5px;color:var(--warn)}
+.job.done .when{background:#eef0f2}.job.done .when small{color:var(--mut)}
+.job .m{flex:1;min-width:0}.job .t{font-weight:600}.job .s{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--goldb);color:var(--warn)}
+.pill.ok{background:var(--okb);color:var(--ok)}
+.empty{padding:30px 16px;text-align:center;color:var(--mut)}
+.det{padding:4px 14px 12px}.det dt{color:var(--mut);font-size:12.5px;margin-top:11px}.det dd{margin:2px 0 0;font-weight:500;word-break:break-word}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:12px;padding:13px 12px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;text-align:center;text-decoration:none;display:block;width:100%}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pay{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px}
+.pay.ok{background:var(--okb);color:var(--ok)}.pay.due{background:var(--warnb);color:var(--warn)}
+.pay b{font-size:16px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.photos img,.photos .add{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#eef0f2;display:block}
+.photos .add{border:1.5px dashed var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--warn);font-size:13px;cursor:pointer;text-align:center;gap:2px}
+.photos .add span{font-size:24px;line-height:1}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--navy)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:80px;resize:vertical}
+input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 2px}
+.ev{font-size:13px;color:var(--mut);padding:9px 14px;border-top:1px solid var(--line)}.ev:first-child{border-top:0}
+.login{max-width:380px;margin:14vh auto 0;padding:0 20px;text-align:center}
+.login .logo{width:72px;height:72px;margin:0 auto 14px}
+.login h1{font-size:21px;margin:0 0 8px}.login p{color:var(--mut);margin:0 0 6px}
+.sheet{position:fixed;inset:0;background:rgba(15,36,64,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .in{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);border-left:3px solid var(--gold)}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:40;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US")+"₮";
+const WD=["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"];
+const pad=n=>String(n).padStart(2,"0");
+// install_at нь орон нутгийн цаг ("2026-12-21 10:00"), updated_at нь UTC
+const local=s=>s?new Date(s.replace(" ","T")):null;
+const utc=s=>s?new Date(s.replace(" ","T")+"Z"):null;
+const dayKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function dayLabel(d){const t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);
+  if(dayKey(d)===dayKey(t))return"Өнөөдөр";if(dayKey(d)===dayKey(tm))return"Маргааш";
+  return pad(d.getMonth()+1)+"."+pad(d.getDate())+" "+WD[d.getDay()]}
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+
+let TOKEN="",ME=null,CHECKS=[];
+// Хувийн линк: /install/#k=<түлхүүр> → утсанд хадгалаад хаягаас арилгана
+(function(){const m=location.hash.match(/k=([A-Za-z0-9_-]{16,})/);
+  try{if(m){localStorage.setItem("cs_inst",m[1]);history.replaceState(null,"",location.pathname)}TOKEN=localStorage.getItem("cs_inst")||""}catch(e){if(m)TOKEN=m[1]}})();
+
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+async function api(path,opt={}){
+  const r=await fetch("/api/install/"+path,{...opt,headers:{authorization:"Bearer "+TOKEN,...(opt.body?{"content-type":"application/json"}:{})}});
+  if(r.status===401){TOKEN="";try{localStorage.removeItem("cs_inst")}catch(e){}renderLogin();throw new Error("auth")}
+  const j=await r.json().catch(()=>({ok:false,error:"Сүлжээний алдаа"}));if(!j.ok)throw new Error(j.error||"Алдаа");return j;
+}
+async function imgUrl(path){const r=await fetch("/api/install/"+path,{headers:{authorization:"Bearer "+TOKEN}});return URL.createObjectURL(await r.blob())}
+
+const LOGO=`<svg class="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f2440"/><path d="M256 96C256 96 150 226 150 300a106 106 0 0 0 212 0C362 226 256 96 256 96z" fill="#c9a46a"/><path d="M206 310a50 50 0 0 0 50 50" stroke="#0f2440" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`;
+function renderLogin(){
+  $("#app").innerHTML=`<div class="login">${LOGO}<h1>CleanSink суурилуулагч</h1>
+  <p>Энэ апп-д нэвтрэхийн тулд CleanSink-ээс ирсэн <b>хувийн линк</b>-ээ утсан дээрээ нээнэ үү.</p>
+  <p class="hint">Линк алга бол 7232 1888 дугаарт залгаарай.</p></div>`;
+}
+
+function shell(title,sub,body,back){
+  $("#app").innerHTML=`<header class="top">${back?`<button class="ic" aria-label="Буцах" onclick="go('#/')">←</button>`:""}
+  <h1>${esc(title)}<small>${esc(sub||"")}</small></h1><button class="ic" aria-label="Шинэчлэх" onclick="route()">⟳</button></header><main>${body}</main>`;
+}
+function go(h){if(location.hash===h)route();else location.hash=h}
+
+async function list(){
+  const {jobs}=await api("jobs");
+  const open=jobs.filter(j=>j.status==="scheduled"),done=jobs.filter(j=>j.status==="installed");
+  const groups={};open.forEach(j=>{const d=local(j.install_at);const k=d?dayLabel(d):"Цаг товлоогүй";(groups[k]=groups[k]||[]).push(j)});
+  const row=(j,isDone)=>{const d=isDone?utc(j.updated_at):local(j.install_at);
+    return`<a class="job${isDone?" done":""}" href="#/j/${encodeURIComponent(j.order_no)}"><div class="when"><b>${d?(isDone?pad(d.getMonth()+1)+"."+pad(d.getDate()):hm(d)):"—"}</b><small>${isDone?"дууссан":(j.color||"")}</small></div>
+    <div class="m"><div class="t">${esc(j.name)}</div><div class="s">${esc(j.district?j.district+", ":"")}${esc(j.address)}</div></div><div>›</div></a>`};
+  let h=Object.keys(groups).map(k=>`<h2>${esc(k)}</h2><div class="card">${groups[k].map(j=>row(j)).join("")}</div>`).join("");
+  if(!open.length)h=`<div class="card"><div class="empty">Одоогоор оноогдсон ажил алга.<br>Шинэ ажил ирэхэд энд гарна.</div></div>`;
+  if(done.length)h+=`<h2>Сүүлийн 30 хоногт дууссан</h2><div class="card">${done.map(j=>row(j,true)).join("")}</div>`;
+  shell("Миний ажлууд",ME?ME.name:"",h);
+}
+
+let J=null;
+async function job(no){
+  const r=await api("jobs/"+encodeURIComponent(no));J=r;const j=r.job;
+  const tel=String(j.phone).replace(/\D/g,"");
+  const addr=(j.district?j.district+", ":"")+j.address;
+  const d=local(j.install_at);
+  const active=j.status==="scheduled";
+  const pay=r.paid?`<div class="pay ok">✓ Төлбөр орсон. Үйлчлүүлэгчээс мөнгө авахгүй.</div>`
+    :`<div class="pay due">Төлбөр ороогүй: <b>${money(r.collect.amount)}</b><br>Суурилуулсны дараа үйлчлүүлэгч дансаар шилжүүлнэ:<br>${esc(r.collect.bank)} ${esc(r.collect.account)} (${esc(r.collect.holder)})<br>Гүйлгээний утга: <b>${esc(r.collect.reference)}</b></div>`;
+  const evName={install_onway:"Замдаа гарсан",install_done:"Суурилуулалт дууссан",install_problem:"Асуудал мэдэгдсэн"};
+  const evs=r.events.map(e=>{let n="";try{n=JSON.parse(e.detail).note||""}catch(x){}return`<div class="ev">${esc(dayLabel(utc(e.created_at)))} ${hm(utc(e.created_at))} · ${esc(evName[e.kind]||e.kind)}${n?": "+esc(n):""}</div>`}).join("");
+  const sent=r.events.some(e=>e.kind==="install_onway");
+  shell(j.name,j.order_no,`<div class="card det"><dl>
+    <dt>Цаг</dt><dd>${d?esc(dayLabel(d))+" · "+hm(d):"—"} ${active?'<span class="pill">Товлосон</span>':'<span class="pill ok">Дууссан</span>'}</dd>
+    <dt>Хаяг</dt><dd>${esc(addr)}</dd>
+    <dt>Утас</dt><dd><a href="tel:+976${tel}">${esc(j.phone)}</a></dd>
+    <dt>Бүтээгдэхүүн</dt><dd>CleanSink · ${esc(j.color||"—")} · ${j.qty} ш</dd>
+    ${j.note?`<dt>Үйлчлүүлэгчийн тэмдэглэл</dt><dd>${esc(j.note)}</dd>`:""}</dl>
+    <div style="padding:0 14px 14px"><div class="grid2"><a class="btn" href="tel:+976${tel}">📞 Залгах</a>
+    <a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Улаанбаатар "+addr)}">🗺 Газрын зураг</a></div>
+    ${active?`<button class="btn gold" style="margin-top:8px" id="onway" ${sent?"disabled":""}>${sent?"✓ Замдаа гарсныг мэдэгдсэн":"🚚 Замдаа гарлаа"}</button>`:""}
+    ${pay}</div></div>
+    <h2>Зураг (${r.photos.length}/6)</h2><div class="card"><div class="photos" id="ph">${r.photos.map(p=>`<img data-id="${p.id}" alt="Суурилуулалтын зураг">`).join("")}
+      ${active&&r.photos.length<6?`<label class="add"><span>＋</span>Зураг авах<input type="file" accept="image/*" capture="environment" id="pf" hidden></label>`:""}</div></div>
+    ${active?`<p class="hint">Суурилуулсан төхөөрөмж, угаалтуурын доорх холболтыг ойроос, тод авна уу.</p>
+    <h2>Шалгах хуудас</h2><div class="card">${CHECKS.map((c,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"><span>${esc(c)}</span></label>`).join("")}</div>
+    <h2>Тэмдэглэл</h2><textarea id="nt" placeholder="Жишээ: залгуур хол байсан тул сунгагч ашигласан"></textarea>
+    <button class="btn ok" style="margin-top:14px" id="done" disabled>✅ Суурилуулалт дууссан</button>
+    <p class="hint" id="why"></p>
+    <button class="btn sec" style="margin-top:6px" id="prob">⚠️ Асуудал мэдэгдэх</button>`:""}
+    ${evs?`<h2>Түүх</h2><div class="card">${evs}</div>`:""}`,true);
+  document.querySelectorAll("#ph img").forEach(async im=>{im.src=await imgUrl(`jobs/${encodeURIComponent(no)}/photo/${im.dataset.id}`);im.onclick=()=>view(im.src)});
+  if(!active)return;
+  if(!sent)$("#onway").onclick=async e=>{e.target.disabled=true;try{await api(`jobs/${encodeURIComponent(no)}/onway`,{method:"POST",body:"{}"});toast("Мэдэгдлээ");job(no)}catch(x){e.target.disabled=false;if(x.message!=="auth")toast(x.message)}};
+  $("#pf")&&($("#pf").onchange=e=>upload(no,e.target.files[0]));
+  const chk=()=>{const all=[...document.querySelectorAll(".chk input")].every(c=>c.checked);const ph=r.photos.length>0;
+    $("#done").disabled=!(all&&ph);$("#why").textContent=all&&ph?"":(!ph?"Дор хаяж 1 зураг оруулна уу. ":"")+(!all?"Шалгах хуудсыг бүгдийг тэмдэглэнэ үү.":"")};
+  document.querySelectorAll(".chk input").forEach(c=>c.onchange=chk);chk();
+  $("#done").onclick=async e=>{if(!confirm("Суурилуулалт дууссан гэж илгээх үү?"))return;e.target.disabled=true;
+    try{await api(`jobs/${encodeURIComponent(no)}/done`,{method:"POST",body:JSON.stringify({checks:CHECKS.map((_,i)=>i),note:$("#nt").value})});toast("Баярлалаа! Илгээгдлээ.");go("#/")}
+    catch(x){e.target.disabled=false;if(x.message!=="auth")toast(x.message)}};
+  $("#prob").onclick=()=>problem(no);
+}
+
+// Зургийг утсан дээр нь 1280px болгож жижигрүүлээд илгээнэ
+function shrink(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.78))};
+  im.onerror=()=>bad(new Error("Зураг уншигдсангүй"));im.src=u})}
+async function upload(no,f){if(!f)return;toast("Зураг илгээж байна…");
+  try{const data=await shrink(f);await api(`jobs/${encodeURIComponent(no)}/photo`,{method:"POST",body:JSON.stringify({data})});
+    const keep=[...document.querySelectorAll(".chk input")].map(c=>c.checked),note=$("#nt")?$("#nt").value:"";
+    await job(no);document.querySelectorAll(".chk input").forEach((c,i)=>{c.checked=keep[i];c.onchange()});if($("#nt"))$("#nt").value=note;toast("Зураг нэмэгдлээ")}
+  catch(x){if(x.message!=="auth")toast(x.message)}}
+function view(src){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<img src="${src}" alt="">`;v.onclick=()=>v.remove();document.body.appendChild(v)}
+function problem(no){
+  const d=document.createElement("div");d.className="sheet";
+  d.innerHTML=`<div class="in"><h3>Асуудал мэдэгдэх</h3><textarea id="pn" placeholder="Жишээ: үйлчлүүлэгч гэртээ байхгүй / угаалтуурын доор зай хүрэлцэхгүй / сэлбэг дутуу"></textarea>
+  <div class="grid2"><button class="btn sec" id="pc">Болих</button><button class="btn" id="ps">Илгээх</button></div></div>`;
+  document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};$("#pc").onclick=()=>d.remove();
+  $("#ps").onclick=async()=>{const n=$("#pn").value.trim();if(!n){$("#pn").focus();return}
+    try{await api(`jobs/${encodeURIComponent(no)}/problem`,{method:"POST",body:JSON.stringify({note:n})});d.remove();toast("Эзэнд мэдэгдлээ");job(no)}catch(x){if(x.message!=="auth")toast(x.message)}};
+}
+
+async function route(){
+  if(!TOKEN)return renderLogin();
+  try{
+    if(!ME){const m=await api("me");ME=m;CHECKS=m.checks}
+    const h=location.hash||"#/";
+    if(h.startsWith("#/j/"))await job(decodeURIComponent(h.slice(4)));else await list();
+  }catch(e){if(e.message!=="auth")shell("Алдаа","",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`)}
+}
+addEventListener("hashchange",route);route();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/install/sw.js").catch(()=>{});
+</script>
+</body>
+</html>

@@ -41,3 +41,37 @@ export function isAdmin(request, env) {
   const auth = request.headers.get("authorization") || "";
   return !!env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
 }
+
+export async function sha256(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+export function newToken() {
+  const b = crypto.getRandomValues(new Uint8Array(18));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+// data:image/jpeg;base64,... → { mime, bytes }
+export function parseDataUrl(s) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(s || ""));
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { mime: m[1], bytes };
+}
+
+// Эзэнд Telegram-аар зураг илгээх. Токен тохируулаагүй бол алгасна.
+export async function notifyOwnerPhoto(env, dataUrl, caption) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return { skipped: true };
+  const img = parseDataUrl(dataUrl);
+  if (!img) return { ok: false };
+  const fd = new FormData();
+  fd.append("chat_id", env.TELEGRAM_CHAT_ID);
+  fd.append("caption", String(caption || "").slice(0, 1000));
+  fd.append("parse_mode", "HTML");
+  fd.append("photo", new Blob([img.bytes], { type: img.mime }), "photo.jpg");
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
+  return { ok: r.ok, status: r.status };
+}

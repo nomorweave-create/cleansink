@@ -2,6 +2,7 @@
 import * as order from "./api/order.js";
 import * as admin from "./api/admin.js";
 import * as paycb from "./api/paycallback.js";
+import * as install from "./api/install.js";
 import { json } from "./lib.js";
 
 // Хүснэгтүүдийг анх удаа автоматаар үүсгэнэ (CREATE IF NOT EXISTS)
@@ -12,12 +13,20 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,
   `CREATE TABLE IF NOT EXISTS payments ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), provider TEXT NOT NULL, provider_ref TEXT, amount INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', raw TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), paid_at TEXT )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_ref ON payments(provider, provider_ref)`,
-  `CREATE TABLE IF NOT EXISTS events ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER REFERENCES orders(id), kind TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`
+  `CREATE TABLE IF NOT EXISTS events ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER REFERENCES orders(id), kind TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS installers ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, token_hash TEXT UNIQUE, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE TABLE IF NOT EXISTS photos ( id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), installer_id INTEGER, data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')) )`,
+  `CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_id)`
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady || !env.DB) return;
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  // Хуучин orders хүснэгтэд шинэ багана нэмэх
+  const { results: cols } = await env.DB.prepare("PRAGMA table_info(orders)").all();
+  if (!cols.some((c) => c.name === "installer_id")) {
+    await env.DB.prepare("ALTER TABLE orders ADD COLUMN installer_id INTEGER").run();
+  }
   schemaReady = true;
 }
 
@@ -35,6 +44,10 @@ export default {
       if (p.startsWith("/api/admin/")) {
         const path = p.slice("/api/admin/".length).split("/").filter(Boolean).map(decodeURIComponent);
         return admin.onRequest({ request, env, params: { path } });
+      }
+      if (p.startsWith("/api/install/")) {
+        const path = p.slice("/api/install/".length).split("/").filter(Boolean).map(decodeURIComponent);
+        return install.onRequest({ request, env, params: { path } });
       }
       const m = p.match(/^\/api\/pay\/([a-z]+)\/callback$/);
       if (m && request.method === "POST") return paycb.onRequestPost({ request, env, params: { provider: m[1] } });

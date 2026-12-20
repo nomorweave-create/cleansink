@@ -66,6 +66,8 @@ table.rep th:first-child,table.rep td:first-child{text-align:left;white-space:no
 table.rep thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5px}
 .note{font-size:12.5px;color:var(--mut);margin:8px 2px}
 .hide{display:none!important}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.phs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#eef0f2;cursor:zoom-in}
+.tabs button{min-width:0}
 </style>
 </head>
 <body>
@@ -103,6 +105,7 @@ function shell(title,body,tab,back){
   <button ${tab==="report"?'aria-current="page"':""} onclick="go('#/report')"><span>▤</span>Тайлан</button>
   <button ${tab==="daily"?'aria-current="page"':""} onclick="go('#/daily')"><span>☀</span>Өдөр</button>
   <button ${tab==="plans"?'aria-current="page"':""} onclick="go('#/plans')"><span>◎</span>План</button>
+  <button ${tab==="inst"?'aria-current="page"':""} onclick="go('#/installers')"><span>🔧</span>Угсрагч</button>
   <button onclick="if(confirm('Гарах уу?'))logout()"><span>⎋</span>Гарах</button></nav>`;
 }
 function go(h){location.hash=h}
@@ -140,7 +143,7 @@ async function orders(){
 
 async function detail(no){
   loading(no);
-  const {order:o,events,payments,history}=await api("orders/"+encodeURIComponent(no));
+  const {order:o,events,payments,history,photos=[]}=await api("orders/"+encodeURIComponent(no));
   const tel=String(o.phone).replace(/\D/g,"");
   const acts=[];
   const isPaid=payments.some(p=>p.status==="paid");
@@ -159,8 +162,10 @@ async function detail(no){
   ${o.note?`<dt>Тэмдэглэл</dt><dd>${esc(o.note)}</dd>`:""}
   <dt>Гүйлгээний утга</dt><dd>${esc(o.order_no)} ${esc(o.phone)}</dd></dl></div>
   <div class="acts">${acts.join("")}<a class="btn sec full" href="tel:+976${tel}">📞 Залгах</a></div>
+  ${photos.length?`<h2>Суурилуулалтын зураг</h2><div class="card"><div class="phs">${photos.map(p=>`<img data-id="${p.id}" alt="Суурилуулалтын зураг">`).join("")}</div></div>`:""}
   ${history.length?`<h2>Энэ үйлчлүүлэгчийн бусад захиалга</h2><div class="card">${history.map(h=>`<a class="row" href="#/o/${encodeURIComponent(h.order_no)}"><div class="main"><div class="t">${esc(h.order_no)}</div><div class="s">${dt(h.created_at)}</div></div><div class="amt">${money(h.total)}</div></a>`).join("")}</div>`:""}
-  <h2>Түүх</h2><div class="card">${events.map(e=>`<div class="ev">${dt(e.created_at)} · ${esc({order_created:"Захиалга үүссэн",payment_paid:"Төлбөр орсон",status_changed:"Төлөв өөрчлөгдсөн",notify_failed:"Мэдэгдэл илгээгдээгүй"}[e.kind]||e.kind)}</div>`).join("")||'<div class="ev">—</div>'}</div>`,"orders",true);
+  <h2>Түүх</h2><div class="card">${events.map(e=>`<div class="ev">${dt(e.created_at)} · ${esc({order_created:"Захиалга үүссэн",payment_paid:"Төлбөр орсон",status_changed:"Төлөв өөрчлөгдсөн",notify_failed:"Мэдэгдэл илгээгдээгүй",install_onway:"Угсрагч замдаа гарсан",install_done:"Угсрагч дууссан гэж илгээсэн",install_problem:"Угсрагч асуудал мэдэгдсэн"}[e.kind]||e.kind)}${evNote(e)}</div>`).join("")||'<div class="ev">—</div>'}</div>`,"orders",true);
+  document.querySelectorAll(".phs img").forEach(async im=>{const r=await fetch("/api/admin/photos/"+im.dataset.id,{headers:{authorization:"Bearer "+TOKEN}});im.src=URL.createObjectURL(await r.blob());im.onclick=()=>window.open(im.src)});
 }
 async function act(kind,status,extra={}){
   const o=window._o;
@@ -170,13 +175,18 @@ async function act(kind,status,extra={}){
     toast("Хадгаллаа");detail(o.order_no);
   }catch(e){if(e.message!=="auth")toast("Алдаа: "+e.message)}
 }
-function schedule(){
+async function schedule(){
   const o=window._o,d=document.createElement("div");d.className="sheet";
+  let ins=[];try{ins=(await api("installers")).installers.filter(i=>i.active)}catch(e){}
+  const pick=ins.length?`<select id="sx">${ins.map(i=>`<option value="${i.id}" ${o.installer_id===i.id?"selected":""}>${esc(i.name)}${i.open_jobs?" · "+i.open_jobs+" ажилтай":""}</option>`).join("")}<option value="">Бусад (апп-гүй)</option></select>`:`<p class="note">Апп ашигладаг угсрагч бүртгээгүй байна. «Угсрагч» цэснээс нэмнэ.</p>`;
   d.innerHTML=`<div class="in"><h3>Суурилуулах цаг</h3><label for="sa">Огноо, цаг</label><input id="sa" type="datetime-local" value="${esc((o.install_at||"").replace(" ","T"))}">
-  <label for="si">Угсрагч / компани</label><input id="si" value="${esc(o.installer||"")}" placeholder="Нэр эсвэл компани">
+  <label for="sx">Угсрагч</label>${pick}
+  <div id="sow" class="${ins.length?"hide":""}"><label for="si">Нэр / компани (апп-гүй)</label><input id="si" value="${esc(o.installer_id?"":o.installer||"")}" placeholder="Нэр эсвэл компани"></div>
   <div class="acts"><button class="btn sec" id="sc">Болих</button><button class="btn" id="ss">Хадгалах</button></div></div>`;
   document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};$("#sc").onclick=()=>d.remove();
-  $("#ss").onclick=()=>{const a=$("#sa").value,who=$("#si").value.trim();if(!a){$("#sa").focus();return}d.remove();act("status","scheduled",{install_at:a.replace("T"," "),installer:who})};
+  if($("#sx"))$("#sx").onchange=()=>$("#sow").classList.toggle("hide",!!$("#sx").value);
+  $("#ss").onclick=()=>{const a=$("#sa").value,who=$("#si").value.trim(),iid=$("#sx")?$("#sx").value:"";if(!a){$("#sa").focus();return}d.remove();
+    act("status","scheduled",iid?{install_at:a.replace("T"," "),installer_id:Number(iid)}:{install_at:a.replace("T"," "),installer:who})};
 }
 
 const ymd=d=>d.toISOString().slice(0,10);
@@ -237,6 +247,33 @@ async function plans(id,per){
   shell(p.name,`<div class="chips">${chips}</div><div class="card" style="padding:6px 14px 12px">${md(p.files[k]||"")}</div>`,"plans",true);
 }
 
+const evNote=e=>{try{const d=JSON.parse(e.detail||"{}");return d.note?": "+esc(d.note):(d.installer&&e.kind==="status_changed"?" · "+esc(d.installer):"")}catch(x){return""}};
+async function installers(){
+  loading("Угсрагчид");
+  const {installers:l}=await api("installers");window._ins=l;
+  shell("Угсрагчид",`<div class="card">${l.map(i=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(i.name)}${i.active?"":' <span class="pill st-cancelled">Идэвхгүй</span>'}</div>
+    <div class="s">${esc(i.phone||"")} · ${i.open_jobs} товлосон · ${i.done_jobs} дууссан</div></div>
+    <div style="display:flex;gap:6px">${i.active?`<button class="btn sec" style="padding:8px 10px" onclick="newLink(${i.id})">Линк</button>`:""}
+    <button class="btn sec" style="padding:8px 10px" onclick="setActive(${i.id},${i.active?0:1})">${i.active?"Хаах":"Нээх"}</button></div></div>`).join("")||'<div class="empty">Угсрагч бүртгээгүй байна</div>'}</div>
+   <h2>Шинэ угсрагч</h2><div class="card" style="padding:4px 14px 14px"><form id="nf"><label for="nn">Нэр / компани</label><input id="nn" required maxlength="80" placeholder="Жишээ: Бат (Сантехник ХХК)">
+   <label for="np">Утас</label><input id="np" inputmode="numeric" maxlength="12" placeholder="8 оронтой">
+   <button class="btn full" style="width:100%;margin-top:12px">Нэмэх</button></form></div>
+   <p class="note">Угсрагч бүр <b>хувийн линк</b>-тэй. Линкийг түүнд Messenger/SMS-ээр илгээхэд утсан дээрээ нээгээд «Add to Home screen» хийнэ. Захиалгад «Суурилуулах цаг» дарж угсрагчаа сонгоход тэр ажил түүний апп-д гарна. Дууссаны дараа зураг, шалгах хуудастайгаар Telegram-д мэдэгдэл ирнэ. Линк алдагдвал «Линк» дарж шинэчилнэ — хуучин нь ажиллахаа болино.</p>`,"inst");
+  $("#nf").onsubmit=async e=>{e.preventDefault();try{const r=await api("installers",{method:"POST",body:JSON.stringify({name:$("#nn").value,phone:$("#np").value})});showLink($("#nn").value,r.link);installers()}catch(x){if(x.message!=="auth")toast(x.message)}};
+}
+async function newLink(id){const name=(window._ins.find(i=>i.id===id)||{}).name||"";if(!confirm(name+": шинэ линк үүсгэх үү? Хуучин линк ажиллахаа болино."))return;
+  try{const r=await api(`installers/${id}/link`,{method:"POST",body:"{}"});showLink(name,r.link)}catch(x){if(x.message!=="auth")toast(x.message)}}
+async function setActive(id,a){try{await api(`installers/${id}/active`,{method:"POST",body:JSON.stringify({active:!!a})});installers()}catch(x){if(x.message!=="auth")toast(x.message)}}
+function showLink(name,link){
+  const d=document.createElement("div");d.className="sheet";
+  const msg=`Сайн байна уу! CleanSink суурилуулагчийн апп: ${link}\nУтсан дээрээ нээгээд «Add to Home screen» хийгээрэй. Энэ линкийг бусдад бүү дамжуулаарай.`;
+  d.innerHTML=`<div class="in"><h3>${esc(name)} — хувийн линк</h3><p class="note">Энэ линк зөвхөн одоо харагдана. Хуулж аваад угсрагчид илгээнэ үү.</p>
+  <textarea id="lk" rows="4" readonly>${esc(msg)}</textarea>
+  <div class="acts"><button class="btn sec" id="lc">Хаах</button><button class="btn" id="ly">${navigator.share?"Илгээх":"Хуулах"}</button></div></div>`;
+  document.body.appendChild(d);$("#lc").onclick=()=>d.remove();
+  $("#ly").onclick=async()=>{try{if(navigator.share)await navigator.share({text:msg});else{await navigator.clipboard.writeText(msg);toast("Хууллаа")}}catch(e){$("#lk").select()}};
+}
+
 async function tgTest(){
   const out=$("#tgr");out.textContent="Илгээж байна…";
   try{const j=await api("test-notify",{method:"POST",body:"{}"});const r=j.result||{};
@@ -254,6 +291,7 @@ async function route(){
     else if(h==="#/orders")await orders();
     else if(h==="#/report")await report();
     else if(h.startsWith("#/daily"))await daily(h.split("/")[2]);
+    else if(h==="#/installers")await installers();
     else if(h.startsWith("#/plans")){const q=h.split("/");await plans(q[2]&&decodeURIComponent(q[2]),q[3])}
     else await home();
   }catch(e){if(e.message!=="auth")shell("Алдаа",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`,"")}

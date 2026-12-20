@@ -269,8 +269,10 @@ async function supplier(request, db, path, url, env) {
       const tok = newToken(), code = newCode();
       const r = await db.prepare("INSERT INTO suppliers (name, phone, token_hash, code_hash) VALUES (?, ?, ?, ?)")
         .bind(name, digits(b.phone).slice(-8) || null, await sha256(tok), await sha256("scode:" + normCode(code))).run();
-      // Ижил нэртэй, холбоогүй багцуудыг энэ нийлүүлэгчид холбоно
-      await db.prepare("UPDATE supplier_batches SET supplier_id = ? WHERE supplier_id IS NULL AND lower(trim(supplier)) = lower(trim(?))").bind(r.meta.last_row_id, name).run();
+      // Ижил нэртэй, холбоогүй багцуудыг энэ нийлүүлэгчид холбоно; ганц нийлүүлэгч бол холбоогүй бүх багцыг
+      const { results: n } = await db.prepare("SELECT COUNT(*) AS c FROM suppliers").all();
+      await db.prepare(`UPDATE supplier_batches SET supplier_id = ?, supplier = ? WHERE supplier_id IS NULL ${n[0].c === 1 ? "" : "AND lower(trim(supplier)) = lower(trim(?))"}`)
+        .bind(...(n[0].c === 1 ? [r.meta.last_row_id, name] : [r.meta.last_row_id, name, name])).run();
       return json({ ok: true, id: r.meta.last_row_id, link: link(tok), code });
     }
     if (M === "POST" && path.length === 4) {

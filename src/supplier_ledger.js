@@ -89,7 +89,10 @@ export async function ledger(db, supplierId) {
     receivable: m.amount != null ? Math.max(0, m.amount - (m.received || 0)) : 0 }));
   let payments = pays, sales = alloc, man = manualOut;
   if (supplierId != null) {
-    out = out.filter((b) => b.supplier_id === supplierId);
+    // Нийлүүлэгчид холбоогүй багц: ганц нийлүүлэгч бүртгэлтэй бол түүнийх гэж үзнэ
+    const { results: act } = await db.prepare("SELECT id FROM suppliers WHERE active = 1").all();
+    const solo = act.length === 1 && act[0].id === supplierId;
+    out = out.filter((b) => b.supplier_id === supplierId || (solo && b.supplier_id == null));
     const ids = new Set(out.map((b) => b.id));
     payments = pays.filter((p) => ids.has(p.batch_id));
     sales = alloc.filter((a) => ids.has(a.batch_id));

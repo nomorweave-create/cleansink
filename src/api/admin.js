@@ -8,11 +8,14 @@
 //   POST /api/admin/installers/:id/link           — шинэ линк (хуучин линк ажиллахаа болино)
 //   POST /api/admin/installers/:id/active {active}
 //   GET  /api/admin/photos/:id                    — суурилуулалтын зураг
+//   GET  /api/admin/bot                           — чат ботын мэдээлэл + эзний тэмдэглэгээ
+//   POST /api/admin/bot/:item {verdict: ok|wrong|clear, note}
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
+import BOT from "../bot_data.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -105,6 +108,29 @@ export async function onRequest({ request, env, params }) {
     }
     const md = REPORTS[path[1]];
     return md ? json({ ok: true, date: path[1], markdown: md }) : json({ ok: false, error: "Тайлан олдсонгүй" }, 404);
+  }
+
+  // Чат ботын мэдээлэл: эзэн зөв/буруу гэж тэмдэглэнэ
+  if (path[0] === "bot") {
+    const ids = new Set(BOT.groups.flatMap((g) => g.items.map((i) => i.id)));
+    if (request.method === "GET" && path.length === 1) {
+      const { results } = await db.prepare("SELECT item_id, verdict, note, updated_at FROM bot_feedback").all();
+      return json({ ok: true, updated: BOT.updated, groups: BOT.groups, feedback: results });
+    }
+    if (request.method === "POST" && path.length === 2 && ids.has(path[1])) {
+      const b = await request.json().catch(() => ({}));
+      if (b.verdict === "clear") {
+        await db.prepare("DELETE FROM bot_feedback WHERE item_id = ?").bind(path[1]).run();
+        return json({ ok: true });
+      }
+      if (!["ok", "wrong"].includes(b.verdict)) return json({ ok: false, error: "verdict" }, 400);
+      await db.prepare(
+        `INSERT INTO bot_feedback (item_id, verdict, note, updated_at) VALUES (?, ?, ?, datetime('now'))
+         ON CONFLICT(item_id) DO UPDATE SET verdict = excluded.verdict, note = excluded.note, updated_at = excluded.updated_at`
+      ).bind(path[1], b.verdict, clean(b.note || "", 1000)).run();
+      return json({ ok: true });
+    }
+    return json({ ok: false, error: "Олдсонгүй" }, 404);
   }
 
   // Хэлтсүүдийн жилийн, сарын төлөвлөгөө

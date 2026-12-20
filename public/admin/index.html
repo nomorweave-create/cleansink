@@ -68,6 +68,12 @@ table.rep thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12.5p
 .hide{display:none!important}
 .phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.phs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#eef0f2;cursor:zoom-in}
 .tabs button{min-width:0}
+.bi{padding:12px 14px;border-top:1px solid var(--line)}.bi:first-child{border-top:0}
+.bi .t{font-weight:600;margin-bottom:4px}.bi .x{white-space:pre-wrap;font-size:14px;line-height:1.5;word-break:break-word}
+.bi.ok{background:#f3faf6}.bi.wrong{background:#fdf5f4}
+.vb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vb button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.vb button.on.g{background:var(--ok);border-color:var(--ok);color:#fff}.vb button.on.r{background:var(--bad);border-color:var(--bad);color:#fff}
+.bi textarea{margin-top:8px;font-size:14px}.bi .fbn{font-size:13px;color:var(--bad);margin-top:6px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -129,6 +135,7 @@ async function home(){
    <div class="kpi"><small>Энэ сарын захиалга</small><b>${s.orders||0}</b></div>
    <div class="kpi"><small>Шинэ (баталгаажаагүй)</small><b>${c.new_count||0}</b></div>
    <div class="kpi"><small>Суурилуулах ёстой</small><b>${c.to_install||0}</b></div></div>
+   <a class="btn sec" href="#/bot" style="margin-top:12px">🤖 Чат ботын мэдээлэл — зөв, бурууг шалгах</a>
    <h2>Сүүлийн захиалгууд</h2><div class="card">${orderRows(l.orders)}</div>`,"home");
 }
 
@@ -300,6 +307,40 @@ async function tgTest(){
   }catch(e){out.textContent="Алдаа: "+e.message}
 }
 
+
+let BOTD=null;
+async function bot(){
+  loading("Чат ботын мэдээлэл");
+  BOTD=await api("bot");renderBot();
+}
+function renderBot(){
+  const fb=Object.fromEntries((BOTD.feedback||[]).map(f=>[f.item_id,f]));
+  const all=BOTD.groups.flatMap(g=>g.items),nw=all.filter(i=>fb[i.id]?.verdict==="wrong").length,nok=all.filter(i=>fb[i.id]?.verdict==="ok").length;
+  const item=i=>{const f=fb[i.id]||{};return`<div class="bi ${esc(f.verdict||"")}" id="bi-${esc(i.id)}"><div class="t">${esc(i.title)}</div><div class="x">${esc(i.text)}</div>
+   <div class="vb"><button class="${f.verdict==="ok"?"on g":""}" onclick="botMark('${esc(i.id)}','ok')">✓ Зөв</button><button class="${f.verdict==="wrong"?"on r":""}" onclick="botWrong('${esc(i.id)}')">✗ Буруу</button>${f.verdict?`<button onclick="botMark('${esc(i.id)}','clear')">Арилгах</button>`:""}</div>
+   ${f.verdict==="wrong"&&f.note?`<div class="fbn">Зөв нь: ${esc(f.note)}</div>`:""}<div class="wf"></div></div>`};
+  shell("Чат ботын мэдээлэл",`<p class="note">FB/IG чатын бот хэрэглэгчдэд эдгээр мэдээлэл дээр тулгуурлан хариулдаг. Буруу хэсгийг «✗ Буруу» дарж, зөвийг нь бичээрэй. Шинэчилсэн: ${esc(BOTD.updated)}</p>
+   <div class="kpis"><div class="kpi"><small>Зөв гэж баталсан</small><b>${nok} / ${all.length}</b></div><div class="kpi"><small>Буруу гэж тэмдэглэсэн</small><b style="color:${nw?"var(--bad)":"inherit"}">${nw}</b></div></div>
+   ${nw?`<button class="btn" style="width:100%;margin-top:10px" onclick="botCopy()">Буруу гэснийг хуулах (Claude-д илгээх)</button>`:""}
+   ${BOTD.groups.map(g=>`<h2>${esc(g.title)}</h2><div class="card">${g.items.map(item).join("")}</div>`).join("")}`,"home",true);
+}
+async function botMark(id,v,note){
+  try{await api("bot/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify({verdict:v,note:note||""})});
+    BOTD.feedback=(BOTD.feedback||[]).filter(f=>f.item_id!==id);if(v!=="clear")BOTD.feedback.push({item_id:id,verdict:v,note:note||""});
+    const y=scrollY;renderBot();scrollTo(0,y);toast(v==="ok"?"Зөв гэж тэмдэглэлээ":v==="wrong"?"Буруу гэж тэмдэглэлээ":"Арилгалаа");
+  }catch(x){if(x.message!=="auth")toast(x.message)}
+}
+function botWrong(id){
+  const w=document.querySelector("#bi-"+CSS.escape(id)+" .wf");const prev=(BOTD.feedback||[]).find(f=>f.item_id===id)?.note||"";
+  w.innerHTML=`<textarea rows="3" placeholder="Юу нь буруу, зөв нь юу вэ?">${esc(prev)}</textarea><button class="btn" style="width:100%;margin-top:8px">Хадгалах</button>`;
+  const ta=w.querySelector("textarea");ta.focus();w.querySelector("button").onclick=()=>botMark(id,"wrong",ta.value.trim());
+}
+async function botCopy(){
+  const fb=Object.fromEntries((BOTD.feedback||[]).map(f=>[f.item_id,f]));
+  const t="Чат ботын буруу мэдээлэл:\n\n"+BOTD.groups.flatMap(g=>g.items).filter(i=>fb[i.id]?.verdict==="wrong").map(i=>`• ${i.title}\n  Зөв нь: ${fb[i.id].note||"(бичээгүй)"}`).join("\n\n");
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Хууллаа. Claude-ын чатад буулгаарай")}}catch(e){}
+}
+
 async function route(){
   if(!TOKEN)return renderLogin();
   const h=location.hash||"#/";
@@ -309,6 +350,7 @@ async function route(){
     else if(h==="#/report")await report();
     else if(h.startsWith("#/daily"))await daily(h.split("/")[2]);
     else if(h==="#/installers")await installers();
+    else if(h==="#/bot")await bot();
     else if(h.startsWith("#/plans")){const q=h.split("/");await plans(q[2]&&decodeURIComponent(q[2]),q[3])}
     else await home();
   }catch(e){if(e.message!=="auth")shell("Алдаа",`<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}<br><br><button class="btn" onclick="route()">Дахин оролдох</button></div>`,"")}

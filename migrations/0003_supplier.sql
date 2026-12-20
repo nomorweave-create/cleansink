@@ -33,3 +33,15 @@ CREATE TABLE IF NOT EXISTS suppliers (
 ALTER TABLE supplier_batches ADD COLUMN supplier_id INTEGER;
 ALTER TABLE supplier_batches ADD COLUMN colors TEXT;            -- {"Цагаан":{"qty":6,"off":0},"Саарал":{...},"Хар":{...}}
 ALTER TABLE supplier_payments ADD COLUMN confirmed_at TEXT;     -- нийлүүлэгч «Хүлээн авсан» дарсан цаг
+
+-- Гараар бүртгэх борлуулалт (апп-аас өмнө, туршилт, бартер) — нийлүүлэгчид зарагдсанд тооцогдоно
+CREATE TABLE IF NOT EXISTS supplier_manual_sales (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_id    INTEGER NOT NULL,
+  color       TEXT NOT NULL,                 -- Цагаан | Саарал | Хар
+  qty         INTEGER NOT NULL,
+  kind        TEXT NOT NULL,                 -- before_app | trial | barter | other
+  sold_at     TEXT NOT NULL,
+  note        TEXT,                          -- нийлүүлэгчид харагдахгүй
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);

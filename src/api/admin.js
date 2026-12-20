@@ -17,13 +17,15 @@
 //   POST /api/admin/supplier/batches/:id {...}    — засах
 //   POST /api/admin/supplier/payments {batch_id, amount, paid_at, note}
 //   POST /api/admin/supplier/payments/:id/delete
+//   POST /api/admin/supplier/manual {batch_id, color, qty, kind: before_app|trial|barter|other, sold_at, note} — гараар борлуулалт
+//   POST /api/admin/supplier/manual/:id/delete
 import { json, isAdmin, clean, digits, logEvent, notifyOwner, sha256, newToken, newCode, normCode, parseDataUrl } from "../lib.js";
 import { markPaid } from "../payments.js";
 import { pushReady, pushToInstaller } from "../push.js";
 import REPORTS from "../reports_data.js";
 import PLANS from "../plans_data.js";
 import BOT from "../bot_data.js";
-import { ledger, COLORS } from "../supplier_ledger.js";
+import { ledger, COLORS, KINDS } from "../supplier_ledger.js";
 
 const STATUSES = ["new", "awaiting_payment", "paid", "scheduled", "installed", "cancelled"];
 
@@ -286,7 +288,7 @@ async function supplier(request, db, path, url) {
   if (M === "GET" && path.length === 1) {
     const L = await ledger(db);
     const { results: sups } = await db.prepare("SELECT id, name, phone, active FROM suppliers ORDER BY active DESC, name").all();
-    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS });
+    return json({ ok: true, ...L, suppliers: sups, color_list: COLORS, kinds: KINDS });
   }
   if (M !== "POST") return json({ ok: false, error: "not found" }, 404);
   const b = await request.json().catch(() => ({}));
@@ -310,6 +312,11 @@ async function supplier(request, db, path, url) {
     if (!(qty > 0)) return json({ ok: false, error: "Ядаж нэг өнгөнд ширхэг оруулна уу" }, 400);
     if (!(cost >= 0)) return json({ ok: false, error: "Өртөг буруу" }, 400);
     if (!at) return json({ ok: false, error: "Огноо буруу" }, 400);
+    if (path.length === 3) {
+      const { results: man } = await db.prepare("SELECT color, SUM(qty) AS n FROM supplier_manual_sales WHERE batch_id = ? GROUP BY color").bind(int(path[2])).all();
+      for (const m of man) if (colors[m.color] && colors[m.color].qty < colors[m.color].off + m.n)
+        return json({ ok: false, error: `${m.color}: гараар бүртгэсэн ${m.n} ш борлуулалтаас бага байж болохгүй` }, 400);
+    }
     const cj = JSON.stringify(colors);
     if (path.length === 3) {
       await db.prepare("UPDATE supplier_batches SET supplier=?, supplier_id=?, qty=?, unit_cost=?, taken_at=?, offline_sold=?, colors=?, note=? WHERE id=?")
@@ -327,6 +334,26 @@ async function supplier(request, db, path, url) {
     if (!(amt > 0) || !at) return json({ ok: false, error: "Дүн эсвэл огноо буруу" }, 400);
     await db.prepare("INSERT INTO supplier_payments (batch_id, amount, paid_at, note) VALUES (?, ?, ?, ?)")
       .bind(batch.id, amt, at, clean(b.note, 300)).run();
+    return json({ ok: true });
+  }
+  // Гараар бүртгэх борлуулалт: апп-аас өмнө, туршилт, бартер...
+  if (path[1] === "manual" && path.length === 2) {
+    const qty = int(b.qty), at = ymdOk(b.sold_at), color = COLORS.includes(b.color) ? b.color : null;
+    const batch = await db.prepare("SELECT id FROM supplier_batches WHERE id = ?").bind(int(b.batch_id)).first();
+    if (!batch) return json({ ok: false, error: "Багц сонгоно уу" }, 400);
+    if (!color) return json({ ok: false, error: "Өнгө сонгоно уу" }, 400);
+    if (!KINDS[b.kind]) return json({ ok: false, error: "Төрөл сонгоно уу" }, 400);
+    if (!(qty > 0 && qty <= 1000) || !at) return json({ ok: false, error: "Тоо эсвэл огноо буруу" }, 400);
+    const L = await ledger(db);
+    const col = L.batches.find((x) => x.id === batch.id)?.cols.find((c) => c.color === color || c.color === "Тодорхойгүй");
+    const free = col ? col.qty - col.off : 0;
+    if (qty > free) return json({ ok: false, error: `Энэ багцад ${color} өнгийн гараар бүртгэх боломжтой ${Math.max(0, free)} ш л байна` }, 400);
+    await db.prepare("INSERT INTO supplier_manual_sales (batch_id, color, qty, kind, sold_at, note) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(batch.id, color, qty, b.kind, at, clean(b.note, 300)).run();
+    return json({ ok: true });
+  }
+  if (path[1] === "manual" && path[3] === "delete") {
+    await db.prepare("DELETE FROM supplier_manual_sales WHERE id = ?").bind(int(path[2])).run();
     return json({ ok: true });
   }
   if (path[1] === "payments" && path[3] === "delete") {

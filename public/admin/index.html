@@ -374,6 +374,8 @@ async function supplier(){
     ${S.unassigned>0?`<p class="note" style="color:var(--bad)">⚠ ${S.unassigned} ш зарагдсан захиалга аль ч багцад багтсангүй (тухайн өнгө дууссан) — шинэ багц бүртгэнэ үү.</p>`:""}
     <h2>Багцууд</h2>${bs.map(batch).join("")||'<div class="card"><div class="empty">Багц бүртгээгүй байна. Доороос эхний багцаа (жишээ нь 14 ш) нэмнэ үү.</div></div>'}
     <button class="btn" style="width:100%" onclick="supBatch()">＋ Шинэ багц бүртгэх</button>
+    <h2>Гараар бүртгэсэн борлуулалт (апп-аас өмнө, туршилт, бартер)</h2><div class="card">${S.manual.map(m=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(m.kind_label)}</div><div class="s">${dot(m.color)}${esc(m.color)} · ${m.qty} ш · ${esc(m.sold_at)} · Багц ${bs.findIndex(b=>b.id===m.batch_id)+1}${m.note?" · "+esc(m.note):""}</div></div><button class="btn sec" style="padding:6px 10px" onclick="supDelMan(${m.id})">Устгах</button></div>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
+    ${bs.length?`<button class="btn sec" style="width:100%;margin-top:10px" onclick="supMan()">＋ Гараар борлуулалт нэмэх</button>`:""}
     <h2>Нийлүүлэгчид төлсөн төлбөр</h2><div class="card">${S.payments.map(p=>{const i=bs.findIndex(b=>b.id===p.batch_id);return`<div class="row" style="cursor:default"><div class="main"><div class="t">${money(p.amount)}</div><div class="s">${esc(p.paid_at)} · Багц ${i+1}${p.note?" · "+esc(p.note):""}</div>${p.confirmed_at?`<div class="s" style="color:var(--ok)">✓ Нийлүүлэгч хүлээн авснаа баталгаажуулсан</div>`:`<div class="s">Нийлүүлэгч баталгаажуулаагүй</div>`}</div><button class="btn sec" style="padding:6px 10px" onclick="supDelPay(${p.id})">Устгах</button></div>`}).join("")||'<div class="empty">Төлбөр бүртгээгүй</div>'}</div>
     <h2>Нийлүүлэгчийн апп</h2><div class="card">${sups.map(x=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(x.name)}${x.active?"":' <span class="pill st-cancelled">Хаалттай</span>'}</div><div class="s">${esc(x.phone||"")}</div></div>
       <div style="display:flex;gap:6px">${x.active?`<button class="btn sec" style="padding:8px 10px" onclick="supLink(${x.id})">Линк</button>`:""}<button class="btn sec" style="padding:8px 10px" onclick="supActive(${x.id},${x.active?0:1})">${x.active?"Хаах":"Нээх"}</button></div></div>`).join("")||'<div class="empty">Нийлүүлэгч бүртгээгүй</div>'}
@@ -381,7 +383,7 @@ async function supplier(){
       <label for="sp">Утас</label><input id="sp" inputmode="numeric" maxlength="12" placeholder="8 оронтой"><button class="btn" style="width:100%;margin-top:12px">Нэмэх, линк үүсгэх</button></form></div>
     <p class="note">Нийлүүлэгч tsever-hub.com/supplier апп-аар өөрийн багц, өнгө бүрийн зарагдсан/үлдсэн тоо, төлбөр, өрөө харж, төлбөр хүлээн авснаа баталгаажуулна. Худалдан авагчийн нэр, утас, хаяг түүнд харагдахгүй.</p>
     <h2>Тооцоонд орсон захиалга (апп-аас)</h2><div class="card">${S.sales.map(o=>`<a class="row" href="#/o/${encodeURIComponent(o.order_no)}"><div class="main"><div class="t">${esc(o.name)} · ${esc(o.order_no)}</div><div class="s">${dt(o.created_at)} · Багц ${bs.findIndex(b=>b.id===o.batch_id)+1}</div></div><div style="white-space:nowrap">${dot(o.color)}${esc(o.color)}${o.color_known?"":" ?"} · ${o.qty} ш</div></a>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
-    <p class="note">Зарагдсан тоог эзний аппын захиалгаас автоматаар авна: «Төлбөр орсон», «Товлосон», «Суурилуулсан» төлөвтэй захиалга (эхний багц авсан өдрөөс хойш), захиалгын өнгөөр. Апп-д бүртгэгдээгүй зарсан бол багцын «Засах» → тухайн өнгөний «гараар зарсан»-д оруулна.</p>`,"home",true);
+    <p class="note">Зарагдсан тоог эзний аппын захиалгаас автоматаар авна: «Төлбөр орсон», «Товлосон», «Суурилуулсан» төлөвтэй захиалга (эхний багц авсан өдрөөс хойш), захиалгын өнгөөр. Апп-д бүртгэгдээгүй (апп-аас өмнө зарсан, туршилтын, бартер) борлуулалтыг «＋ Гараар борлуулалт нэмэх»-ээр өнгөөр нь оруулна — нийлүүлэгчийн тооцоонд зарагдсанд тооцогдоно.</p>`,"home",true);
   $("#sf").onsubmit=async e=>{e.preventDefault();const n=$("#sn").value;try{const r=await api("supplier/accounts",{method:"POST",body:JSON.stringify({name:n,phone:$("#sp").value})});supShowLink(n,r);supplier()}catch(x){if(x.message!=="auth")toast(x.message)}};
 }
 function supShowLink(name,r){showLink(name,r.link,r.code,`Сайн байна уу! CleanSink нийлүүлэгчийн тооцооны апп: ${r.link}\nНэвтрэх код: ${r.code}\nЭндээс багц, өнгө бүрийн зарагдсан ба үлдсэн тоо, төлбөр, үлдэгдлээ харна. Утсандаа «Add to Home Screen» хийж болно. Линк, кодоо бусдад бүү дамжуулаарай.`)}
@@ -396,7 +398,8 @@ function supSheet(html,onSave){
 function supBatch(id){
   const last=SUP.batches.at(-1);
   const b=id?SUP.batches.find(x=>x.id===id):{supplier:last?.supplier||"",supplier_id:last?.supplier_id||null,unit_cost:last?.unit_cost||"",taken_at:today(),note:"",cols:[]};
-  const col=c=>b.cols.find(x=>x.color===c)||{qty:"",off:0};
+  let raw={};try{raw=JSON.parse(b.colors||"{}")||{}}catch(e){}
+  const col=c=>({qty:(b.cols.find(x=>x.color===c)||{}).qty??"",off:raw[c]?.off||0});
   const legacy=id&&b.cols.length===1&&b.cols[0].color==="Тодорхойгүй";
   const sups=(SUP.suppliers||[]).filter(x=>x.active||x.id===b.supplier_id);
   const who=sups.length?`<select id="ux">${sups.map(x=>`<option value="${x.id}" ${x.id===b.supplier_id||(!b.supplier_id&&x.name===b.supplier)?"selected":""}>${esc(x.name)}</option>`).join("")}<option value="">Бусад (апп-гүй)</option></select><input id="ua" class="${b.supplier_id||sups.some(x=>x.name===b.supplier)||!b.supplier?"hide":""}" style="margin-top:6px" maxlength="80" value="${esc(b.supplier)}" placeholder="Нийлүүлэгчийн нэр">`
@@ -404,13 +407,13 @@ function supBatch(id){
   supSheet(`<h3>${id?"Багц засах":"Шинэ багц"}</h3>
    <label for="ux">Нийлүүлэгч</label>${who}
    ${legacy?`<p class="note" style="color:var(--warn)">Энэ багцад өнгө оруулаагүй байна (${b.qty} ш). Өнгө бүрээр нь хуваана уу.</p>`:""}
-   <table class="rep" style="margin-top:10px"><thead><tr><th>Өнгө</th><th>Авсан (ш)</th><th>Гараар зарсан</th></tr></thead><tbody>
-   ${SUP.color_list.map((c,i)=>`<tr><td>${dot(c)}${esc(c)}</td><td><input id="q${i}" inputmode="numeric" style="padding:8px;text-align:right" value="${esc(col(c).qty)}" placeholder="0"></td><td><input id="o${i}" inputmode="numeric" style="padding:8px;text-align:right" value="${esc(col(c).off||"")}" placeholder="0"></td></tr>`).join("")}
+   <table class="rep" style="margin-top:10px"><thead><tr><th>Өнгө</th><th>Авсан (ш)</th></tr></thead><tbody>
+   ${SUP.color_list.map((c,i)=>`<tr><td>${dot(c)}${esc(c)}</td><td><input id="q${i}" inputmode="numeric" style="padding:8px;text-align:right;max-width:140px" value="${esc(col(c).qty)}" placeholder="0"><input id="o${i}" type="hidden" value="${col(c).off}"></td></tr>`).join("")}
    </tbody></table><p class="note" id="uqt"></p>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="ud">Авсан огноо</label><input id="ud" type="date" value="${esc(b.taken_at)}"></div>
    <div><label for="uu">Нэгжийн өртөг (₮)</label><input id="uu" inputmode="numeric" value="${esc(b.unit_cost||"")}" placeholder="1500000"></div></div>
    <label for="un">Тэмдэглэл</label><input id="un" maxlength="300" value="${esc(b.note||"")}">
-   <p class="note">«Гараар зарсан» — эзний апп-д захиалгаар бүртгэгдээгүй зарсан ширхэг.</p>`,
+   <p class="note">Апп-аас өмнө зарсан, туршилтын, бартер борлуулалтыг «＋ Гараар борлуулалт нэмэх»-ээр бүртгэнэ.</p>`,
    ()=>{const colors={};SUP.color_list.forEach((c,i)=>colors[c]={qty:$("#q"+i).value||0,off:$("#o"+i).value||0});
      const sid=$("#ux")?$("#ux").value:"";
      return api("supplier/batches"+(id?"/"+id:""),{method:"POST",body:JSON.stringify({supplier_id:sid?Number(sid):null,supplier:$("#ua").value,colors,taken_at:$("#ud").value,unit_cost:$("#uu").value,note:$("#un").value})})});
@@ -426,6 +429,19 @@ function supPay(id){
    <label for="pn">Тэмдэглэл</label><input id="pn" maxlength="300" placeholder="Жишээ: Хаан банкаар шилжүүлсэн">`,
    ()=>api("supplier/payments",{method:"POST",body:JSON.stringify({batch_id:id,amount:$("#pa").value,paid_at:$("#pd").value,note:$("#pn").value})}));
 }
+function supMan(){
+  const bs=SUP.batches,def=bs.find(b=>b.stock>0)||bs[0];
+  supSheet(`<h3>Гараар борлуулалт</h3>
+   <label for="mk">Төрөл</label><select id="mk">${Object.entries(SUP.kinds).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="mc">Өнгө</label><select id="mc">${SUP.color_list.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+   <div><label for="mq">Ширхэг</label><input id="mq" inputmode="numeric" value="1"></div></div>
+   <label for="mb">Багц</label><select id="mb">${bs.map((b,i)=>`<option value="${b.id}" ${b===def?"selected":""}>Багц ${i+1} · ${esc(b.taken_at)} · үлдсэн ${b.stock} ш</option>`).join("")}</select>
+   <label for="md">Огноо</label><input id="md" type="date" value="${today()}">
+   <label for="mn">Тэмдэглэл</label><input id="mn" maxlength="300" placeholder="Жишээ: хэнд, юугаар бартер хийсэн">
+   <p class="note">Нийлүүлэгчид зарагдсан гэж тооцогдоно. Тэмдэглэл нийлүүлэгчид харагдахгүй.</p>`,
+   ()=>api("supplier/manual",{method:"POST",body:JSON.stringify({kind:$("#mk").value,color:$("#mc").value,qty:$("#mq").value,batch_id:Number($("#mb").value),sold_at:$("#md").value,note:$("#mn").value})}));
+}
+async function supDelMan(id){if(!confirm("Энэ бүртгэлийг устгах уу?"))return;try{await api(`supplier/manual/${id}/delete`,{method:"POST",body:"{}"});toast("Устгалаа");supplier()}catch(x){if(x.message!=="auth")toast(x.message)}}
 async function supDelPay(id){if(!confirm("Энэ төлбөрийг устгах уу?"))return;try{await api(`supplier/payments/${id}/delete`,{method:"POST",body:"{}"});toast("Устгалаа");supplier()}catch(x){if(x.message!=="auth")toast(x.message)}}
 
 async function route(){

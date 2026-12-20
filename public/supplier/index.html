@@ -100,6 +100,7 @@ async function render(){
   <h2>Төлбөр</h2><div class="card">${d.payments.map(p=>`<div class="row"><div class="m"><div class="t">${money(p.amount)}</div><div class="s">${esc(p.paid_at)} · Багц ${bi(p.batch_id)}${p.note?" · "+esc(p.note):""}</div></div>
    ${p.confirmed_at?'<span class="pill ok">✓ Хүлээн авсан</span>':`<button class="btn" onclick="confirmPay(${p.id},this)">Хүлээн авсан</button>`}</div>`).join("")||'<div class="empty">Төлбөр алга</div>'}</div>
   <h2>Зарагдсан (сүүлийнх)</h2><div class="card">${d.sales.slice().reverse().slice(0,50).map(s=>`<div class="row"><div class="m"><div class="t">${esc(s.order_no)}</div><div class="s">${day(s.created_at)} · Багц ${bi(s.batch_id)}</div></div><div>${dot(s.color)}${esc(s.color)} · ${s.qty} ш</div></div>`).join("")||'<div class="empty">Одоогоор алга</div>'}</div>
+  ${d.manual.length?`<h2>Гараар бүртгэсэн борлуулалт</h2><div class="card">${d.manual.map(m=>`<div class="row"><div class="m"><div class="t">${esc(m.kind_label)}</div><div class="s">${esc(m.sold_at)} · Багц ${bi(m.batch_id)}</div></div><div>${dot(m.color)}${esc(m.color)} · ${m.qty} ш</div></div>`).join("")}</div>`:""}
   <p class="hint">Зарагдсан тоо CleanSink-ийн захиалгын системээс автоматаар шинэчлэгдэнэ. Асуух зүйл байвал 7232 1888.</p></main>`;
 }
 async function confirmPay(id,b){if(!confirm("Энэ төлбөрийг хүлээн авсан уу?"))return;b.disabled=true;try{await api(`payments/${id}/confirm`,{method:"POST",body:"{}"});toast("Баталгаажлаа");render()}catch(e){b.disabled=false;if(e.message!=="auth")toast(e.message)}}

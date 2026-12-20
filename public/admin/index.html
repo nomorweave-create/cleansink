@@ -574,8 +574,8 @@ function prodSection(S){
    ${mv?`<h2>Нэмэлт бүтээгдэхүүний хөдөлгөөн</h2><div class="card">${mv}</div>`:""}`;
 }
 function prodStarter(){
-  // Ари 2026.12.20: жижиг — бөөрөнхий товчлууртай; энгийн — 50,000₮; мэдрэгчтэй (touch) — 60,000₮
-  const R=[["Алсын удирдлага — жижиг (бөөрөнхий товчлууртай)",""],["Алсын удирдлага — энгийн","50000"],["Алсын удирдлага — мэдрэгчтэй (touch)","60000"],["Хоолойн томруулагч",""]];
+  // Ари 2026.12.20: жижиг — бөөрөнхий товчлууртай 40,000₮; энгийн — 50,000₮; мэдрэгчтэй (touch) — 60,000₮
+  const R=[["Алсын удирдлага — жижиг (бөөрөнхий товчлууртай)","40000"],["Алсын удирдлага — энгийн","50000"],["Алсын удирдлага — мэдрэгчтэй (touch)","60000"],["Хоолойн томруулагч",""]];
   supSheet(`<h3>Нэмэлт бүтээгдэхүүн нэмэх</h3><p class="note" style="margin:0">Нэрийг нь жинхэнэ нэрээр нь сольж, өртөг (нийлүүлэгчид төлөх) ба зарах үнийг оруулна. Хоосон үлдээсэн мөр нэмэгдэхгүй.</p>
    ${R.map((r,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-top:8px"><label for="sn${i}">Нэр</label><input id="sn${i}" maxlength="80" value="${esc(r[0])}">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="sc${i}">Өртөг ₮</label><input id="sc${i}" inputmode="numeric" placeholder="0" value="${esc(r[1])}"></div><div><label for="sp${i}">Зарах үнэ ₮</label><input id="sp${i}" inputmode="numeric"></div></div></div>`).join("")}`,

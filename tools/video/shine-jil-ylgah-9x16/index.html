@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  :root { --navy: #0f2440; --gold: #c9a46a; --gold-dark: #8a6a30; --paper: #f7f4ee; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .full video { width: 100%; height: 100%; object-fit: cover; }
+  #hog { position: absolute; left: -54px; top: -96px; width: 1188px; height: 2112px; transform-origin: 50% 62%; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,20,38,.86) 0, rgba(9,20,38,.80) 600px, rgba(9,20,38,0) 960px); }
+  /* Бүх бичиг y 306–1248 */
+  .title { position: absolute; left: 80px; top: 370px; width: 940px; color: #fff; font-weight: 800; line-height: 1.16; letter-spacing: -0.025em; }
+  .title span { display: block; white-space: nowrap; }
+  .title .g { color: #e6c48c; }
+  .ink { color: var(--navy); } .ink .g { color: var(--gold-dark); }
+  .note { position: absolute; left: 80px; top: 590px; color: #fff; font-size: 36px; line-height: 1.3; font-weight: 600; }
+  #chip { position: absolute; left: 80px; top: 306px; height: 74px; padding: 0 30px; border-radius: 37px; background: var(--gold); color: var(--navy); font-size: 40px; font-weight: 800; line-height: 74px; white-space: nowrap; }
+  #s-dirty { background: radial-gradient(120% 70% at 50% 62%, #234a7c 0, #0f2440 70%); }
+  #s-clean { background: radial-gradient(120% 70% at 50% 62%, #ffffff 0, #f7f4ee 60%, #ece5d8 100%); }
+  .it { position: absolute; top: 720px; width: 300px; }
+  .lab { height: 70px; margin-bottom: 40px; font-size: 48px; font-weight: 700; line-height: 70px; text-align: center; color: #fff; }
+  #s-clean .lab { color: var(--navy); }
+  .ok { position: absolute; left: 100px; top: 790px; width: 100px; height: 100px; border-radius: 50px; background: #2f8d63; display: flex; align-items: center; justify-content: center; }
+  #card { background: radial-gradient(90% 55% at 50% 68%, #28507f 0, #0f2440 75%); z-index: 3; }
+  #snow i { position: absolute; border-radius: 50%; }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; color: #fff; white-space: nowrap; }
+  #slogan { top: 310px; font-size: 50px; font-weight: 700; color: #e6c48c; }
+  #pct { top: 368px; font-size: 200px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
+  #old { top: 592px; font-size: 56px; font-weight: 700; color: #b9c4d3; }
+  #old b { position: relative; font-weight: 700; }
+  #strike { position: absolute; left: -10px; right: -10px; top: 32px; height: 6px; border-radius: 3px; background: #e6c48c; transform-origin: 0 50%; }
+  #price { top: 652px; font-size: 132px; font-weight: 800; color: #e6c48c; letter-spacing: -0.04em; line-height: 1.15; }
+  #till { top: 812px; font-size: 46px; font-weight: 700; }
+  #incl { top: 884px; font-size: 42px; font-weight: 600; line-height: 1.3; }
+  #cta { position: absolute; top: 1010px; left: 220px; width: 640px; height: 144px; border-radius: 72px; background: var(--gold); color: var(--navy); font-size: 84px; font-weight: 800; line-height: 144px; text-align: center; }
+  #web { top: 1174px; font-size: 54px; font-weight: 700; }
+  #units { position: absolute; left: 0; top: 1270px; width: 1080px; height: 420px; }
+  #units img { position: absolute; bottom: 0; height: 400px; }
+  #u1 { left: 120px; } #u2 { left: 404px; } #u3 { left: 690px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#8d97a5"/><stop offset=".22" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#c3cbd5"/><stop offset=".8" stop-color="#eef2f6"/><stop offset="1" stop-color="#7f8997"/></linearGradient>
+<linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#173763"/><stop offset=".25" stop-color="#3f74b8"/><stop offset=".6" stop-color="#25518c"/><stop offset="1" stop-color="#122c50"/></linearGradient>
+<linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#1f6b4a"/><stop offset=".2" stop-color="#6fc79c"/><stop offset=".5" stop-color="#2f8d63"/><stop offset="1" stop-color="#17573b"/></linearGradient>
+<linearGradient id="gp" x1="0" x2="1"><stop offset="0" stop-color="#d3a671"/><stop offset="1" stop-color="#c0915b"/></linearGradient>
+<linearGradient id="gs" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b5622a"/><stop offset="1" stop-color="#8a431a"/></linearGradient>
+<g id="can"><ellipse cx="140" cy="572" rx="120" ry="16" fill="#000" opacity=".22"/>
+<path d="M50 110 L72 76 H208 L230 110 V530 L212 566 H68 L50 530Z" fill="url(#gb)"/>
+<path d="M50 110 L72 76 H208 L230 110Z" fill="url(#gm)"/><path d="M50 530 H230 L212 566 H68Z" fill="url(#gm)"/>
+<ellipse cx="140" cy="76" rx="68" ry="15" fill="#dfe5ec"/><ellipse cx="140" cy="76" rx="54" ry="10" fill="#a9b3c0"/><ellipse cx="140" cy="80" rx="20" ry="6" fill="#eef2f6"/>
+<rect x="50" y="270" width="180" height="96" fill="#e9eef4" opacity=".94"/><rect x="50" y="284" width="180" height="6" fill="#c9a46a"/><rect x="50" y="346" width="180" height="6" fill="#c9a46a"/>
+<rect x="76" y="118" width="16" height="402" rx="8" fill="#fff" opacity=".35"/></g>
+<g id="glass"><ellipse cx="140" cy="572" rx="110" ry="16" fill="#000" opacity=".22"/>
+<path d="M112 26 H168 V170 C168 220 222 232 222 300 V540 Q222 570 194 570 H86 Q58 570 58 540 V300 C58 232 112 220 112 170Z" fill="url(#gg)" opacity=".95"/>
+<rect x="104" y="14" width="72" height="34" rx="8" fill="#c9a46a"/><rect x="104" y="60" width="72" height="12" rx="6" fill="#1b5f42"/>
+<rect x="58" y="350" width="164" height="130" fill="#f3efe5"/><rect x="58" y="362" width="164" height="5" fill="#c9a46a"/><rect x="58" y="462" width="164" height="5" fill="#c9a46a"/>
+<path d="M82 300 C84 262 122 236 124 180" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".5"/><rect x="76" y="500" width="12" height="44" rx="6" fill="#fff" opacity=".45"/></g>
+<g id="paper"><ellipse cx="140" cy="572" rx="130" ry="16" fill="#000" opacity=".22"/>
+<path d="M30 250 L140 214 L250 250 V540 L140 572 L30 540Z" fill="url(#gp)"/><path d="M140 286 L250 250 V540 L140 572Z" fill="#a97c49"/>
+<path d="M30 250 L140 214 L250 250 L140 286Z" fill="#e2bd8d"/><path d="M84 232 L196 268 V320 L170 312 V260 L62 240Z" fill="#efe1c6" opacity=".8"/>
+<g transform="rotate(-7 140 160)"><rect x="70" y="60" width="130" height="172" rx="4" fill="#fbfaf6" stroke="#aeb6c1" stroke-width="4"/><path d="M88 92H182M88 118H182M88 144H160M88 170H176" stroke="#b9c0ca" stroke-width="8" stroke-linecap="round"/></g>
+<path d="M30 250 L140 286 V572 L30 540Z" fill="url(#gp)"/><path d="M52 470 L112 488 M52 496 L96 509" stroke="#8a6338" stroke-width="7" stroke-linecap="round"/></g>
+</defs></svg>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36" data-width="1080" data-height="1920">
+  <video id="v1" class="clip full" style="z-index:0" src="assets/ugaaltuur.mp4" muted playsinline data-start="11" data-duration="3" data-track-index="0"></video>
+  <video id="v2" class="clip full" style="z-index:0" src="assets/butlalt.mp4" muted playsinline data-start="14" data-duration="3.5" data-track-index="0"></video>
+  <video id="v3" class="clip full" style="z-index:0" src="assets/ursgal.mp4" muted playsinline data-start="17.5" data-duration="4" data-track-index="0"></video>
+
+  <div id="s-hook" class="clip full" style="z-index:1" data-start="0" data-duration="4" data-track-index="1">
+    <img id="hog" src="assets/hog.jpg" alt=""><div class="shade"></div>
+    <div id="chip">Шинэ жилийн хямдрал −20%</div>
+    <div class="title" id="t0" style="font-size:70px;top:410px"><span class="a">Нойтон хоолоо</span><span class="b g">хогийн саванд хийдэг үү?</span></div>
+  </div>
+  <div id="s-dirty" class="clip full" style="z-index:1" data-start="4" data-duration="7" data-track-index="1">
+    <div id="t1" class="title " style="font-size:78px"><span class="a">Лааз, шил, цаасанд</span><span class="b g">хоол наалдана</span></div>
+    <div id="t2" class="title " style="font-size:78px"><span class="a">Дараа нь нэг бүрчлэн</span><span class="b g">ялгаж, цэвэрлэх болдог</span></div>
+    <div class="it d" style="left:60px"><div class="lab">Лааз</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#can"/><g class="sauce"><path d="M48 168C90 146 190 150 232 172V262C232 286 210 286 210 262V240C210 222 190 222 190 242V330C190 356 164 356 164 330V250C164 232 142 232 142 252V288C142 310 118 310 118 288V244C118 228 96 228 96 246V392C96 416 72 416 72 392V240C72 226 48 226 48 210Z" fill="url(#gs)"/></g><g transform="translate(120 190)"><g class="bit"><g transform="rotate(-14)"><path d="M0 0C30 -46 92 -44 116 -8C86 26 34 30 0 0Z" fill="#5f9e3c"/><path d="M6 0C40 -12 78 -12 108 -8" stroke="#a9d27f" stroke-width="5" fill="none"/></g></g></g><g transform="translate(60 360)"><g class="bit"><g transform="rotate(8)"><path d="M0 0C10 -60 90 -72 116 -16C122 6 104 14 94 -2C74 -34 40 -30 26 6C18 20 -2 18 0 0Z" fill="#ef8b2c"/><path d="M14 0C24 -44 80 -52 104 -12" stroke="#ffd9a0" stroke-width="7" fill="none" stroke-linecap="round"/></g></g></g><g transform="translate(70 470)"><g class="bit"><g transform="rotate(-6)"><g fill="none" stroke-linecap="round"><path d="M0 0C24 -34 56 30 84 -4S136 -20 150 14" stroke="#f0d48a" stroke-width="11"/><path d="M4 22C38 -10 62 48 96 18S140 14 150 44" stroke="#e2bd66" stroke-width="11"/></g></g></g></g><g transform="translate(150 420)"><g class="bit"><g transform="rotate(12)"><path d="M0 0C0 -44 64 -44 66 0L54 -8L42 4L30 -8L16 4Z" fill="#f3dcc2"/></g></g></g></svg></div><div class="it d" style="left:390px"><div class="lab">Шил</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#glass"/><g class="sauce"><path d="M58 300C96 274 186 274 222 300V398C222 420 200 420 200 398V372C200 354 178 354 178 374V446C178 470 152 470 152 446V366C152 348 130 348 130 368V410C130 432 106 432 106 410V360C106 344 84 344 84 362V430C84 450 58 450 58 430Z" fill="url(#gs)"/></g><g transform="translate(66 320)"><g class="bit"><g transform="rotate(-4)"><g fill="none" stroke-linecap="round"><path d="M0 0C24 -34 56 30 84 -4S136 -20 150 14" stroke="#f0d48a" stroke-width="11"/><path d="M4 22C38 -10 62 48 96 18S140 14 150 44" stroke="#e2bd66" stroke-width="11"/></g></g></g></g><g transform="translate(70 470)"><g class="bit"><g transform="rotate(18)"><path d="M0 0C30 -46 92 -44 116 -8C86 26 34 30 0 0Z" fill="#5f9e3c"/><path d="M6 0C40 -12 78 -12 108 -8" stroke="#a9d27f" stroke-width="5" fill="none"/></g></g></g><g transform="translate(110 414)"><g class="bit"><g transform="rotate(-12)"><path d="M0 0C10 -60 90 -72 116 -16C122 6 104 14 94 -2C74 -34 40 -30 26 6C18 20 -2 18 0 0Z" fill="#ef8b2c"/><path d="M14 0C24 -44 80 -52 104 -12" stroke="#ffd9a0" stroke-width="7" fill="none" stroke-linecap="round"/></g></g></g><g transform="translate(84 240)"><g class="bit"><g transform="rotate(-10)"><path d="M0 0C0 -44 64 -44 66 0L54 -8L42 4L30 -8L16 4Z" fill="#f3dcc2"/></g></g></g></svg></div><div class="it d" style="left:720px"><div class="lab">Цаас</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#paper"/><g class="sauce"><path d="M30 262C70 300 120 296 140 300C180 296 226 276 250 258V360C250 382 228 382 228 360V346C228 330 206 330 206 350V424C206 448 180 448 180 424V366C180 348 156 348 156 368V398C156 420 130 420 130 398V360C130 344 106 344 106 362V456C106 478 82 478 82 456V350C82 336 56 336 56 354V390C56 410 30 410 30 390Z" fill="url(#gs)"/></g><g transform="translate(40 250)"><g class="bit"><g transform="rotate(-6)"><path d="M0 0C10 -60 90 -72 116 -16C122 6 104 14 94 -2C74 -34 40 -30 26 6C18 20 -2 18 0 0Z" fill="#ef8b2c"/><path d="M14 0C24 -44 80 -52 104 -12" stroke="#ffd9a0" stroke-width="7" fill="none" stroke-linecap="round"/></g></g></g><g transform="translate(84 330)"><g class="bit"><g transform="rotate(4)"><g fill="none" stroke-linecap="round"><path d="M0 0C24 -34 56 30 84 -4S136 -20 150 14" stroke="#f0d48a" stroke-width="11"/><path d="M4 22C38 -10 62 48 96 18S140 14 150 44" stroke="#e2bd66" stroke-width="11"/></g></g></g></g><g transform="translate(120 450)"><g class="bit"><g transform="rotate(-20)"><path d="M0 0C30 -46 92 -44 116 -8C86 26 34 30 0 0Z" fill="#5f9e3c"/><path d="M6 0C40 -12 78 -12 108 -8" stroke="#a9d27f" stroke-width="5" fill="none"/></g></g></g><g transform="translate(160 250)"><g class="bit"><g transform="rotate(14)"><path d="M0 0C0 -44 64 -44 66 0L54 -8L42 4L30 -8L16 4Z" fill="#f3dcc2"/></g></g></g></svg></div>
+  </div>
+  <div id="s-sink" class="clip full" style="z-index:1" data-start="11" data-duration="3" data-track-index="1"><div class="shade"></div><div id="t3" class="title " style="font-size:78px"><span class="a">CleanSink-тэй бол</span><span class="b g">угаалтууртаа хийнэ</span></div><div class="note">Угаалтуурын доор суурилуулах<br>хүнсний хаягдал бутлагч</div></div>
+  <div id="s-grind" class="clip full" style="z-index:1" data-start="14" data-duration="3.5" data-track-index="1"><div class="shade"></div><div id="t4" class="title " style="font-size:78px"><span class="a">Хоолны үлдэгдлийг</span><span class="b g">3–10 секундэд бутална</span></div><div class="note">3D дүрслэл</div></div>
+  <div id="s-flow" class="clip full" style="z-index:1" data-start="17.5" data-duration="4" data-track-index="1"><div class="shade"></div><div id="t5" class="title " style="font-size:78px"><span class="a">Жижиглэсэн үлдэгдэл</span><span class="b g">усаар амар урсана</span></div><div class="note">3D дүрслэл</div></div>
+  <div id="s-clean" class="clip full" style="z-index:2" data-start="21" data-duration="7.2" data-track-index="2">
+    <div id="t6" class="title ink" style="font-size:78px"><span class="a">Лааз, шил, цаас</span><span class="b g">цэвэр, хуурай үлдэнэ</span></div>
+    <div id="t7" class="title ink" style="font-size:78px"><span class="a">Хогийг ялгаж,</span><span class="b g">цэвэрлэх ажил багасна</span></div>
+    <div class="it k" style="left:60px"><div class="lab">Лааз</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#can"/></svg><div class="ok"><svg viewBox="0 0 60 60" width="60" height="60"><path d="M14 31L26 43L47 19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="it k" style="left:390px"><div class="lab">Шил</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#glass"/></svg><div class="ok"><svg viewBox="0 0 60 60" width="60" height="60"><path d="M14 31L26 43L47 19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="it k" style="left:720px"><div class="lab">Цаас</div><svg viewBox="0 0 280 600" width="300" height="643" style="overflow:visible"><use href="#paper"/></svg><div class="ok"><svg viewBox="0 0 60 60" width="60" height="60"><path d="M14 31L26 43L47 19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+  </div>
+  <div id="card" class="clip full" data-start="27.6" data-duration="8.4" data-track-index="3">
+    <div id="snow" class="full"><i style="left:673px;top:1841px;width:6px;height:6px;opacity:0.45;background:#e6c48c"></i><i style="left:108px;top:48px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:128px;top:1763px;width:5px;height:5px;opacity:0.46;background:#e6c48c"></i><i style="left:1049px;top:339px;width:5px;height:5px;opacity:0.47;background:#fff"></i><i style="left:86px;top:76px;width:8px;height:8px;opacity:0.66;background:#e6c48c"></i><i style="left:879px;top:21px;width:4px;height:4px;opacity:0.63;background:#fff"></i><i style="left:263px;top:1840px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:822px;top:1px;width:8px;height:8px;opacity:0.65;background:#e6c48c"></i><i style="left:462px;top:-5px;width:6px;height:6px;opacity:0.29;background:#e6c48c"></i><i style="left:868px;top:195px;width:8px;height:8px;opacity:0.43;background:#fff"></i><i style="left:380px;top:111px;width:5px;height:5px;opacity:0.33;background:#fff"></i><i style="left:885px;top:1491px;width:4px;height:4px;opacity:0.32;background:#e6c48c"></i><i style="left:378px;top:1331px;width:5px;height:5px;opacity:0.53;background:#e6c48c"></i><i style="left:509px;top:67px;width:6px;height:6px;opacity:0.32;background:#fff"></i><i style="left:1023px;top:1692px;width:4px;height:4px;opacity:0.26;background:#fff"></i><i style="left:713px;top:1393px;width:5px;height:5px;opacity:0.45;background:#fff"></i><i style="left:159px;top:141px;width:5px;height:5px;opacity:0.26;background:#fff"></i><i style="left:1058px;top:756px;width:6px;height:6px;opacity:0.48;background:#e6c48c"></i><i style="left:347px;top:1450px;width:6px;height:6px;opacity:0.49;background:#fff"></i><i style="left:710px;top:211px;width:4px;height:4px;opacity:0.66;background:#e6c48c"></i><i style="left:1011px;top:763px;width:8px;height:8px;opacity:0.55;background:#e6c48c"></i><i style="left:90px;top:1870px;width:5px;height:5px;opacity:0.49;background:#fff"></i><i style="left:168px;top:1465px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:1027px;top:1087px;width:5px;height:5px;opacity:0.33;background:#e6c48c"></i><i style="left:944px;top:40px;width:4px;height:4px;opacity:0.50;background:#e6c48c"></i><i style="left:201px;top:1834px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:143px;top:24px;width:4px;height:4px;opacity:0.36;background:#e6c48c"></i><i style="left:800px;top:1716px;width:4px;height:4px;opacity:0.60;background:#e6c48c"></i><i style="left:720px;top:-54px;width:4px;height:4px;opacity:0.59;background:#fff"></i><i style="left:598px;top:164px;width:8px;height:8px;opacity:0.40;background:#fff"></i><i style="left:810px;top:1777px;width:6px;height:6px;opacity:0.45;background:#e6c48c"></i><i style="left:1026px;top:65px;width:5px;height:5px;opacity:0.56;background:#e6c48c"></i><i style="left:579px;top:1709px;width:5px;height:5px;opacity:0.63;background:#fff"></i><i style="left:290px;top:1577px;width:8px;height:8px;opacity:0.30;background:#e6c48c"></i><i style="left:891px;top:1669px;width:6px;height:6px;opacity:0.28;background:#fff"></i><i style="left:580px;top:1346px;width:8px;height:8px;opacity:0.28;background:#e6c48c"></i><i style="left:789px;top:1861px;width:4px;height:4px;opacity:0.65;background:#fff"></i><i style="left:482px;top:209px;width:6px;height:6px;opacity:0.31;background:#fff"></i><i style="left:487px;top:-76px;width:8px;height:8px;opacity:0.35;background:#fff"></i><i style="left:1003px;top:1602px;width:8px;height:8px;opacity:0.65;background:#fff"></i><i style="left:587px;top:-92px;width:5px;height:5px;opacity:0.32;background:#e6c48c"></i><i style="left:662px;top:1851px;width:8px;height:8px;opacity:0.40;background:#fff"></i><i style="left:1065px;top:1846px;width:6px;height:6px;opacity:0.39;background:#e6c48c"></i><i style="left:120px;top:835px;width:4px;height:4px;opacity:0.40;background:#e6c48c"></i><i style="left:830px;top:27px;width:8px;height:8px;opacity:0.57;background:#e6c48c"></i><i style="left:400px;top:37px;width:6px;height:6px;opacity:0.48;background:#e6c48c"></i><i style="left:342px;top:125px;width:4px;height:4px;opacity:0.30;background:#fff"></i><i style="left:117px;top:109px;width:4px;height:4px;opacity:0.29;background:#e6c48c"></i><i style="left:10px;top:1060px;width:4px;height:4px;opacity:0.66;background:#fff"></i><i style="left:217px;top:1843px;width:6px;height:6px;opacity:0.59;background:#e6c48c"></i><i style="left:62px;top:44px;width:6px;height:6px;opacity:0.43;background:#e6c48c"></i><i style="left:780px;top:204px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:526px;top:1856px;width:5px;height:5px;opacity:0.44;background:#fff"></i><i style="left:261px;top:136px;width:6px;height:6px;opacity:0.67;background:#fff"></i><i style="left:1009px;top:854px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:993px;top:890px;width:4px;height:4px;opacity:0.37;background:#fff"></i><i style="left:648px;top:75px;width:8px;height:8px;opacity:0.26;background:#e6c48c"></i><i style="left:305px;top:109px;width:6px;height:6px;opacity:0.53;background:#fff"></i><i style="left:711px;top:1416px;width:5px;height:5px;opacity:0.67;background:#fff"></i><i style="left:57px;top:320px;width:6px;height:6px;opacity:0.27;background:#fff"></i><i style="left:750px;top:200px;width:6px;height:6px;opacity:0.53;background:#fff"></i><i style="left:65px;top:1452px;width:6px;height:6px;opacity:0.45;background:#fff"></i><i style="left:761px;top:1760px;width:6px;height:6px;opacity:0.41;background:#fff"></i><i style="left:1039px;top:575px;width:6px;height:6px;opacity:0.27;background:#fff"></i><i style="left:409px;top:1550px;width:5px;height:5px;opacity:0.48;background:#fff"></i><i style="left:500px;top:1575px;width:8px;height:8px;opacity:0.30;background:#e6c48c"></i><i style="left:830px;top:1415px;width:8px;height:8px;opacity:0.50;background:#e6c48c"></i><i style="left:1070px;top:909px;width:6px;height:6px;opacity:0.56;background:#fff"></i><i style="left:738px;top:1397px;width:6px;height:6px;opacity:0.34;background:#fff"></i><i style="left:69px;top:-43px;width:8px;height:8px;opacity:0.70;background:#fff"></i></div>
+    <div id="slogan" class="c">Хоггүй, өргүй 2027 онд оръё!</div>
+    <div id="pct" class="c">−20%</div>
+    <div id="old" class="c"><b>2,800,000₮<span id="strike"></span></b></div>
+    <div id="price" class="c">2,240,000₮</div>
+    <div id="till" class="c">Зөвхөн 1 сарын 1-ныг хүртэл</div>
+    <div id="incl" class="c">Суурилуулалт, хэрэглээний<br>зөвлөгөө үнэд багтсан</div>
+    <div id="cta">7232 1888</div>
+    <div id="web" class="c">tsever-hub.com</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+  <audio id="music" src="assets/hugjim.m4a" data-start="0" data-duration="36" data-track-index="4" data-volume="0.9" data-fade-out="1.2"></audio>
+</div>
+<script>
+  // Хөгжим 120 BPM: бүх тайралт 0.5с-ийн цохилт дээр
+  const tl = gsap.timeline({ paused: true });
+  const inn = (sel, at, d = 0.3) => tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power4.out" }, at);
+  const out = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.15, ease: "power1.in" }, at);
+  // 1) Хогийн сав: бичиг 0-р кадраас, зураг л удаан ойртоно
+  tl.fromTo("#hog", { scale: 1 }, { scale: 1.08, duration: 4, ease: "none" }, 0);
+  // 2) Хоол унаж наалдана
+  inn("#t1 .a", 4.0); inn("#t1 .b", 5.0);
+  tl.fromTo(".d", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power4.out" }, 4.0);
+  tl.fromTo("#s-dirty .sauce", { clipPath: "inset(0 0 100% 0)", opacity: 0 }, { clipPath: "inset(0 0 0% 0)", opacity: 1, duration: 1.1, stagger: 0.25, ease: "power2.out" }, 5.0);
+  tl.fromTo("#s-dirty .bit", { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.12, ease: "power2.in" }, 5.0);
+  out("#t1", 7.35); inn("#t2 .a", 7.5); inn("#t2 .b", 8.0);
+  // 3) Шийдэл
+  inn("#t3 .a", 11.0); inn("#t3 .b", 11.5);
+  inn("#t4 .a", 14.0); inn("#t4 .b", 14.5);
+  inn("#t5 .a", 17.5); inn("#t5 .b", 18.0);
+  // 4) Цэвэр үлдэнэ
+  tl.fromTo("#s-clean", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.5, ease: "power3.inOut" }, 21);
+  inn("#t6 .a", 21.35); inn("#t6 .b", 22.0);
+  tl.fromTo(".ok", { scale: 0 }, { scale: 1, duration: 0.4, stagger: 0.5, ease: "back.out(1.6)" }, 22.5);
+  out("#t6", 24.35); inn("#t7 .a", 24.5); inn("#t7 .b", 25.0);
+  // 5) Төгсгөлийн карт, 28.0-ийн цохилт дээр буна
+  tl.fromTo("#card", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.5, ease: "power3.inOut" }, 27.6);
+  tl.fromTo("#snow", { y: -60 }, { y: 60, duration: 8.4, ease: "none" }, 27.6);
+  inn("#slogan", 27.9);
+  tl.fromTo("#pct", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, 28.0);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09, ease: "expo.out" }, 28.0);
+  inn("#old", 28.5);
+  tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 29.0);
+  tl.fromTo("#price", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 29.3);
+  inn("#till", 29.8); inn("#incl", 30.2);
+  tl.fromTo("#cta", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 30.5);
+  inn("#web", 30.8);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

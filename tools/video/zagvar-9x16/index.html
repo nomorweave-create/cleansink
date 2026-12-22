@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"hook1","type":"string","label":"Hook 1-р мөр","default":"Дүүрэн угаалтуур"},
+    {"id":"hook2","type":"string","label":"Hook 2-р мөр","default":"хоосон боллоо"},
+    {"id":"solve1","type":"string","label":"Шийдэл 1-р мөр","default":"Угаалтуурын доор"},
+    {"id":"solve2","type":"string","label":"Шийдэл 2-р мөр","default":"3–10 секундэд бутална"},
+    {"id":"price","type":"string","label":"Үнэ","default":"2,800,000₮"},
+    {"id":"offer","type":"string","label":"Саналын мөр","default":"Суурилуулалт үнэд багтсан"},
+    {"id":"phone","type":"string","label":"Утас","default":"7232 1888"}
+  ]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  :root { --navy: #0f2440; --gold: #c9a46a; --gold-dark: #8a6a30; --paper: #f7f4ee; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .full video { width: 100%; height: 100%; object-fit: cover; }
+  /* Бичгийн ард зөөлөн бараан шилжилт: хайрцаггүйгээр уншигдана */
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,20,38,.80) 0, rgba(9,20,38,.74) 620px, rgba(9,20,38,0) 960px); }
+  /* Бүх бичиг y 306–1248 (FB 4:5 тайралт ба Reels зарын аль алинд харагдана) */
+  .title { position: absolute; left: 90px; top: 350px; width: 900px; color: #fff; font-weight: 800; font-size: 92px; line-height: 1.12; letter-spacing: -0.025em; }
+  .title span { display: block; white-space: nowrap; }
+  .title .g { color: #e6c48c; }
+  #hook-note { position: absolute; left: 90px; top: 590px; color: #fff; font-size: 34px; font-weight: 600; }
+  #card { background: var(--paper); z-index: 3; }
+  #units { position: absolute; left: 0; top: 1180px; width: 1080px; height: 440px; }
+  #units img { position: absolute; bottom: 0; height: 400px; }
+  #u1 { left: 120px; } #u2 { left: 404px; } #u3 { left: 690px; }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; color: var(--navy); }
+  #price { top: 330px; font-size: 150px; font-weight: 800; letter-spacing: -0.04em; }
+  #offer { top: 520px; font-size: 48px; font-weight: 600; }
+  #feat { top: 630px; font-size: 48px; font-weight: 700; color: var(--gold-dark); line-height: 1.5; }
+  #feat div { display: block; }
+  #cta { position: absolute; top: 930px; left: 190px; width: 700px; height: 164px; border-radius: 82px; background: var(--navy); color: #fff; font-size: 92px; font-weight: 800; line-height: 164px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12.3" data-width="1080" data-height="1920">
+  <video id="v-hook" class="clip full" style="z-index:0" src="assets/hook.mp4" muted playsinline data-start="0" data-duration="3.9" data-track-index="0"></video>
+  <video id="v-solve" class="clip full" style="z-index:0" src="assets/butlalt.mp4" muted playsinline data-start="3.9" data-duration="4" data-track-index="0"></video>
+
+  <div id="s-hook" class="clip full" style="z-index:1" data-start="0" data-duration="3.9" data-track-index="1">
+    <div class="shade"></div>
+    <div class="title"><span data-var-text="hook1">Дүүрэн угаалтуур</span><span id="hook-b" class="g" data-var-text="hook2">хоосон боллоо</span></div>
+    <div id="hook-note">Хурдасгасан бичлэг</div>
+  </div>
+  <div id="s-solve" class="clip full" style="z-index:1" data-start="3.9" data-duration="4" data-track-index="1">
+    <div class="shade"></div>
+    <div class="title" style="font-size:78px"><span id="solve-a" data-var-text="solve1">Угаалтуурын доор</span><span id="solve-b" class="g" data-var-text="solve2">3–10 секундэд бутална</span></div>
+  </div>
+
+  <div id="card" class="clip full" data-start="7.5" data-duration="4.8" data-track-index="2">
+    <div id="price" class="c" data-var-text="price">2,800,000₮</div>
+    <div id="offer" class="c" data-var-text="offer">Суурилуулалт үнэд багтсан</div>
+    <div id="feat" class="c"><div>Үнэргүй</div><div>Нойтон хаягдалгүй</div><div>Цэвэр гал тогоо</div></div>
+    <div id="cta" data-var-text="phone">7232 1888</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+
+  <audio id="music" src="assets/hugjim.m4a" data-start="0" data-duration="12.3" data-track-index="3" data-volume="0.9" data-fade-out="1.2"></audio>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const blurIn = (sel, at, d = 0.25) => tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power4.out" }, at);
+  // 1) Hook: эхний мөр 0-р кадраас дэлгэцэнд байна (thumbnail), 2 дахь нь угаалтуур хоослогдоход
+  blurIn("#hook-b", 2.4);
+  // 2) Шийдэл
+  blurIn("#solve-a", 3.95); blurIn("#solve-b", 4.7);
+  // 3) Карт доороос хөдөлж дэлгэцийг дүүргэнэ, дараа нь элементүүд давхцан суурьшина
+  tl.fromTo("#card", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.55, ease: "power3.inOut" }, 7.5);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09, ease: "expo.out" }, 7.85);
+  tl.fromTo("#price", { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, 8.0);
+  blurIn("#offer", 8.35); 
+  tl.fromTo("#feat div", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.12, ease: "power4.out" }, 8.6);
+  tl.fromTo("#cta", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 9.15);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

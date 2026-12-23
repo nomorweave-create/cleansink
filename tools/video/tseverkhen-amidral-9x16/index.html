@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  :root { --navy: #0f2440; --gold: #c9a46a; --gold-dark: #8a6a30; --paper: #f7f4ee; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; color: var(--navy); background: var(--paper); }
+  .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  /* Бүх бичиг y 306–1248; зураг 1635 хүртэл (FB 4:5 тайралт) */
+  .t { position: absolute; left: 0; top: 326px; width: 1080px; text-align: center; font-size: 84px; font-weight: 800; line-height: 1.14; letter-spacing: -0.03em; white-space: nowrap; }
+  .g { color: var(--gold-dark); }
+  .half { position: absolute; left: 0; width: 1080px; height: 520px; overflow: hidden; }
+  .half img { position: absolute; left: 0; width: 1080px; }
+  #ha { top: 566px; } #ha img { top: -30px; } #hb { top: 1098px; height: 540px; } #hb img { top: -40px; }
+  .ab { position: absolute; left: 40px; width: 108px; height: 108px; border-radius: 54px; font-size: 64px; font-weight: 800; line-height: 108px; text-align: center; background: #fff; color: var(--navy); }
+  #dim { position: absolute; inset: 0; background: #f7f4ee; opacity: 0; }
+  #ok { position: absolute; right: 40px; top: 60px; width: 132px; height: 132px; border-radius: 66px; background: #2f8d63; display: flex; align-items: center; justify-content: center; }
+  .num { position: absolute; left: 60px; top: 340px; width: 150px; height: 150px; border-radius: 75px; background: var(--navy); color: #fff; font-size: 88px; font-weight: 800; line-height: 150px; text-align: center; }
+  .st { position: absolute; left: 244px; top: 326px; font-size: 76px; font-weight: 800; line-height: 1.18; letter-spacing: -0.03em; white-space: nowrap; }
+  .v { position: absolute; left: 60px; top: 580px; width: 960px; height: 1050px; object-fit: cover; border-radius: 48px; }
+  #und { width: 960px; height: 1050px; object-fit: cover; transform-origin: 40% 65%; display: block; }
+  #fam img { position: absolute; left: 0; top: 670px; width: 1080px; transform-origin: 40% 0; }
+  #fam .fade { position: absolute; left: 0; top: 655px; width: 1080px; height: 200px; background: linear-gradient(180deg, #f7f4ee 12%, rgba(247,244,238,0)); }
+  .f3 { position: absolute; left: 90px; top: 540px; width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 44px; font-size: 46px; font-weight: 700; white-space: nowrap; }
+  .f3 b { color: var(--gold-dark); }
+  #card { background: var(--paper); z-index: 3; }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+  #ny { top: 316px; font-size: 54px; font-weight: 700; color: var(--gold-dark); }
+  #pct { top: 372px; font-size: 200px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
+  #old { top: 596px; font-size: 56px; font-weight: 700; color: #5d6b7e; }
+  #old b { position: relative; font-weight: 700; }
+  #strike { position: absolute; left: -10px; right: -10px; top: 32px; height: 6px; border-radius: 3px; background: var(--gold-dark); transform-origin: 0 50%; }
+  #price { top: 654px; font-size: 136px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.15; }
+  #till { top: 820px; font-size: 48px; font-weight: 700; color: var(--gold-dark); }
+  #incl { top: 896px; font-size: 44px; font-weight: 600; line-height: 1.32; }
+  #cta { position: absolute; top: 1040px; left: 170px; width: 740px; height: 150px; border-radius: 75px; background: var(--navy); color: #fff; font-size: 88px; font-weight: 800; line-height: 150px; text-align: center; }
+  #web { top: 1200px; font-size: 44px; font-weight: 700; }
+  #units { position: absolute; left: 60px; top: 1276px; width: 960px; height: 350px; overflow: hidden; border-radius: 48px; background: linear-gradient(180deg, #d8cfbf, #c3b69f); }
+  #units img { position: absolute; bottom: 14px; height: 322px; }
+  #u1 { left: 120px; } #u2 { left: 379px; } #u3 { left: 638px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31" data-width="1080" data-height="1920">
+  <div id="s1" class="clip full" style="z-index:1" data-start="0" data-duration="4" data-track-index="1">
+    <div class="t">Та аль гал тогоонд<br>амьдармаар байна?</div>
+    <div id="ha" class="half"><img src="assets/omno.jpg" alt=""><div id="dim"></div><div class="ab" style="top:60px">А</div></div>
+    <div id="hb" class="half"><img src="assets/odoo.jpg" alt=""><div class="ab" style="top:60px">Б</div><div id="ok"><svg width="80" height="80" viewBox="0 0 80 80"><path d="M16 42L34 60L66 22" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+  </div>
+
+  <video id="v1" class="clip v" style="z-index:0" src="assets/a1.mp4" muted playsinline data-start="4" data-duration="4" data-track-index="0"></video>
+  <video id="v2" class="clip v" style="z-index:0" src="assets/a2.mp4" muted playsinline data-start="8" data-duration="2" data-track-index="0"></video>
+  <video id="v4" class="clip v" style="z-index:0" src="assets/a4.mp4" muted playsinline data-start="14" data-duration="4" data-track-index="0"></video>
+  <div id="s2" class="clip full" style="z-index:1" data-start="4" data-duration="4" data-track-index="1"><div class="num">1</div><div class="st">Хоолны үлдэгдлээ<br><span class="g">угаалтуурт хийнэ</span></div></div>
+  <div id="s3" class="clip full" style="z-index:1" data-start="8" data-duration="2" data-track-index="1"><div class="num">2</div><div class="st">Усаа нээгээд,<br><span class="g">товч дарна</span></div></div>
+  <div id="s3b" class="clip full" style="z-index:1" data-start="10" data-duration="4" data-track-index="1"><div class="v" style="overflow:hidden"><img id="und" src="assets/door.jpg" alt=""></div><div class="num">3</div><div class="st" >CleanSink 3–10<br><span class="g">секундэд бутална</span></div></div>
+  <div id="s4" class="clip full" style="z-index:1" data-start="14" data-duration="4" data-track-index="1"><div class="num">4</div><div class="st">Усаар урсгана,<br><span class="g">цэвэрхэн боллоо</span></div></div>
+
+  <div id="fam" class="clip full" style="z-index:1" data-start="18" data-duration="6.3" data-track-index="1"><img src="assets/ger-bul.jpg" alt=""><div class="fade"></div><div class="t">Цэвэрхэн гал тогоо,<br><span class="g">цэвэрхэн амьдрал</span></div>
+    <div class="f3"><span><b>★</b> Үнэргүй</span><span><b>★</b> Нойтон хаягдалгүй</span><span><b>★</b> Цэвэр гал тогоо</span></div></div>
+
+  <div id="card" class="clip full" data-start="23.7" data-duration="7.3" data-track-index="2">
+    <div id="ny" class="c">CleanSink · Шинэ жилийн хямдрал</div>
+    <div id="pct" class="c">−20%</div>
+    <div id="old" class="c"><b>2,800,000₮<i id="strike"></i></b></div>
+    <div id="price" class="c">2,240,000₮</div>
+    <div id="till" class="c">Зөвхөн 1 сарын 1-ныг хүртэл</div>
+    <div id="incl" class="c">Суурилуулалт үнэд багтсан<br>Моторт 2 жилийн баталгаа</div>
+    <div id="cta">7232 1888</div>
+    <div id="web" class="c">tsever-hub.com</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+  <audio id="music" src="assets/hugjim.m4a" data-start="0" data-duration="31" data-track-index="3" data-volume="1"></audio>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  // 1) Асуулт, хоёр гал тогоо 0-р кадраас бүтнээрээ. 2.5с-д хариулт нь Б.
+  tl.to("#dim", { opacity: 0.62, duration: 0.4, ease: "power2.out" }, 2.5);
+  tl.fromTo("#ok", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" }, 2.5);
+  // 2) Дөрвөн алхам: дугаар тусдаа бууна, бичиг кадрын эхнээс
+  [["#s2", 4], ["#s3", 8], ["#s3b", 10], ["#s4", 14]].forEach(([s, at]) => tl.fromTo(s + " .num", { scale: 0.5 }, { scale: 1, duration: 0.4, ease: "back.out(1.8)" }, at));
+  tl.fromTo("#und", { scale: 1 }, { scale: 1.08, duration: 4, ease: "none" }, 10);
+  // 3) Гэр бүл
+  tl.fromTo("#fam img", { scale: 1.07 }, { scale: 1, duration: 5.7, ease: "power1.out" }, 18);
+  tl.fromTo(".f3 span", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.25, ease: "power4.out" }, 19);
+  // 4) Санал: 24.0-ийн цохилт дээр буусан байна
+  tl.fromTo("#card", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.5, ease: "power3.inOut" }, 23.7);
+  tl.fromTo("#pct", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 23.95);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09, ease: "expo.out" }, 24.05);
+  tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 24.6);
+  tl.fromTo("#price", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 24.9);
+  tl.fromTo(["#till", "#incl"], { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.2, ease: "power2.out" }, 25.3);
+  tl.fromTo("#cta", { scaleX: 0.4, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 25.8);
+  tl.fromTo("#web", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 26.1);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

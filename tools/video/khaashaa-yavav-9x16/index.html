@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0f2440; }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; color: #fff; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .v { position: absolute; left: 0; top: 690px; width: 1080px; height: 864px; overflow: hidden; object-fit: cover; }
+  /* Бүх бичиг y 306–1248 */
+  .t { position: absolute; left: 0; top: 316px; width: 1080px; text-align: center; font-size: 74px; font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; white-space: nowrap; }
+  .g { color: #e6c48c; }
+  /* Хаягдал одоо хаана яваа вэ: замын зураглал */
+  #path { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #line, #fill { position: absolute; left: 150px; top: 561px; width: 780px; height: 6px; border-radius: 3px; background: #3a5273; }
+  #fill { background: #c9a46a; transform-origin: 0 50%; }
+  .st { position: absolute; top: 540px; width: 260px; text-align: center; font-size: 32px; font-weight: 700; color: #b9c5d6; }
+  .st i { display: block; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: #3a5273; color: #fff; font-style: normal; font-size: 28px; font-weight: 800; line-height: 48px; }
+  .tag { position: absolute; left: 28px; top: 712px; padding: 8px 18px; border-radius: 12px; background: rgba(15,36,64,.82); font-size: 30px; font-weight: 600; }
+  .f3 { position: absolute; left: 0; top: 540px; width: 1080px; text-align: center; font-size: 35px; font-weight: 700; white-space: nowrap; }
+  .f3 span { display: inline-block; margin: 0 11px; } .f3 b { color: #c9a46a; }
+  #ger { width: 100%; height: 100%; object-fit: cover; }
+  #card { background: radial-gradient(90% 50% at 50% 74%, #28507f 0, #0f2440 75%); z-index: 3; }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+  #k1 { top: 316px; font-size: 48px; font-weight: 700; color: #e6c48c; }
+  #k2 { top: 386px; font-size: 58px; font-weight: 700; color: #b9c5d6; }
+  #k2 b { position: relative; font-weight: 700; }
+  #strike { position: absolute; left: -10px; right: -10px; top: 52%; height: 6px; border-radius: 3px; background: #c9a46a; transform-origin: 0 50%; }
+  #k3 { top: 462px; font-size: 150px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
+  #k4 { top: 646px; font-size: 44px; font-weight: 700; color: #e6c48c; }
+  #k5 { top: 738px; font-size: 42px; font-weight: 600; line-height: 1.35; }
+  #cta { position: absolute; top: 886px; left: 170px; width: 740px; height: 164px; border-radius: 82px; background: #c9a46a; color: #0f2440; font-size: 90px; font-weight: 800; line-height: 164px; text-align: center; }
+  #web { top: 1084px; font-size: 58px; font-weight: 700; }
+  #units img { position: absolute; top: 1210px; height: 390px; }
+  #u1 { left: 135px; } #u2 { left: 408px; } #u3 { left: 685px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1080" data-height="1920">
+  <video id="v1" class="clip v" src="assets/v1.mp4" muted playsinline data-start="0" data-duration="4.5" data-track-index="0"></video>
+  <video id="v2" class="clip v" src="assets/v2.mp4" muted playsinline data-start="4.5" data-duration="3.5" data-track-index="0"></video>
+  <video id="v3" class="clip v" src="assets/v3.mp4" muted playsinline data-start="8" data-duration="2.5" data-track-index="0"></video>
+  <video id="v4" class="clip v" src="assets/v4.mp4" muted playsinline data-start="10.5" data-duration="4.5" data-track-index="0"></video>
+  <video id="v5" class="clip v" src="assets/v5.mp4" muted playsinline data-start="15" data-duration="3" data-track-index="0"></video>
+  <video id="v6" class="clip v" src="assets/v6.mp4" muted playsinline data-start="18" data-duration="4" data-track-index="0"></video>
+
+  <div id="t1" class="clip full" data-start="0" data-duration="4.5" data-track-index="1"><div class="t">Энэ бүх хоолны үлдэгдэл<br><span class="g">хаашаа орчхов оо?</span></div><div class="tag">Хурдасгасан бичлэг</div></div>
+  <div id="t2" class="clip full" data-start="4.5" data-duration="3.5" data-track-index="1"><div class="t">Хоолны үлдэгдлээ<br><span class="g">угаалтуурт хийнэ</span></div></div>
+  <div id="t3" class="clip full" data-start="8" data-duration="2.5" data-track-index="1"><div class="t">Ус нээгээд,<br><span class="g">товч дарна</span></div></div>
+  <div id="t4" class="clip full" data-start="10.5" data-duration="4.5" data-track-index="1"><div class="t">CleanSink дотор нь<br><span class="g">3–10 секундэд бутална</span></div></div>
+  <div id="t5" class="clip full" data-start="15" data-duration="3" data-track-index="1"><div class="t">Устай хамт<br><span class="g">хоолойгоор урсана</span></div></div>
+  <div id="t6" class="clip full" data-start="18" data-duration="4" data-track-index="1"><div class="t">Бөглөрөхгүй:<br><span class="g">элс шиг нарийн бутална</span></div><div class="f3"><span>Бутлагдсан үлдэгдлийг шүүрээр шүүж үзэв</span></div></div>
+  <div id="t7" class="clip full" data-start="22" data-duration="4.4" data-track-index="1"><div class="v"><img id="ger" src="assets/ger.jpg" alt=""></div><div class="t">Хогийн саванд биш,<br><span class="g">угаалтуурт хийгээрэй</span></div><div class="f3"><span><b>★</b> Үнэргүй</span><span><b>★</b> Нойтон хаягдалгүй</span><span><b>★</b> Цэвэр гал тогоо</span></div></div>
+
+  <div id="path" class="clip" data-start="4.5" data-duration="13.5" data-track-index="2">
+    <div id="line"></div><div id="fill"></div>
+    <div class="st" id="p1" style="left:20px"><i>1</i>Угаалтуур</div>
+    <div class="st" id="p2" style="left:280px"><i>2</i>Товч</div>
+    <div class="st" id="p3" style="left:540px"><i>3</i>Бутлагч</div>
+    <div class="st" id="p4" style="left:800px"><i>4</i>Хоолой</div>
+  </div>
+
+  <div id="card" class="clip full" data-start="25.8" data-duration="8.2" data-track-index="3">
+    <!--UNE--><div id="k1" class="c">Шинэ жилийн 20% хямдрал</div>
+    <div id="k2" class="c"><b>2,800,000₮<i id="strike"></i></b></div>
+    <div id="k3" class="c">2,240,000₮</div>
+    <div id="k4" class="c">Зөвхөн 1 сарын 1-ныг хүртэл</div><!--/UNE-->
+    <div id="k5" class="c">Суурилуулалт, хэрэглээний<br>зөвлөгөө үнэд багтсан</div>
+    <div id="cta">7232 1888</div>
+    <div id="web" class="c">www.tsever-hub.com</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+  <audio id="music" src="assets/hugjim.m4a" data-start="0" data-duration="34" data-track-index="4" data-volume="1"></audio>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  // Зам: алхам бүрд алтан шугам дараагийн цэг хүрнэ
+  tl.set("#fill", { scaleX: 0 }, 0);
+  [["#p1", 4.5, 0], ["#p2", 8, 1 / 3], ["#p3", 10.5, 2 / 3], ["#p4", 15, 1]].forEach(([p, at, x]) => {
+    if (x) tl.to("#fill", { scaleX: x, duration: 0.45, ease: "power3.inOut" }, at);
+    const d = x ? at + 0.3 : at;
+    tl.to(p, { color: "#ffffff", duration: 0.2 }, d);
+    tl.to(p + " i", { backgroundColor: "#c9a46a", color: "#0f2440", duration: 0.2 }, d);
+  });
+  tl.fromTo("#ger", { scale: 1.07 }, { scale: 1, duration: 4, ease: "power1.out" }, 22);
+  tl.fromTo("#t7 .f3 span", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.25, ease: "power4.out" }, 22.6);
+  tl.fromTo("#card", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.45, ease: "power3.inOut" }, 25.8);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09, ease: "expo.out" }, 26.1);
+  tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 26.8);
+  tl.fromTo("#k3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 27.1);
+  tl.fromTo(["#k4", "#k5"], { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.25, ease: "power2.out" }, 27.5);
+  tl.fromTo("#cta", { scaleX: 0.4, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 28);
+  tl.fromTo("#web", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 28.3);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

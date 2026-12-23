@@ -1,0 +1,7 @@
+.hyperframes/
+renders/
+snapshots/
+__pycache__/
+*.mp4
+*.m4a
+*.wav

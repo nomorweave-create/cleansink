@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  :root { --navy: #0f2440; --gold: #c9a46a; --gold-dark: #8a6a30; --paper: #f7f4ee; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .full video { width: 100%; height: 100%; object-fit: cover; }
+  /* Бүх бичиг y 306–1248 */
+  #card { background: radial-gradient(90% 55% at 50% 68%, #28507f 0, #0f2440 75%); z-index: 3; }
+  #snow i { position: absolute; border-radius: 50%; }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; color: #fff; white-space: nowrap; }
+  #units { position: absolute; left: 0; top: 1270px; width: 1080px; height: 420px; }
+  #units img { position: absolute; bottom: 0; height: 400px; }
+  #u1 { left: 120px; } #u2 { left: 404px; } #u3 { left: 690px; }
+  .txt { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 2; }
+  .num { position: absolute; left: 497px; top: 306px; width: 86px; height: 86px; border-radius: 43px; background: var(--gold); color: var(--navy); font-size: 52px; font-weight: 800; line-height: 86px; text-align: center; }
+  .t { position: absolute; left: 0; top: 408px; width: 1080px; text-align: center; font-size: 76px; font-weight: 800; line-height: 1.16; letter-spacing: -0.025em; color: var(--navy); white-space: nowrap; }
+  .solo { top: 316px; } .q { font-size: 70px; }
+  .rule { position: absolute; left: 470px; top: 520px; width: 140px; height: 8px; border-radius: 4px; background: var(--gold); }
+  #sec { position: absolute; left: 50px; top: 1010px; width: 250px; padding: 20px 0; border-radius: 28px; background: var(--navy); color: #fff; text-align: center; font-size: 42px; font-weight: 700; line-height: 1.1; }
+  #sec b { display: block; font-size: 76px; font-weight: 800; color: #e6c48c; letter-spacing: -0.03em; }
+  #k1 { top: 312px; font-size: 62px; font-weight: 800; line-height: 1.16; }
+  #k2 { top: 486px; font-size: 44px; font-weight: 700; color: #e6c48c; }
+  #k3 { top: 536px; font-size: 176px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; color: #e6c48c; }
+  #k4 { top: 736px; font-size: 44px; font-weight: 700; }
+  #incl { top: 826px; font-size: 42px; font-weight: 600; line-height: 1.3; }
+  #cta { position: absolute; top: 966px; left: 170px; width: 740px; height: 168px; border-radius: 84px; background: var(--gold); color: var(--navy); font-size: 90px; font-weight: 800; line-height: 168px; text-align: center; }
+  #web { top: 1158px; font-size: 54px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920">
+  <video id="bg" class="clip full" style="z-index:1" src="assets/dursel.mp4" data-start="0" data-duration="22.9" data-track-index="1" muted playsinline></video>
+  <div id="t0" class="clip txt" data-start="0" data-duration="4.5" data-track-index="2"><div class="t solo q">Ийм цэвэрхэн гал тогоотой<br>болмоор байна уу?</div></div>
+  <div id="t1" class="clip txt" data-start="4.5" data-duration="4.5" data-track-index="2"><div class="num">1</div><div class="t">Хоолны үлдэгдлээ<br>угаалтуурт хийнэ</div></div>
+  <div id="t2" class="clip txt" data-start="9" data-duration="4.5" data-track-index="2"><div class="num">2</div><div class="t">CleanSink бутлаад,<br>усаар урсгана</div><div id="sec"><b>3–10</b>секунд</div></div>
+  <div id="t3" class="clip txt" data-start="13.5" data-duration="4.5" data-track-index="2"><div class="num">3</div><div class="t">Үнэргүй,<br>нойтон хаягдалгүй</div></div>
+  <div id="t4" class="clip txt" data-start="18" data-duration="4.5" data-track-index="2"><div class="t solo">Цэвэрхэн гал тогоо,<br>цэвэрхэн амьдрал</div><div class="rule"></div></div>
+  <div id="card" class="clip full" data-start="22.4" data-duration="7.6" data-track-index="3">
+    <div id="snow" class="full"><i style="left:673px;top:1841px;width:6px;height:6px;opacity:0.45;background:#e6c48c"></i><i style="left:108px;top:48px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:128px;top:1763px;width:5px;height:5px;opacity:0.46;background:#e6c48c"></i><i style="left:1049px;top:339px;width:5px;height:5px;opacity:0.47;background:#fff"></i><i style="left:86px;top:76px;width:8px;height:8px;opacity:0.66;background:#e6c48c"></i><i style="left:879px;top:21px;width:4px;height:4px;opacity:0.63;background:#fff"></i><i style="left:263px;top:1840px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:822px;top:1px;width:8px;height:8px;opacity:0.65;background:#e6c48c"></i><i style="left:462px;top:-5px;width:6px;height:6px;opacity:0.29;background:#e6c48c"></i><i style="left:868px;top:195px;width:8px;height:8px;opacity:0.43;background:#fff"></i><i style="left:380px;top:111px;width:5px;height:5px;opacity:0.33;background:#fff"></i><i style="left:885px;top:1491px;width:4px;height:4px;opacity:0.32;background:#e6c48c"></i><i style="left:378px;top:1331px;width:5px;height:5px;opacity:0.53;background:#e6c48c"></i><i style="left:509px;top:67px;width:6px;height:6px;opacity:0.32;background:#fff"></i><i style="left:1023px;top:1692px;width:4px;height:4px;opacity:0.26;background:#fff"></i><i style="left:713px;top:1393px;width:5px;height:5px;opacity:0.45;background:#fff"></i><i style="left:159px;top:141px;width:5px;height:5px;opacity:0.26;background:#fff"></i><i style="left:1058px;top:756px;width:6px;height:6px;opacity:0.48;background:#e6c48c"></i><i style="left:347px;top:1450px;width:6px;height:6px;opacity:0.49;background:#fff"></i><i style="left:710px;top:211px;width:4px;height:4px;opacity:0.66;background:#e6c48c"></i><i style="left:1011px;top:763px;width:8px;height:8px;opacity:0.55;background:#e6c48c"></i><i style="left:90px;top:1870px;width:5px;height:5px;opacity:0.49;background:#fff"></i><i style="left:168px;top:1465px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:1027px;top:1087px;width:5px;height:5px;opacity:0.33;background:#e6c48c"></i><i style="left:944px;top:40px;width:4px;height:4px;opacity:0.50;background:#e6c48c"></i><i style="left:201px;top:1834px;width:8px;height:8px;opacity:0.60;background:#fff"></i><i style="left:143px;top:24px;width:4px;height:4px;opacity:0.36;background:#e6c48c"></i><i style="left:800px;top:1716px;width:4px;height:4px;opacity:0.60;background:#e6c48c"></i><i style="left:720px;top:-54px;width:4px;height:4px;opacity:0.59;background:#fff"></i><i style="left:598px;top:164px;width:8px;height:8px;opacity:0.40;background:#fff"></i><i style="left:810px;top:1777px;width:6px;height:6px;opacity:0.45;background:#e6c48c"></i><i style="left:1026px;top:65px;width:5px;height:5px;opacity:0.56;background:#e6c48c"></i><i style="left:579px;top:1709px;width:5px;height:5px;opacity:0.63;background:#fff"></i><i style="left:290px;top:1577px;width:8px;height:8px;opacity:0.30;background:#e6c48c"></i><i style="left:891px;top:1669px;width:6px;height:6px;opacity:0.28;background:#fff"></i><i style="left:580px;top:1346px;width:8px;height:8px;opacity:0.28;background:#e6c48c"></i><i style="left:789px;top:1861px;width:4px;height:4px;opacity:0.65;background:#fff"></i><i style="left:482px;top:209px;width:6px;height:6px;opacity:0.31;background:#fff"></i><i style="left:487px;top:-76px;width:8px;height:8px;opacity:0.35;background:#fff"></i><i style="left:1003px;top:1602px;width:8px;height:8px;opacity:0.65;background:#fff"></i><i style="left:587px;top:-92px;width:5px;height:5px;opacity:0.32;background:#e6c48c"></i><i style="left:662px;top:1851px;width:8px;height:8px;opacity:0.40;background:#fff"></i><i style="left:1065px;top:1846px;width:6px;height:6px;opacity:0.39;background:#e6c48c"></i><i style="left:120px;top:835px;width:4px;height:4px;opacity:0.40;background:#e6c48c"></i><i style="left:830px;top:27px;width:8px;height:8px;opacity:0.57;background:#e6c48c"></i><i style="left:400px;top:37px;width:6px;height:6px;opacity:0.48;background:#e6c48c"></i><i style="left:342px;top:125px;width:4px;height:4px;opacity:0.30;background:#fff"></i><i style="left:117px;top:109px;width:4px;height:4px;opacity:0.29;background:#e6c48c"></i><i style="left:10px;top:1060px;width:4px;height:4px;opacity:0.66;background:#fff"></i><i style="left:217px;top:1843px;width:6px;height:6px;opacity:0.59;background:#e6c48c"></i><i style="left:62px;top:44px;width:6px;height:6px;opacity:0.43;background:#e6c48c"></i><i style="left:780px;top:204px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:526px;top:1856px;width:5px;height:5px;opacity:0.44;background:#fff"></i><i style="left:261px;top:136px;width:6px;height:6px;opacity:0.67;background:#fff"></i><i style="left:1009px;top:854px;width:6px;height:6px;opacity:0.29;background:#fff"></i><i style="left:993px;top:890px;width:4px;height:4px;opacity:0.37;background:#fff"></i><i style="left:648px;top:75px;width:8px;height:8px;opacity:0.26;background:#e6c48c"></i><i style="left:305px;top:109px;width:6px;height:6px;opacity:0.53;background:#fff"></i><i style="left:711px;top:1416px;width:5px;height:5px;opacity:0.67;background:#fff"></i><i style="left:57px;top:320px;width:6px;height:6px;opacity:0.27;background:#fff"></i><i style="left:750px;top:200px;width:6px;height:6px;opacity:0.53;background:#fff"></i><i style="left:65px;top:1452px;width:6px;height:6px;opacity:0.45;background:#fff"></i><i style="left:761px;top:1760px;width:6px;height:6px;opacity:0.41;background:#fff"></i><i style="left:1039px;top:575px;width:6px;height:6px;opacity:0.27;background:#fff"></i><i style="left:409px;top:1550px;width:5px;height:5px;opacity:0.48;background:#fff"></i><i style="left:500px;top:1575px;width:8px;height:8px;opacity:0.30;background:#e6c48c"></i><i style="left:830px;top:1415px;width:8px;height:8px;opacity:0.50;background:#e6c48c"></i><i style="left:1070px;top:909px;width:6px;height:6px;opacity:0.56;background:#fff"></i><i style="left:738px;top:1397px;width:6px;height:6px;opacity:0.34;background:#fff"></i><i style="left:69px;top:-43px;width:8px;height:8px;opacity:0.70;background:#fff"></i></div>
+    <div id="k1" class="c">Цэвэрхэн гал тогоог<br>гэртээ бүтээгээрэй</div>
+    <div id="k2" class="c">Шинэ жилийн хямдрал</div>
+    <div id="k3" class="c">−20%</div>
+    <div id="k4" class="c">Зөвхөн 1 сарын 1-ныг хүртэл</div>
+    <div id="incl" class="c">Суурилуулалт, хэрэглээний<br>зөвлөгөө үнэд багтсан</div>
+    <div id="cta">7232 1888</div>
+    <div id="web" class="c">tsever-hub.com</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+  <audio id="music" src="assets/hugjim.m4a" data-start="0" data-duration="30" data-track-index="4" data-volume="1"></audio>
+</div>
+<script>
+  // Нэг санаа: цэвэрхэн гал тогоо = цэвэрхэн амьдрал. Мөрөөдөл → ① ② ③ → гэр бүл → захиалах. Кадр бүр 4.5с.
+  const tl = gsap.timeline({ paused: true });
+  const inn = (sel, at, d = 0.35) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d, ease: "power2.out" }, at);
+  tl.fromTo("#sec", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 9.75);
+  tl.fromTo(".rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 18.5);
+  tl.fromTo("#card", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 22.4);
+  tl.fromTo("#snow", { y: -60 }, { y: 60, duration: 7.6, ease: "none" }, 22.4);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.09, ease: "expo.out" }, 22.6);
+  inn("#k2", 23.0);
+  tl.fromTo("#k3", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.3)" }, 23.25);
+  inn("#k4", 23.6); inn("#incl", 24.0);
+  tl.fromTo("#cta", { scaleX: 0.4, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 24.3);
+  inn("#web", 24.5);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

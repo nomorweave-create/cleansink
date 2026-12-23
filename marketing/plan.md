@@ -17,7 +17,7 @@
 | Ня 12.20 | Амралтын өдрийн гэр бүлийн хоол — хогийн уут дүүрэхгүй | media/final/unench-tuslah-v3-shine-dugaar.mp4 | Асуулт: «Танай гэрт хоолны үлдэгдлээ хэрхэн хаядаг вэ?» + media/images/sink-peels.jpg |
 | Да 12.21 | Ресторан, гал тогоо: хаягдлыг газар дээр нь шийдэх | media/final/site-dotor-butlalt-bodit.mp4 (16:9 → 9:16 хувилбар хэрэгтэй бол brief) | Story: хэрэглэх 3 алхам (media/source/ashiglah-zaavar-27s.mp4) |
 | Мя 12.22 | Нойтон хаягдалгүй: ногоо, жимс, жижиг яс ч бутална | media/final/nogoo-yas-butlalt-9x16.mp4 (шинэ, 9:16) | FAQ: «Чимээ их үү?» — 55 дБ |
-| Лха 12.23 | Шинэ жилийн 20%: «Лааз, шил, цаас цэвэр үлдэнэ» + бэлгийн санаа (12.22-нд бэлдсэн шинэ бичлэг) | media/final/shine-jil-20-laaz-shil-tsaas-36s.mp4 | Санал асуулга: шинэ жилийн бэлэг юу авах вэ? + media/images/woman-kitchen.jpg |
+| Лха 12.23 | Шинэ жилийн 20%: «Лааз, шил, цаас цэвэр үлдэнэ» + бэлгийн санаа (12.22-нд бэлдсэн шинэ бичлэг) | media/final/shine-jil-20-hogiin-achaalal-32s.mp4 | Санал асуулга: шинэ жилийн бэлэг юу авах вэ? + media/images/woman-kitchen.jpg |
 | Пү 12.24 | Шинэ байр — шинэ гал тогоо (суурилуулалт үнэд багтсан) | media/images/under-sink-product.jpg | Story: 3 өнгө (public/img/unit-*.webp) |
 | Ба 12.25 | **BNI: 7 хоногийн онцлох бүтээгдэхүүн бичлэг (09:00 гэхэд бэлэн)** · FB/IG: Шинэ жилийн их хоолны бэлтгэл — хаягдал ихсэх үед | media/images/sink-peels.jpg | Асуулт: «Шинэ жилийн ширээнд ямар хоол заавал байдаг вэ?» |
 | Бя 12.26 | Гэрийн угаалтуур дээрх бодит туршилт | media/final/site-ger-deer-turshilt.mp4 | Жишээ айлын сэтгэгдэл (Ари зөвшөөрөл авсан бол) [ШАЛГАХ] |
@@ -31,7 +31,7 @@
 | Ня 01.03 | Гэр бүл: хэрэглэх 4 алхам (энгийн, 10 секунд) | media/source/ashiglah-zaavar-27s.mp4 | FAQ: «Баталгаа хэд вэ?» — моторт 2 жил |
 
 ## Лхагва 12.23 — бэлэн текст
-Текст: `marketing/posts/2026-12-23-shine-jil-beleg.md`. 12:00 — `media/final/shine-jil-20-laaz-shil-tsaas-36s.mp4` (9:16, 36с); 20:00 — санал асуулга + `media/images/woman-kitchen.jpg`. Buffer-т 2 санаа.
+Текст: `marketing/posts/2026-12-23-shine-jil-beleg.md`. 12:00 — `media/final/shine-jil-20-hogiin-achaalal-32s.mp4` (9:16, 32с; 12.23 18:37-д FB, IG-д нийтэлсэн); 20:00 — санал асуулга + `media/images/woman-kitchen.jpg`. Buffer-т 2 санаа.
 
 ## Мягмар 12.22 — бэлэн текст
 Текст: `marketing/posts/2026-12-22-nogoo-yas.md`. 12:00 — `media/final/nogoo-yas-butlalt-9x16.mp4` (шинэ, 9:16, 24.8с); 20:00 — FAQ «Чимээ их үү?» + media/images/under-sink-product.jpg. Buffer-т 2 санаа.

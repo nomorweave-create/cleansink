@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="mn" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "InterMN"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 700; src: url("assets/fonts/Inter-Bold.otf"); }
+  @font-face { font-family: "InterMN"; font-weight: 800; src: url("assets/fonts/Inter-ExtraBold.otf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0f2440; }
+  #root { position: absolute; inset: 0; font-family: "InterMN"; color: #fff; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .v { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #shade { background: linear-gradient(180deg, rgba(9,22,41,.90) 0, rgba(9,22,41,.84) 30%, rgba(9,22,41,.5) 40%, rgba(9,22,41,0) 50%); }
+  /* Бүх бичиг y 306–1248 */
+  .t { position: absolute; left: 0; top: 330px; width: 1080px; text-align: center; font-size: 88px; font-weight: 800; line-height: 1.16; letter-spacing: -0.03em; white-space: nowrap; }
+  .g { color: #e6c48c; }
+  .tag { position: absolute; left: 0; width: 1080px; top: 580px; text-align: center; font-size: 30px; font-weight: 600; color: #d5dce6; }
+  #card { background: radial-gradient(90% 50% at 50% 78%, #28507f 0, #0f2440 75%); }
+  .c { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+  #k0 { top: 312px; font-size: 44px; font-weight: 700; color: #b9c5d6; }
+  #k1 { top: 380px; font-size: 74px; font-weight: 800; line-height: 1.16; letter-spacing: -0.03em; }
+  #k3 { top: 562px; font-size: 130px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; color: #e6c48c; }
+  #k4 { top: 722px; font-size: 44px; font-weight: 600; line-height: 1.36; }
+  #k5 { top: 862px; font-size: 42px; font-weight: 700; color: #e6c48c; }
+  #cta { position: absolute; top: 924px; left: 150px; width: 780px; height: 172px; border-radius: 86px; background: #c9a46a; color: #0f2440; font-size: 100px; font-weight: 800; line-height: 172px; text-align: center; }
+  #web { top: 1126px; font-size: 54px; font-weight: 700; }
+  #units img { position: absolute; top: 1240px; height: 440px; }
+  #u1 { left: 90px; } #u2 { left: 386px; } #u3 { left: 690px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+  <video id="v1" class="clip v" src="assets/v1.mp4" muted playsinline data-start="0" data-duration="1.5" data-track-index="0"></video>
+  <video id="v2" class="clip v" src="assets/v2.mp4" muted playsinline data-start="1.5" data-duration="0.9" data-track-index="0"></video>
+  <video id="v3" class="clip v" src="assets/v3.mp4" muted playsinline data-start="2.4" data-duration="1.6" data-track-index="0"></video>
+  <video id="v4" class="clip v" src="assets/v4.mp4" muted playsinline data-start="4" data-duration="3" data-track-index="0"></video>
+  <div id="shade" class="clip full" data-start="0" data-duration="7" data-track-index="1"></div>
+
+  <div id="t1" class="clip full" data-start="0" data-duration="2.4" data-track-index="2"><div class="t"><!--HOOK-->−30°-ийн хүйтэнд<br>хогоо гаргах уу,<br><span id="h3" class="g">товч дарах уу?</span><!--/HOOK--></div></div>
+  <div id="t3" class="clip full" data-start="2.4" data-duration="1.6" data-track-index="2"><div class="t" style="font-size:80px">CleanSink 10 секундэд<br><span class="g">элс шиг нарийн бутална</span></div></div>
+  <div id="t4" class="clip full" data-start="4" data-duration="3" data-track-index="2"><div class="t">Хогийн уут гоожихгүй,<br><span class="g">гал тогоо үнэртэхгүй</span></div><div class="tag">Хурдасгасан бичлэг</div></div>
+
+  <div id="card" class="clip full" data-start="6.6" data-duration="3.4" data-track-index="3">
+    <div id="k0" class="c">CleanSink хүнсний хаягдал бутлагч</div>
+    <div id="k1" class="c">Нэг товч дарахад<br>гал тогоо тань цэвэрхэн</div>
+    <div id="k3" class="c">2,800,000₮</div>
+    <div id="k4" class="c">Суурилуулалт үнэд багтсан<br>Моторт 2 жилийн баталгаа</div>
+    <div id="k5" class="c">Өнөөдөр залгаарай</div>
+    <div id="cta">7232 1888</div>
+    <div id="web" class="c">www.tsever-hub.com</div>
+    <div id="units"><img id="u1" src="assets/unit-grey.webp" alt=""><img id="u2" src="assets/unit-white.webp" alt=""><img id="u3" src="assets/unit-black.webp" alt=""></div>
+  </div>
+  <audio id="music" src="assets/duu.m4a" data-start="0" data-duration="10" data-track-index="4" data-volume="1"></audio>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  // Гурав дахь мөр товчны кадртай хамт гарна
+  tl.fromTo("#h3", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 1.2);
+  tl.fromTo("#card", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.35, ease: "power3.inOut" }, 6.6);
+  tl.fromTo(["#u2", "#u1", "#u3"], { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: "expo.out" }, 6.8);
+  tl.fromTo("#cta", { scaleX: 0.4, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.45, ease: "expo.out" }, 7.1);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

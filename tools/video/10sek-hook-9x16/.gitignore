@@ -1,0 +1,8 @@
+.hyperframes/
+renders/
+snapshots/
+*.mp4
+*.m4a
+assets/*.jpg
+.engiin/
+.b/
